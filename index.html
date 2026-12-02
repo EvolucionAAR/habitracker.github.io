@@ -736,6 +736,23 @@
             #menuContent .mnu-bubble span { font-size: 0.78rem; }
             #menuContent .mnu-row svg { width: 24px; height: 24px; }
         }
+
+        /* Tareas de Hoy: tarjetas compactas y alineadas */
+        .hub-card { scroll-snap-align: start; flex: 0 0 auto; width: 178px; padding: 10px 12px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--primary); cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: transform .15s; }
+        .hub-card:hover { transform: translateY(-2px); }
+        .hub-card.failed { border-color: var(--danger); }
+        .hub-card.done { opacity: .5; border-color: var(--border-color); background: var(--bg-surface-hover); }
+        .hub-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .hub-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .hub-name { flex: 1; min-width: 0; font-weight: 700; font-size: 0.95rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hub-icon { font-size: 0.95rem; flex-shrink: 0; line-height: 1; }
+        .hub-cat { padding-left: 17px; font-size: 0.66rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Botón ⋮ de categorías, subcategorías y hábitos: siempre visible */
+        .menu-btn-shared { opacity: 1 !important; color: var(--text-main) !important; background: var(--bg-surface-hover); border: 0.5px solid var(--border-color); width: 26px; height: 26px; padding: 0 !important; border-radius: 8px !important; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem !important; font-weight: 800; line-height: 1; flex-shrink: 0; }
+        .menu-btn-shared:hover { background: var(--primary) !important; color: var(--on-primary) !important; }
+        .habit-name-cell .menu-btn-shared { margin-left: 4px; }
+        /* Porcentaje: ocupa todo el alto de la fila */
+        .habit-row > .sticky-col-right { align-self: stretch; height: auto; padding: 0; justify-content: center; font-size: 0.78rem; font-weight: 800; color: var(--text-main); }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -828,12 +845,12 @@
     </div>
 
     <main id="mainContent">
-        <div id="todaysHubContainer" style="display: none; padding: 20px; flex-shrink: 0; background: var(--bg-surface); border-bottom: 0.5px solid var(--border-color); box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 25;">
-            <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; align-items: center; justify-content: space-between;">
+        <div id="todaysHubContainer" style="display: none; padding: 14px 16px 10px; flex-shrink: 0; background: var(--bg-surface); border-bottom: 0.5px solid var(--border-color); box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 25;">
+            <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main); display: flex; align-items: center; justify-content: space-between;">
                 Tareas de Hoy
                 <span id="hubDateDisplay" style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;"></span>
             </h2>
-            <div id="hubTasksList" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory;">
+            <div id="hubTasksList" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory;">
             </div>
         </div>
         <div id="calendarHeader"></div>
@@ -1718,7 +1735,7 @@
                         let streak = 0; const dNow = new Date();
                         for(let k=0;k<365;k++){ const iso = `${dNow.getFullYear()}-${String(dNow.getMonth()+1).padStart(2,'0')}-${String(dNow.getDate()).padStart(2,'0')}`; if(h.history[iso]==='done') streak++; else if(k>0) break; dNow.setDate(dNow.getDate()-1); }
 
-                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span></div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}</div><div class="days-container">`;
+                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span></div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}<button class="menu-btn-shared" title="Opciones" onclick="event.stopPropagation(); openHabitOptions(${h.id})">⋮</button></div><div class="days-container">`;
 
                         let validDaysInMonth = 0;
                         let checks = 0;
@@ -1824,48 +1841,17 @@
                 const isDone = stat === 'done' || stat === 'skip';
                 
                 const card = document.createElement('div');
-                card.style.cssText = `
-                    scroll-snap-align: start;
-                    min-width: 150px;
-                    flex-shrink: 0;
-                    padding: 16px;
-                    border-radius: 16px;
-                    background: ${isDone ? 'var(--bg-surface-hover)' : 'var(--bg-surface)'};
-                    border: 1px solid ${isDone ? 'var(--border-color)' : (stat === 'fail' ? 'var(--danger)' : 'var(--primary)')};
-                    opacity: ${isDone ? '0.5' : '1'};
-                    cursor: pointer;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                    transition: transform 0.2s, box-shadow 0.2s;
-                    box-shadow: ${isDone ? 'none' : '0 4px 12px rgba(0,0,0,0.1)'};
-                    position: relative;
-                    overflow: hidden;
-                `;
-                
-                if(!isDone) {
-                    card.onmouseover = () => { card.style.transform = 'translateY(-2px)'; card.style.boxShadow = '0 6px 16px rgba(0,0,0,0.15)'; };
-                    card.onmouseout = () => { card.style.transform = 'translateY(0)'; card.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'; };
-                }
-
-                card.onclick = (e) => {
-                    toggleDay(h.id, todayISO, e);
-                };
-                
+                card.className = 'hub-card' + (isDone ? ' done' : '') + (stat === 'fail' ? ' failed' : '');
+                card.onclick = (e) => { toggleDay(h.id, todayISO, e); };
                 let icon = '⏳';
                 if(stat === 'done') icon = '✅';
                 else if(stat === 'fail') icon = '❌';
                 else if(stat === 'skip') icon = '➖';
-                
+                const col = (h.category && h.category.color) || 'var(--primary)';
                 card.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div style="width: 12px; height: 12px; border-radius: 50%; background: ${h.category.color}; box-shadow: 0 0 8px ${h.category.color};"></div>
-                        <span style="font-size: 1.2rem;">${icon}</span>
-                    </div>
-                    <div style="font-weight: 700; color: var(--text-main); font-size: 1.05rem; line-height: 1.2; margin-top: 8px;">${h.name}</div>
-                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">${h.category.name}</div>
+                    <div class="hub-top"><span class="hub-dot" style="background:${col}; box-shadow:0 0 6px ${col};"></span><span class="hub-name">${escapeHTML(h.name)}</span><span class="hub-icon">${icon}</span></div>
+                    <div class="hub-cat">${escapeHTML((h.category && h.category.name) || '')}</div>
                 `;
-                
                 tasksList.appendChild(card);
                 if(!isDone) pendingCount++;
             });
