@@ -702,6 +702,40 @@
         @media (min-width: 1400px) {
             .store-list { grid-template-columns: repeat(3, 1fr); }
         }
+
+        /* Menú: se reparte el alto disponible para entrar completo sin deslizar */
+        .mnu-info { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+        .mnu-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+        .mnu-chips .mnu-level { margin-top: 0; }
+        .mnu-sync { display: inline-flex !important; align-items: center; gap: 6px; background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 999px; padding: 2px 3px 2px 10px; }
+        .mnu-sync[style*="none"] { display: none !important; }
+        .mnu-sync .sync-text { font-size: 0.72rem; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+        .mnu-sync-btn { width: 24px; height: 24px; border-radius: 50%; border: none; }
+        .mnu-sync-btn svg { width: 15px !important; height: 15px !important; }
+        #menuContent .menu-scroll-area { overflow-y: auto; }
+        .mnu-group > .mnu-row { min-height: var(--mrow, 48px); }
+        .mnu-group > .mnu-sub .mnu-row { min-height: 38px; }
+        @media (max-height: 820px) {
+            .mnu-head { padding: 14px 48px 14px 16px; text-align: left; }
+            .mnu-profile { flex-direction: row; align-items: center; gap: 14px; }
+            .mnu-info { align-items: flex-start; }
+            .mnu-chips { justify-content: flex-start; }
+            .mnu-avatar-ring { width: 72px !important; height: 72px !important; flex-shrink: 0; }
+            #menuUserInitial { font-size: 1.8rem !important; }
+            .mnu-name { margin-top: 0; }
+            .mnu-group { margin-bottom: 10px; }
+            .mnu-bubbles { padding-top: 10px; padding-bottom: 4px; }
+        }
+        @media (min-width: 900px) {
+            /* el menú se mide en tamaño real para aprovechar todo el alto de la pantalla */
+            #menuContent { zoom: 0.8475; width: 400px; font-size: 1.12rem; }
+            #menuContent .mnu-row { font-size: 1.12rem; }
+            #menuContent .mnu-name { font-size: 1.4rem; }
+            #menuContent .mnu-email { font-size: 0.95rem; }
+            #menuContent .mnu-level, #menuContent .mnu-sync .sync-text { font-size: 0.82rem; }
+            #menuContent .mnu-bubble span { font-size: 0.78rem; }
+            #menuContent .mnu-row svg { width: 24px; height: 24px; }
+        }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -885,9 +919,17 @@
                 <div class="mnu-avatar-ring">
                     <div id="menuUserAvatar" class="mnu-avatar"><span id="menuUserInitial">U</span></div>
                 </div>
-                <div id="menuUserName" class="mnu-name">Usuario</div>
-                <div id="menuUserEmail" class="mnu-email"></div>
-                <div id="menuUserLevel" class="mnu-level"></div>
+                <div class="mnu-info">
+                    <div id="menuUserName" class="mnu-name">Usuario</div>
+                    <div id="menuUserEmail" class="mnu-email"></div>
+                    <div class="mnu-chips">
+                        <div id="menuUserLevel" class="mnu-level"></div>
+                        <div id="menuSyncStatus" class="mnu-sync" style="display:none;" onclick="event.stopPropagation()">
+                            <span class="sync-text">Sincronizando…</span>
+                            <button class="mnu-sync-btn" onclick="event.stopPropagation(); forceSync()" aria-label="Sincronizar ahora"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="menu-scroll-area">
@@ -937,13 +979,6 @@
                 </div>
             </div>
 
-            <div id="menuSyncStatus" class="mnu-sync" style="display:none;">
-                <div>
-                    <div class="mnu-sync-label">Nube</div>
-                    <div class="sync-text">Sincronizando…</div>
-                </div>
-                <button class="mnu-sync-btn" onclick="forceSync()" aria-label="Sincronizar ahora"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
-            </div>
 
         </div>
     </div>
@@ -1074,6 +1109,7 @@
             const open = menu.style.display === 'none';
             menu.style.display = open ? 'block' : 'none';
             const ch = document.getElementById('datosChevron'); if (ch) ch.style.transform = open ? 'rotate(90deg)' : '';
+            if (!open) fitMenu();
         }
 
         function toggleAutoBackupSetting() {
@@ -2075,7 +2111,19 @@
         function openCategoryMenu(id) { openCategoryManager(); }
 
         /* --- OTHERS --- */
-        window.toggleMenu = function(show) { const o = document.getElementById('menuOverlay'), c = document.getElementById('menuContent'); if(show){ o.classList.remove('hidden'); setTimeout(() => { o.classList.remove('opacity-0'); c.classList.add('open'); }, 10); } else { o.classList.add('opacity-0'); c.classList.remove('open'); setTimeout(() => o.classList.add('hidden'), 300); } }
+        // Ajusta el alto de las filas del menú para que entre completo en la pantalla
+        function fitMenu() {
+            const area = document.querySelector('#menuContent .menu-scroll-area');
+            if (!area) return;
+            const maxRow = window.innerWidth >= 900 ? 54 : 50;
+            area.style.setProperty('--mrow', maxRow + 'px');
+            const rows = [...area.querySelectorAll('.mnu-group > .mnu-row')].filter(r => r.offsetParent !== null).length || 1;
+            const extra = area.scrollHeight - area.clientHeight;
+            if (extra > 0) area.style.setProperty('--mrow', Math.max(36, maxRow - Math.ceil(extra / rows)) + 'px');
+        }
+        window.addEventListener('resize', () => { if (document.getElementById('menuContent').classList.contains('open')) fitMenu(); });
+
+        window.toggleMenu = function(show) { const o = document.getElementById('menuOverlay'), c = document.getElementById('menuContent'); if(show){ o.classList.remove('hidden'); fitMenu(); setTimeout(() => { o.classList.remove('opacity-0'); c.classList.add('open'); }, 10); } else { o.classList.add('opacity-0'); c.classList.remove('open'); setTimeout(() => o.classList.add('hidden'), 300); } }
         
         function openSubMenu(type) {
             window.toggleMenu(false);
