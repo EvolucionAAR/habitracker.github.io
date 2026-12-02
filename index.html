@@ -338,19 +338,19 @@
         .ios-widget-card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
 
         /* Weather specific */
-        #card-weather {
+        .w-weather {
             background: linear-gradient(180deg, #3a78ad 0%, #5f8aa3 100%);
             color: #ffffff; padding: 16px; justify-content: space-between; border: none;
         }
         
         /* Quote specific */
-        #card-quote {
+        .w-note {
             background: var(--bg-surface-hover); padding: 16px;
             justify-content: center; text-align: center; color: var(--text-main); font-weight: 500; font-size: 0.9rem; line-height: 1.4;
         }
         
         /* Finance specific */
-        #card-finance {
+        .w-ticker {
             background: linear-gradient(160deg, #1f2430 0%, #111318 100%); padding: 0; border: none; color: #fff;
         }
         .tk-box { position: relative; height: 100%; width: 100%; padding: 14px 14px 0; display: flex; flex-direction: column; }
@@ -364,10 +364,10 @@
         .tk-loading { margin: auto; text-align: center; font-size: 0.78rem; color: rgba(255,255,255,0.7); font-weight: 600; line-height: 1.4; }
         
         /* New Widgets */
-        #card-stats { background: linear-gradient(135deg, #2d1b3f 0%, #1a1a2e 100%); padding: 16px; color: #fff; border: none; }
-        #card-water { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 16px; color: #fff; border: none; }
-        #card-pomodoro { background: linear-gradient(135deg, #cb2d3e 0%, #ef473a 100%); padding: 16px; color: #fff; border: none; transition: background 0.5s; }
-        #card-pomodoro.active { background: linear-gradient(135deg, #e65c00 0%, #F9D423 100%); color: #000; }
+        .w-stats { background: linear-gradient(135deg, #2d1b3f 0%, #1a1a2e 100%); padding: 16px; color: #fff; border: none; }
+        .w-water { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 16px; color: #fff; border: none; }
+        .w-pomodoro { background: linear-gradient(135deg, #cb2d3e 0%, #ef473a 100%); padding: 16px; color: #fff; border: none; transition: background 0.5s; }
+        .w-pomodoro.active { background: linear-gradient(135deg, #e65c00 0%, #F9D423 100%); color: #000; }
         
         .chip { display: inline-block; padding: 6px 12px; border-radius: 16px; background: rgba(255,255,255,0.1); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin: 4px; color: var(--text-main); border: 1px solid rgba(255,255,255,0.2); }
         .chip:hover { background: var(--primary); color: #000; }
@@ -753,6 +753,86 @@
         .habit-name-cell .menu-btn-shared { margin-left: 4px; }
         /* Porcentaje: ocupa todo el alto de la fila */
         .habit-row > .sticky-col-right { align-self: stretch; height: auto; padding: 0; justify-content: center; font-size: 0.78rem; font-weight: 800; color: var(--text-main); }
+
+        .auto-row { flex-direction: row !important; align-items: center; justify-content: space-between; gap: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); padding: 12px 16px; border-radius: 12px; margin-bottom: 18px; }
+        .auto-row .switch-toggle { flex-shrink: 0; }
+        .auto-badge { font-size: 0.75rem; margin-right: 4px; opacity: .9; }
+
+        .wx-temp { font-size: 2.4rem; font-weight: 600; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.15); letter-spacing: -1px; }
+        .wx-desc { font-size: 0.75rem; font-weight: 600; opacity: 0.95; margin-top: 6px; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .wx-icon { font-size: 1.6rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); line-height: 1; }
+        .wx-loc { font-size: 0.75rem; font-weight: 700; margin-top: auto; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.25); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .w-note .note-text { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+        .w-add { background: transparent !important; border: 2px dashed var(--border-color) !important; color: var(--text-muted); align-items: center; justify-content: center; gap: 4px; box-shadow: none; }
+        .w-add:hover { border-color: var(--primary) !important; color: var(--primary); }
+        .w-add-plus { font-size: 2.6rem; font-weight: 300; line-height: 1; }
+        .w-add-txt { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+        .wm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .wm-add { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 14px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-main); font-size: 0.8rem; font-weight: 700; }
+        .wm-add:hover { border-color: var(--primary); }
+        .wm-add.off { opacity: .45; cursor: default; }
+        .wm-add small { font-size: 0.62rem; color: var(--text-muted); font-weight: 600; }
+        .wm-ico { font-size: 1.4rem; line-height: 1; }
+        .wm-list { display: flex; flex-direction: column; gap: 6px; }
+        .wm-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); }
+        .wm-row .wm-ico { font-size: 1.1rem; }
+        .wm-name { flex: 1; min-width: 0; font-size: 0.88rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wm-name small { color: var(--text-muted); font-weight: 500; }
+        .wm-btn { width: 30px; height: 30px; border-radius: 8px; background: var(--bg-surface); border: 0.5px solid var(--border-color); color: var(--text-main); font-size: 0.75rem; flex-shrink: 0; }
+        .wm-btn:disabled { opacity: .3; }
+        .wm-btn.danger { color: var(--danger); }
+
+        .mnu-aar { border-color: #22c55e !important; box-shadow: 0 0 10px rgba(34,197,94,.35); }
+        .mnu-aar b { color: #22c55e; font-weight: 900; font-size: 0.78rem; letter-spacing: .02em; }
+
+        /* ===== JARDÍN ZEN ===== */
+        .zen-wrap { position: relative; width: 100%; height: 100%; min-height: 420px; overflow: hidden; background: #0b1430; }
+        .zen-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .zen-svg.planting { cursor: crosshair; }
+        .zen-svg.planting .garden-tree { pointer-events: none; }
+        .garden-tree { cursor: pointer; }
+        .garden-tree:hover { filter: brightness(1.08); }
+        .garden-tree.sel { filter: drop-shadow(0 0 6px rgba(255,255,255,.85)); }
+        .tree-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: treeSway 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+        .tree-sway.slow { animation-duration: 9s; }
+        @keyframes treeSway { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(1.2deg); } }
+        .thirst { animation: thirstBob 1.6s ease-in-out infinite; }
+        @keyframes thirstBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .garden-cloud { animation: cloudDrift 40s linear infinite alternate; }
+        @keyframes cloudDrift { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
+        .water-flow { stroke-dasharray: 6 5; animation: waterFlow .8s linear infinite; }
+        @keyframes waterFlow { to { stroke-dashoffset: -11; } }
+        @media (prefers-reduced-motion: reduce) { .tree-sway, .thirst, .garden-cloud, .water-flow { animation: none; } }
+        .zen-hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+        .zen-chip { background: rgba(0,0,0,.45); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; }
+        .zen-plant-btn { position: absolute; right: 14px; bottom: 16px; background: #2f8f4e; color: #fff; font-weight: 800; font-size: 0.95rem; padding: 12px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.3); border: 1.5px solid rgba(255,255,255,.35); }
+        .zen-banner { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(20,90,45,.92); color: #fff; padding: 10px 12px 10px 16px; border-radius: 14px; font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 12px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+        .zen-banner button { background: rgba(255,255,255,.2); color: #fff; padding: 6px 12px; border-radius: 10px; font-weight: 700; }
+        .zen-empty { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 0.85rem; font-weight: 600; text-align: center; line-height: 1.45; max-width: 86%; }
+        .tree-preview { width: 96px; height: 96px; flex-shrink: 0; border-radius: 18px; background: linear-gradient(180deg, #a7d3f2, #e2f1fb 65%, #d9cba9 65%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; overflow: hidden; }
+        .zen-bar-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+        .zen-bar-label b { color: var(--text-main); }
+        .zen-bar { height: 7px; border-radius: 99px; background: var(--bg-surface-hover); overflow: hidden; }
+        .zen-bar > div { height: 100%; border-radius: 99px; }
+        button:disabled { opacity: .5; cursor: default; }
+        /* Tienda */
+        .store-balance { background: linear-gradient(135deg,#2d1f00,#1a1000); border: 1px solid rgba(245,158,11,0.3); border-radius: 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; color: #f59e0b; font-weight: 700; }
+        .store-balance b { font-size: 1.3rem; font-weight: 900; }
+        .store-tabs { display: flex; gap: 5px; background: var(--bg-surface); padding: 4px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .store-tabs button { flex: 1; padding: 8px 4px; border-radius: 8px; font-weight: 700; font-size: 0.74rem; color: var(--text-muted); }
+        .store-tabs button.on { background: var(--primary); color: var(--on-primary); }
+        .store-slot { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+        .store-slot b { color: var(--text-main); }
+        .store-item { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; width: 100%; }
+        .store-ico { width: 54px; height: 54px; border-radius: 12px; background: linear-gradient(180deg, #cfe6f6, #eef7fd 62%, #e5d8bb 62%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; flex-shrink: 0; overflow: hidden; }
+        .store-name { font-weight: 700; font-size: 0.92rem; color: var(--text-main); }
+        .store-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+        .store-btn { padding: 7px 12px; border-radius: 99px; font-size: 0.76rem; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
+        .store-btn.buy { background: var(--primary); color: var(--on-primary); }
+        .store-btn.alt { background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); }
+        .store-btn.ok { background: var(--success); color: #fff; }
+        .store-btn.off { background: var(--bg-surface-hover); color: var(--text-muted); }
+        .adm-seed { background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 10px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.62rem; font-weight: 700; color: var(--text-main); }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -866,62 +946,6 @@
             </div>
             <div id="widgetsContainer" style="display: none; border-top: 0.5px solid rgba(255,255,255,0.05);">
                 <div id="bottomDashboard" style="border-top: none; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;">
-            
-                    <!-- Weather Card -->
-                    <div id="card-weather" class="ios-widget-card" title="Tocá para elegir tu ciudad" onclick="openWeatherPicker()">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                    <div>
-                        <div id="weatherTemp" style="font-size: 2.4rem; font-weight: 600; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.15); letter-spacing: -1px;">--°</div>
-                        <div id="weatherDesc" style="font-size: 0.75rem; font-weight: 600; opacity: 0.9; margin-top: 6px; text-shadow: 0 1px 2px rgba(0,0,0,0.1);">Cargando...</div>
-                    </div>
-                    <div id="weatherIcon" style="font-size: 1.6rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); line-height: 1;">☁️</div>
-                </div>
-                <div id="weatherLoc" style="font-size: 0.75rem; font-weight: 700; opacity: 0.95; margin-top: auto; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.25); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">Tu ciudad</div>
-            </div>
-
-            <!-- Finance Card -->
-            <div id="card-finance" class="ios-widget-card" onclick="promptFinanceSymbol()" title="Tocá para cambiar el activo">
-                <div id="tv_widget_container" class="tk-box"></div>
-            </div>
-
-            <!-- Stats Card -->
-            <div id="card-stats" class="ios-widget-card" title="Progreso de Hoy">
-                <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Progreso Diario</div>
-                <div style="display: flex; flex: 1; align-items: center; justify-content: center; position: relative;">
-                    <svg width="100" height="100" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"></circle>
-                        <circle id="statsRing" cx="50" cy="50" r="40" fill="none" stroke="var(--success)" stroke-width="10" stroke-dasharray="251.2" stroke-dashoffset="251.2" transform="rotate(-90 50 50)" style="transition: stroke-dashoffset 0.8s ease-out;"></circle>
-                    </svg>
-                    <div id="statsPct" style="position: absolute; font-size: 1.3rem; font-weight: 800;">0%</div>
-                </div>
-            </div>
-
-            <!-- Pomodoro Card -->
-            <div id="card-pomodoro" class="ios-widget-card" onclick="togglePomodoro()" ondblclick="promptPomodoroTime()" title="Pomodoro (Click: Iniciar/Pausar | Doble clic: Editar tiempo)">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                    <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Pomodoro</div>
-                    <div id="pomoIcon" style="font-size: 1.2rem;">🍅</div>
-                </div>
-                <div id="pomoTime" style="margin-top: auto; font-size: 2.8rem; font-weight: 800; line-height: 1; text-align: center; font-variant-numeric: tabular-nums;">25:00</div>
-                <div id="pomoStatus" style="font-size: 0.65rem; text-align: center; opacity: 0.8; font-weight: 600; margin-top: 4px; text-transform: uppercase;">Listo</div>
-            </div>
-
-            <!-- Water Card -->
-            <div id="card-water" class="ios-widget-card" title="Recordatorio de Hidratación">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                    <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Salud</div>
-                    <div style="font-size: 1.2rem;">💧</div>
-                </div>
-                <div style="margin-top: auto;">
-                    <div style="font-size: 1.2rem; font-weight: 800; line-height: 1.2;">Toma agua</div>
-                    <div style="font-size: 0.75rem; opacity: 0.8; margin-top: 4px; font-weight: 500; line-height: 1.2;">Mantente hidratado hoy.</div>
-                </div>
-            </div>
-
-            <!-- Quote/Notes Card -->
-            <div id="card-quote" class="ios-widget-card" onclick="editQuote()" title="Frase o Nota">
-                <div id="quoteDisplay" style="display: -webkit-box; -webkit-line-clamp: 6; line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;">Haz clic para escribir una nota o frase...</div>
-            </div>
 
                 </div>
             </div>
@@ -980,7 +1004,7 @@
 
             <div class="mnu-bubbles">
                 <div class="mnu-bubble" onclick="window.open('https://evolucionaar.blogspot.com','_blank')">
-                    <div class="mnu-bubble-c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg></div><span>Blog</span>
+                    <div class="mnu-bubble-c mnu-aar"><b>AAR</b></div><span>Blog</span>
                 </div>
                 <div class="mnu-bubble" onclick="shareApp()">
                     <div class="mnu-bubble-c"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></div><span>Compartir</span>
@@ -1045,17 +1069,11 @@
             </div>
 
             <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:8px;">Plantar semilla</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
-                <button onclick="adminPlantSeed('roble')"  style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:8px 10px;font-size:1rem;cursor:pointer;" title="Roble">🌰</button>
-                <button onclick="adminPlantSeed('pino')"   style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:8px 10px;font-size:1rem;cursor:pointer;" title="Pino">🌲</button>
-                <button onclick="adminPlantSeed('cerezo')" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:8px 10px;font-size:1rem;cursor:pointer;" title="Cerezo">🌸</button>
-                <button onclick="adminPlantSeed('cactus')" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:8px 10px;font-size:1rem;cursor:pointer;" title="Cactus">🌵</button>
-                <button onclick="adminPlantSeed('bambu')"  style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:8px 10px;font-size:1rem;cursor:pointer;" title="Bambú">🎋</button>
-            </div>
+            <div id="adminSeedBtns" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px;"></div>
 
             <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:8px;">Jardín</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-                <button onclick="adminFillGarden()" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:10px;font-size:0.85rem;font-weight:600;color:var(--text-main);cursor:pointer;">🌱 Llenar jardín</button>
+                <button onclick="adminFillGarden()" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:10px;font-size:0.85rem;font-weight:600;color:var(--text-main);cursor:pointer;">🌳 Jardín de prueba</button>
                 <button onclick="adminClearGarden()" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:10px;font-size:0.85rem;font-weight:600;color:var(--text-main);cursor:pointer;">🗑️ Vaciar jardín</button>
                 <button onclick="adminUnlockStore()" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:10px;font-size:0.85rem;font-weight:600;color:var(--text-main);cursor:pointer;">🏪 Unlock tienda</button>
             </div>
@@ -1100,6 +1118,13 @@
                     <button onclick="confirmNewSubcat()" style="background:var(--primary); color:white; padding:6px 12px; border-radius:8px; font-weight:600;">OK</button>
                     <button onclick="toggleSubcatCreator(false)" style="color:var(--text-muted); padding:6px;">✕</button>
                 </div>
+            </div>
+            <div class="input-group auto-row">
+                <div style="min-width:0;">
+                    <div class="input-label" style="margin-bottom:2px; color: var(--text-main);">Contador automático 🔁</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.35;">Se marca cumplido solo cada día. Si un día fallás, lo marcás vos.</div>
+                </div>
+                <div id="newHabitAutoToggle" class="switch-toggle " onclick="this.classList.toggle('active')"></div>
             </div>
             <button onclick="createHabit()" class="primary-btn">Crear Hábito</button>
         </div>
@@ -1283,7 +1308,6 @@
             state.viewDate = keepView;
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
             renderAll();
-            refreshWidgets();
         }
 
         function handleCloudSnapshot(doc) {
@@ -1560,8 +1584,30 @@
             img.src = src;
         }
 
+        function localISO(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+        // Contador automático: marca "cumplido" los días sin marcar desde que se activó hasta hoy.
+        // Nunca pisa un día que el usuario marcó a mano (fallado, salteado, etc.).
+        function applyAutoDone() {
+            const today = localISO(new Date());
+            let changed = false;
+            (state.habits || []).forEach(h => {
+                if (!h.autoDone || h.archived || !h.autoSince) return;
+                if (!h.history) h.history = {};
+                const d = new Date(h.autoSince + 'T12:00:00');
+                for (let k = 0; k < 3660; k++) {
+                    const iso = localISO(d);
+                    if (iso > today) break;
+                    if (!h.history[iso]) { h.history[iso] = 'done'; changed = true; }
+                    d.setDate(d.getDate() + 1);
+                }
+            });
+            return changed;
+        }
+
         // Redibuja todo lo visible
         function renderAll() {
+            if (applyAutoDone() && !isInitializing) setTimeout(saveData, 0);
             applyTheme(); renderCalendar(); renderQuote();
             const tgl = document.getElementById('autoBackupToggle');
             if (tgl) tgl.classList.toggle('active', state.settings.autoBackupMonthly !== false);
@@ -1658,8 +1704,9 @@
             const headerContainer = document.getElementById('calendarHeader');
             container.innerHTML = ''; headerContainer.innerHTML = '';
             
-            const dateStr = state.viewDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-            document.getElementById('currentMonthDisplay').innerText = dateStr;
+            // Arriba el año (del mes que se está viendo) y abajo solo el mes, sin repetir
+            document.getElementById('currentMonthDisplay').innerText = state.viewDate.toLocaleDateString('es-ES', { month: 'long' });
+            document.getElementById('appYearTitle').innerText = state.viewDate.getFullYear();
             const year = state.viewDate.getFullYear(), month = state.viewDate.getMonth();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const n = new Date(); const todayISO = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
@@ -1735,7 +1782,7 @@
                         let streak = 0; const dNow = new Date();
                         for(let k=0;k<365;k++){ const iso = `${dNow.getFullYear()}-${String(dNow.getMonth()+1).padStart(2,'0')}-${String(dNow.getDate()).padStart(2,'0')}`; if(h.history[iso]==='done') streak++; else if(k>0) break; dNow.setDate(dNow.getDate()-1); }
 
-                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span></div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}<button class="menu-btn-shared" title="Opciones" onclick="event.stopPropagation(); openHabitOptions(${h.id})">⋮</button></div><div class="days-container">`;
+                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span></div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}${h.autoDone ? '<span class="auto-badge" title="Contador automático">🔁</span>' : ''}<button class="menu-btn-shared" title="Opciones" onclick="event.stopPropagation(); openHabitOptions(${h.id})">⋮</button></div><div class="days-container">`;
 
                         let validDaysInMonth = 0;
                         let checks = 0;
@@ -1889,7 +1936,12 @@
             } else {
                 const curr = h.history[iso]; const nextState = getNext(curr);
                 if(nextState) h.history[iso] = nextState; else delete h.history[iso];
-                if(nextState === 'done') { playSound(); triggerConfetti(); awardXP(10); awardCoins(5); growTrees(); }
+                if(nextState === 'done') {
+                    playSound(); triggerConfetti();
+                    // Premio una sola vez por hábito y día (antes se podía repetir tocando varias veces)
+                    if (!h.rewarded) h.rewarded = {};
+                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); growTrees(); }
+                }
                 selectionAnchor = { id: id, date: iso, activeState: nextState, lastTarget: iso, snapshot: { ...h.history } };
             }
             saveData(); renderCalendar();
@@ -2154,6 +2206,7 @@
                 if(state.categories.length > 0) { selectedCategory = state.categories[0]; } else { selectedCategory = null; }
                 selectedSubcat = ""; 
                 document.getElementById('habitNameInput').value = ""; 
+                document.getElementById('newHabitAutoToggle').classList.remove('active');
                 toggleCatCreator(false); toggleSubcatCreator(false);
                 if(!selectedCategory) { toggleCatCreator(true); } else { renderCategoryChips(); }
                 el.classList.remove('hidden'); setTimeout(()=>el.classList.add('active'), 10); 
@@ -2223,8 +2276,9 @@
         function createHabit() { 
             const n = document.getElementById('habitNameInput').value.trim(); 
             if(!n) return showToast('Falta el nombre'); if(!selectedCategory) return showToast('Elige categoría'); 
-            state.habits.push({ id: Date.now(), name: n, category: selectedCategory, subcategory: selectedSubcat, history: {}, notes: {}, description: "", archived: false, created: new Date().toISOString() }); 
-            saveData(); window.toggleNewHabit(false); renderCalendar(); showToast('Hábito creado'); 
+            const auto = document.getElementById('newHabitAutoToggle').classList.contains('active');
+            state.habits.push({ id: Date.now(), name: n, category: selectedCategory, subcategory: selectedSubcat, history: {}, notes: {}, description: "", archived: false, created: new Date().toISOString(), autoDone: auto, autoSince: auto ? localISO(new Date()) : undefined }); 
+            applyAutoDone(); saveData(); window.toggleNewHabit(false); renderCalendar(); showToast('Hábito creado'); 
         }
 
         function openGenericModal(t, c, backFn = null) { 
@@ -2323,9 +2377,155 @@
         }
 
         
-        // ================= WIDGETS: CLIMA Y TICKER =================
-        // Se cargan recién cuando se abren los widgets (así la app arranca más rápido)
+        // ================= WIDGETS =================
+        // Los widgets salen de una lista guardada (state.settings.widgets).
+        // Clima, ticker y notas se pueden repetir; progreso, pomodoro y salud una sola vez.
+        var WIDGET_TYPES = {
+            weather:  { name: 'Clima',          icon: '⛅', multi: true },
+            ticker:   { name: 'Ticker',         icon: '📈', multi: true },
+            note:     { name: 'Nota',           icon: '📝', multi: true },
+            stats:    { name: 'Progreso diario', icon: '⭕', multi: false },
+            pomodoro: { name: 'Pomodoro',       icon: '🍅', multi: false },
+            water:    { name: 'Salud',          icon: '💧', multi: false }
+        };
         var widgetsLoaded, tickerTimer;
+
+        function getWidgets() {
+            const st = state.settings;
+            if (!Array.isArray(st.widgets)) {
+                // Primera vez: se arma con los widgets de siempre y lo que ya tenían guardado
+                st.widgets = [
+                    { id: 'w1', type: 'weather', cfg: { loc: st.weatherLoc || null } },
+                    { id: 'w2', type: 'ticker', cfg: { sym: normalizeTicker(st.financeSymbol || 'SPY') } },
+                    { id: 'w3', type: 'stats', cfg: {} },
+                    { id: 'w4', type: 'pomodoro', cfg: {} },
+                    { id: 'w5', type: 'water', cfg: {} },
+                    { id: 'w6', type: 'note', cfg: { text: st.dailyNote || '' } }
+                ];
+            }
+            return st.widgets;
+        }
+        function findWidget(wid) { return getWidgets().find(w => w.id === wid); }
+
+        function widgetHTML(w) {
+            const id = w.id;
+            switch (w.type) {
+                case 'weather': return `
+                    <div class="ios-widget-card w-weather" data-wid="${id}" onclick="openWeatherPicker('${id}')" title="Tocá para elegir la ciudad">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <div class="wx-temp">--°</div>
+                                <div class="wx-desc">Cargando...</div>
+                            </div>
+                            <div class="wx-icon">☁️</div>
+                        </div>
+                        <div class="wx-loc">Tu ciudad</div>
+                    </div>`;
+                case 'ticker': return `
+                    <div class="ios-widget-card w-ticker" data-wid="${id}" onclick="promptFinanceSymbol('${id}')" title="Tocá para cambiar el activo">
+                        <div class="tk-box"><div class="tk-loading">Cargando…</div></div>
+                    </div>`;
+                case 'note': return `
+                    <div class="ios-widget-card w-note" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
+                        <div class="note-text">${escapeHTML((w.cfg && w.cfg.text) || '') || '<span style="opacity:.6">Tocá para escribir una nota o frase…</span>'}</div>
+                    </div>`;
+                case 'stats': return `
+                    <div class="ios-widget-card w-stats" data-wid="${id}" title="Progreso de Hoy">
+                        <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Progreso Diario</div>
+                        <div style="display: flex; flex: 1; align-items: center; justify-content: center; position: relative;">
+                            <svg width="100" height="100" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"></circle>
+                                <circle id="statsRing" cx="50" cy="50" r="40" fill="none" stroke="var(--success)" stroke-width="10" stroke-dasharray="251.2" stroke-dashoffset="251.2" transform="rotate(-90 50 50)" style="transition: stroke-dashoffset 0.8s ease-out;"></circle>
+                            </svg>
+                            <div id="statsPct" style="position: absolute; font-size: 1.3rem; font-weight: 800;">0%</div>
+                        </div>
+                    </div>`;
+                case 'pomodoro': return `
+                    <div id="card-pomodoro" class="ios-widget-card w-pomodoro ${isPomoRunning ? 'active' : ''}" data-wid="${id}" onclick="togglePomodoro()" ondblclick="promptPomodoroTime()" title="Pomodoro (Clic: iniciar/pausar · Doble clic: cambiar tiempo)">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Pomodoro</div>
+                            <div id="pomoIcon" style="font-size: 1.2rem;">🍅</div>
+                        </div>
+                        <div id="pomoTime" style="margin-top: auto; font-size: 2.8rem; font-weight: 800; line-height: 1; text-align: center; font-variant-numeric: tabular-nums;">25:00</div>
+                        <div id="pomoStatus" style="font-size: 0.65rem; text-align: center; opacity: 0.8; font-weight: 600; margin-top: 4px; text-transform: uppercase;">${isPomoRunning ? 'Enfoque...' : 'Listo'}</div>
+                    </div>`;
+                case 'water': return `
+                    <div class="ios-widget-card w-water" data-wid="${id}" title="Recordatorio de hidratación">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Salud</div>
+                            <div style="font-size: 1.2rem;">💧</div>
+                        </div>
+                        <div style="margin-top: auto;">
+                            <div style="font-size: 1.2rem; font-weight: 800; line-height: 1.2;">Toma agua</div>
+                            <div style="font-size: 0.75rem; opacity: 0.85; margin-top: 4px; font-weight: 500; line-height: 1.2;">Mantenete hidratado hoy.</div>
+                        </div>
+                    </div>`;
+            }
+            return '';
+        }
+
+        function renderWidgets() {
+            const box = document.getElementById('bottomDashboard');
+            if (!box) return;
+            box.innerHTML = getWidgets().map(widgetHTML).join('') +
+                `<div class="ios-widget-card w-add" onclick="openWidgetManager()" title="Agregar o quitar widgets"><div class="w-add-plus">+</div><div class="w-add-txt">Widgets</div></div>`;
+            if (typeof updatePomoDisplay === 'function' && document.getElementById('pomoTime')) updatePomoDisplay();
+            if (typeof updateStatsCard === 'function') updateStatsCard();
+            if (widgetsLoaded) refreshWidgets();
+        }
+
+        // ---- Administrar widgets (agregar / quitar / ordenar) ----
+        function openWidgetManager() {
+            const list = getWidgets();
+            const has = t => list.some(w => w.type === t);
+            const addGrid = Object.keys(WIDGET_TYPES).map(t => {
+                const T = WIDGET_TYPES[t], off = !T.multi && has(t);
+                return `<button class="wm-add ${off ? 'off' : ''}" ${off ? 'disabled' : ''} onclick="addWidget('${t}')"><span class="wm-ico">${T.icon}</span><span>${T.name}</span>${off ? '<small>Ya está</small>' : ''}</button>`;
+            }).join('');
+            const rows = list.map((w, i) => {
+                const T = WIDGET_TYPES[w.type] || { name: w.type, icon: '▫️' };
+                let extra = '';
+                if (w.type === 'ticker') extra = (w.cfg && w.cfg.sym) || '';
+                if (w.type === 'weather') extra = (w.cfg && w.cfg.loc && w.cfg.loc.name) || '';
+                if (w.type === 'note') extra = ((w.cfg && w.cfg.text) || '').slice(0, 24);
+                return `<div class="wm-row"><span class="wm-ico">${T.icon}</span><span class="wm-name">${T.name}${extra ? ' <small>· ' + escapeHTML(extra) + '</small>' : ''}</span>
+                    <button class="wm-btn" ${i === 0 ? 'disabled' : ''} onclick="moveWidget('${w.id}',-1)" title="Mover antes">◀</button>
+                    <button class="wm-btn" ${i === list.length - 1 ? 'disabled' : ''} onclick="moveWidget('${w.id}',1)" title="Mover después">▶</button>
+                    <button class="wm-btn danger" onclick="removeWidget('${w.id}')" title="Quitar">✕</button></div>`;
+            }).join('') || '<div style="color:var(--text-muted); font-size:0.85rem;">No tenés widgets.</div>';
+            openGenericModal('Widgets', `
+                <div class="input-label" style="margin-bottom:8px;">Agregar</div>
+                <div class="wm-grid">${addGrid}</div>
+                <div class="input-label" style="margin:18px 0 8px;">Tus widgets</div>
+                <div class="wm-list">${rows}</div>
+            `);
+        }
+        function addWidget(type) {
+            const T = WIDGET_TYPES[type]; if (!T) return;
+            const list = getWidgets();
+            if (!T.multi && list.some(w => w.type === type)) return;
+            const w = { id: 'w' + Date.now().toString(36), type, cfg: {} };
+            if (type === 'ticker') w.cfg.sym = 'SPY';
+            list.push(w);
+            saveData(); renderWidgets(); loadWidgetsOnce(); refreshWidgets();
+            closeGenericModal(); showToast(T.icon + ' ' + T.name + ' agregado');
+            // abrir la configuración directo si hace falta
+            if (type === 'weather') setTimeout(() => openWeatherPicker(w.id), 250);
+            if (type === 'ticker') setTimeout(() => promptFinanceSymbol(w.id), 250);
+            if (type === 'note') setTimeout(() => editQuote(w.id), 250);
+        }
+        function removeWidget(wid) {
+            const list = getWidgets(); const i = list.findIndex(w => w.id === wid); if (i < 0) return;
+            if (list[i].type === 'pomodoro' && isPomoRunning) { clearInterval(pomoInterval); isPomoRunning = false; }
+            list.splice(i, 1); saveData(); renderWidgets(); openWidgetManager();
+        }
+        function moveWidget(wid, dir) {
+            const list = getWidgets(); const i = list.findIndex(w => w.id === wid); const j = i + dir;
+            if (i < 0 || j < 0 || j >= list.length) return;
+            [list[i], list[j]] = [list[j], list[i]]; saveData(); renderWidgets(); openWidgetManager();
+        }
+
+        // Se cargan recién cuando se abren los widgets (así la app arranca más rápido)
         function loadWidgetsOnce() {
             if (widgetsLoaded) return;
             widgetsLoaded = true;
@@ -2333,15 +2533,20 @@
             tickerTimer = setInterval(() => {
                 if (document.hidden) return;
                 const box = document.getElementById('widgetsContainer');
-                if (box && box.style.display !== 'none') { loadFinanceWidget(state.settings.financeSymbol || 'SPY', true); fetchWeather(); }
+                if (box && box.style.display !== 'none') refreshWidgets();
             }, 5 * 60 * 1000);
         }
 
         function refreshWidgets() {
             if (!widgetsLoaded) return;
-            fetchWeather();
-            loadFinanceWidget(state.settings.financeSymbol || 'SPY', true);
+            getWidgets().forEach(w => {
+                if (w.type === 'weather') fetchWeatherFor(w);
+                if (w.type === 'ticker') loadTickerFor(w);
+            });
         }
+        // Compatibilidad con llamadas viejas
+        function fetchWeather() { refreshWidgets(); }
+        function loadFinanceWidget(sym) { const w = getWidgets().find(x => x.type === 'ticker'); if (w) { w.cfg.sym = normalizeTicker(sym); loadTickerFor(w); } }
 
         // ---------- CLIMA ----------
         var WEATHER_CODES = [
@@ -2353,35 +2558,32 @@
             const row = WEATHER_CODES.find(r => code <= r[0]) || WEATHER_CODES[WEATHER_CODES.length - 1];
             return { icon: isDay === 0 ? row[2] : row[1], desc: row[3] };
         }
+        function wCard(wid) { return document.querySelector(`[data-wid="${wid}"]`); }
 
-        async function fetchWeather() {
-            const loc = state.settings.weatherLoc;
-            const locEl = document.getElementById('weatherLoc');
+        async function fetchWeatherFor(w) {
+            const card = wCard(w.id); if (!card) return;
+            const q = sel => card.querySelector(sel);
+            const loc = w.cfg && w.cfg.loc;
             if (!loc) {
-                document.getElementById('weatherTemp').innerText = '--°';
-                document.getElementById('weatherDesc').innerText = 'Tocá para elegir';
-                document.getElementById('weatherIcon').innerText = '📍';
-                locEl.innerText = 'Tu ciudad';
-                tryAutoLocation();
+                q('.wx-temp').innerText = '--°'; q('.wx-desc').innerText = 'Tocá para elegir'; q('.wx-icon').innerText = '📍'; q('.wx-loc').innerText = 'Tu ciudad';
+                if (getWidgets().filter(x => x.type === 'weather')[0] === w) tryAutoLocation(false, w.id);
                 return;
             }
-            locEl.innerText = loc.name || 'Mi ubicación';
+            q('.wx-loc').innerText = loc.name || 'Mi ubicación';
             try {
                 const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,is_day&timezone=auto`;
                 const data = await (await fetch(url)).json();
                 const cur = data.current || {};
                 if (cur.temperature_2m === undefined) throw new Error('sin datos');
                 const info = weatherInfo(cur.weather_code, cur.is_day);
-                document.getElementById('weatherTemp').innerText = Math.round(cur.temperature_2m) + '°';
-                document.getElementById('weatherIcon').innerText = info.icon;
-                document.getElementById('weatherDesc').innerText = info.desc;
-            } catch (e) {
-                document.getElementById('weatherDesc').innerText = 'Sin conexión';
-            }
+                q('.wx-temp').innerText = Math.round(cur.temperature_2m) + '°';
+                q('.wx-icon').innerText = info.icon;
+                q('.wx-desc').innerText = info.desc;
+            } catch (e) { q('.wx-desc').innerText = 'Sin conexión'; }
         }
 
-        // Pide la ubicación al navegador una sola vez (si el usuario dice que no, puede elegir la ciudad a mano)
-        function tryAutoLocation(fromButton) {
+        // Pide la ubicación al navegador (la primera vez sola; después solo con el botón)
+        function tryAutoLocation(fromButton, wid) {
             if (!navigator.geolocation) { if (fromButton) showToast('Tu dispositivo no permite ubicación'); return; }
             if (!fromButton && localStorage.getItem('htGeoAsked')) return;
             localStorage.setItem('htGeoAsked', '1');
@@ -2392,24 +2594,31 @@
                     const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`)).json();
                     name = [g.city || g.locality, g.countryName].filter(Boolean).join(', ') || name;
                 } catch (e) {}
-                setWeatherLocation({ lat, lon, name });
+                setWeatherLocation({ lat, lon, name }, wid);
             }, () => { if (fromButton) showToast('No se pudo obtener tu ubicación. Buscá tu ciudad.'); }, { timeout: 10000, maximumAge: 3600000 });
         }
 
-        function setWeatherLocation(loc) {
-            state.settings.weatherLoc = loc;
+        var weatherPickingId = null;
+        function setWeatherLocation(loc, wid) {
+            const w = findWidget(wid || weatherPickingId) || getWidgets().find(x => x.type === 'weather');
+            if (!w) return;
+            w.cfg = w.cfg || {}; w.cfg.loc = loc;
+            if (getWidgets().filter(x => x.type === 'weather')[0] === w) state.settings.weatherLoc = loc;
             saveData();
-            closeGenericModal();
-            fetchWeather();
+            if (weatherPickingId) closeGenericModal();
+            weatherPickingId = null;
+            fetchWeatherFor(w);
         }
 
-        function openWeatherPicker() {
-            const cur = state.settings.weatherLoc;
+        function openWeatherPicker(wid) {
+            const w = findWidget(wid) || getWidgets().find(x => x.type === 'weather'); if (!w) return;
+            weatherPickingId = w.id;
+            const cur = w.cfg && w.cfg.loc;
             openGenericModal('Clima', `
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">${cur ? 'Ahora: <b style="color:var(--text-main)">' + escapeHTML(cur.name) + '</b>' : 'Elegí de qué ciudad ver el clima.'}</p>
-                <button class="primary-btn" style="width:100%; margin-bottom:16px;" onclick="tryAutoLocation(true)">📍 Usar mi ubicación</button>
+                <button class="primary-btn" style="width:100%; margin-bottom:16px;" onclick="tryAutoLocation(true, '${w.id}')">📍 Usar mi ubicación</button>
                 <div class="input-group" style="margin-bottom:10px;">
-                    <label class="input-label">O buscá tu ciudad</label>
+                    <label class="input-label">O buscá una ciudad</label>
                     <input id="weatherSearchInput" class="modern-input" placeholder="Ej: Rosario" oninput="searchWeatherCity(this.value)">
                 </div>
                 <div id="weatherSearchResults" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -2417,8 +2626,7 @@
             setTimeout(() => { const i = document.getElementById('weatherSearchInput'); if (i) i.focus(); }, 100);
         }
 
-        let weatherSearchTimer = null;
-        let weatherResults = [];
+        var weatherSearchTimer = null, weatherResults = [];
         function searchWeatherCity(q) {
             clearTimeout(weatherSearchTimer);
             const box = document.getElementById('weatherSearchResults');
@@ -2444,7 +2652,6 @@
             ['SPY', 'S&P 500'], ['QQQ', 'Nasdaq'], ['SPY.BA', 'SPY CEDEAR'], ['AAPL.BA', 'Apple CEDEAR'], ['MELI.BA', 'MercadoLibre CEDEAR'],
             ['KO.BA', 'Coca-Cola CEDEAR'], ['YPFD.BA', 'YPF'], ['GGAL.BA', 'Galicia'], ['BTC-USD', 'Bitcoin'], ['ETH-USD', 'Ethereum']
         ];
-        // Convierte los símbolos viejos de TradingView (ej: AMEX:SPY, BCBA:YPFD) al formato nuevo
         function normalizeTicker(sym) {
             sym = String(sym || 'SPY').trim().toUpperCase();
             if (sym.includes(':')) {
@@ -2460,12 +2667,10 @@
             return '$' + v.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (cur ? ' ' + cur : '');
         }
 
-        async function loadFinanceWidget(symbol, isBoot) {
-            const sym = normalizeTicker(symbol);
-            const container = document.getElementById('tv_widget_container');
-            if (!container) return;
-            if (state.settings.financeSymbol !== sym) { state.settings.financeSymbol = sym; if (!isBoot) saveData(); }
-            if (!container.firstChild) container.innerHTML = '<div class="tk-loading">Cargando…</div>';
+        async function loadTickerFor(w) {
+            const card = wCard(w.id); if (!card) return;
+            const container = card.querySelector('.tk-box');
+            const sym = normalizeTicker(w.cfg && w.cfg.sym);
             try {
                 const r = await fetch(TICKER_API + encodeURIComponent(sym));
                 if (!r.ok) throw new Error('no');
@@ -2500,8 +2705,11 @@
             }
         }
 
-        function promptFinanceSymbol() {
-            const current = normalizeTicker(state.settings.financeSymbol);
+        var tickerPickingId = null;
+        function promptFinanceSymbol(wid) {
+            const w = findWidget(wid) || getWidgets().find(x => x.type === 'ticker'); if (!w) return;
+            tickerPickingId = w.id;
+            const current = normalizeTicker(w.cfg && w.cfg.sym);
             const chips = TICKER_PRESETS.map(p => `<span class="chip" onclick="pickTicker('${p[0]}')">${escapeHTML(p[1])}</span>`).join('');
             openGenericModal('Ticker', `
                 <div style="margin-bottom:18px;"><p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">Populares:</p><div style="display:flex; flex-wrap:wrap; gap:4px;">${chips}</div></div>
@@ -2513,10 +2721,32 @@
                 <button onclick="saveNewFinanceSymbol()" class="primary-btn" style="width:100%;">Ver</button>
             `);
         }
-        function pickTicker(sym) { closeGenericModal(); loadFinanceWidget(sym); }
+        function pickTicker(sym) {
+            const w = findWidget(tickerPickingId); closeGenericModal(); if (!w) return;
+            w.cfg = w.cfg || {}; w.cfg.sym = normalizeTicker(sym);
+            if (getWidgets().filter(x => x.type === 'ticker')[0] === w) state.settings.financeSymbol = w.cfg.sym;
+            saveData();
+            const box = wCard(w.id) && wCard(w.id).querySelector('.tk-box'); if (box) box.innerHTML = '<div class="tk-loading">Cargando…</div>';
+            loadTickerFor(w);
+        }
         function saveNewFinanceSymbol() {
             const sym = document.getElementById('newSymbolInput').value.trim();
-            if (sym) { closeGenericModal(); loadFinanceWidget(sym); }
+            if (sym) pickTicker(sym);
+        }
+
+        // ---------- NOTAS ----------
+        var notePickingId = null;
+        function editQuote(wid) {
+            const w = findWidget(wid) || getWidgets().find(x => x.type === 'note'); if (!w) return;
+            notePickingId = w.id;
+            openGenericModal('Nota', `<textarea id="qIn" class="modern-input" style="min-height:120px; margin-bottom:16px;">${escapeHTML((w.cfg && w.cfg.text) || '')}</textarea><button onclick="saveQ()" class="primary-btn">Guardar</button>`);
+            setTimeout(() => document.getElementById('qIn').focus(), 100);
+        }
+        function saveQ() {
+            const w = findWidget(notePickingId); if (!w) return closeGenericModal();
+            w.cfg = w.cfg || {}; w.cfg.text = document.getElementById('qIn').value;
+            if (getWidgets().filter(x => x.type === 'note')[0] === w) state.settings.dailyNote = w.cfg.text;
+            saveData(); renderWidgets(); closeGenericModal(); showToast('Guardado');
         }
 
         // --- LOGICA NUEVOS WIDGETS --- //
@@ -2536,6 +2766,7 @@
             let pct = 0;
             if(habits.length > 0) pct = Math.round((completed / habits.length) * 100);
             
+            if (!document.getElementById('statsPct')) return;
             document.getElementById('statsPct').innerText = pct + '%';
             // Circumference of r=40 is 251.2
             const offset = 251.2 - (251.2 * pct / 100);
@@ -2546,10 +2777,10 @@
         }
 
         // Pomodoro Widget
-        let pomoInterval = null;
-        let pomoTimeLeft = 25 * 60; // 25 mins
-        let pomoOriginalTime = 25 * 60;
-        let isPomoRunning = false;
+        var pomoInterval = null;
+        var pomoTimeLeft = 25 * 60; // 25 mins
+        var pomoOriginalTime = 25 * 60;
+        var isPomoRunning = false;
 
         function promptPomodoroTime() {
             if(isPomoRunning) return; // Don't change if running
@@ -2576,21 +2807,22 @@
         function updatePomoDisplay() {
             const m = Math.floor(pomoTimeLeft / 60).toString().padStart(2, '0');
             const s = (pomoTimeLeft % 60).toString().padStart(2, '0');
-            document.getElementById('pomoTime').innerText = `${m}:${s}`;
+            const pt = document.getElementById('pomoTime'); if (pt) pt.innerText = `${m}:${s}`;
         }
+        function setPomoStatus(t) { const el = document.getElementById('pomoStatus'); if (el) el.innerText = t; }
         function togglePomodoro() {
-            const card = document.getElementById('card-pomodoro');
+            const card = document.getElementById('card-pomodoro') || document.createElement('div');
             if (isPomoRunning) {
                 // Pause
                 clearInterval(pomoInterval);
                 isPomoRunning = false;
-                document.getElementById('pomoStatus').innerText = 'Pausado';
-                card.classList.remove('active');
+                setPomoStatus('Pausado');
+                { const c2 = document.getElementById('card-pomodoro'); if (c2) c2.classList.remove('active'); }
             } else {
                 // Start
                 if(pomoTimeLeft === 0) pomoTimeLeft = pomoOriginalTime; // Reset if finished
                 isPomoRunning = true;
-                document.getElementById('pomoStatus').innerText = 'Enfoque...';
+                setPomoStatus('Enfoque...');
                 card.classList.add('active');
                 
                 pomoInterval = setInterval(() => {
@@ -2599,8 +2831,8 @@
                     if(pomoTimeLeft <= 0) {
                         clearInterval(pomoInterval);
                         isPomoRunning = false;
-                        document.getElementById('pomoStatus').innerText = '¡Terminado!';
-                        card.classList.remove('active');
+                        setPomoStatus('¡Terminado!');
+                        { const c2 = document.getElementById('card-pomodoro'); if (c2) c2.classList.remove('active'); }
                         showToast("¡Pomodoro Completado!");
                         // Play sound beep
                         try {
@@ -2617,9 +2849,7 @@
         function showConfirm(m, cb) { document.getElementById('confirmModal').querySelector('h3').innerText=m; confirmCallback=cb; const el=document.getElementById('confirmModal'); el.classList.remove('hidden'); setTimeout(()=>el.classList.add('active'),10); }
         function closeConfirm() { const el=document.getElementById('confirmModal'); el.classList.remove('active'); setTimeout(()=>el.classList.add('hidden'),200); confirmCallback=null; }
         function showToast(m) { const t=document.createElement('div'); t.className='toast'; t.innerText=m; document.getElementById('toast-container').appendChild(t); setTimeout(()=>t.remove(),3000); }
-        function editQuote() { openGenericModal('Nota / Frase', `<textarea id="qIn" class="modern-input" style="min-height:100px; margin-bottom:16px;">${state.settings.dailyNote||""}</textarea><button onclick="saveQ()" class="primary-btn">Guardar</button>`); setTimeout(()=>document.getElementById('qIn').focus(),100); }
-        function saveQ() { state.settings.dailyNote = document.getElementById('qIn').value; saveData(); renderQuote(); closeGenericModal(); showToast('Guardado'); }
-        function renderQuote() { document.getElementById('quoteDisplay').innerText = state.settings.dailyNote || "Haz clic para escribir una frase..."; }
+        function renderQuote() { renderWidgets(); }
         
         /* --- GESTIÓN HÁBITO --- */
         function openHabitOptions(id) { 
@@ -2640,10 +2870,17 @@
                     <label class="input-label" style="margin-bottom:4px;">Descripción / Beneficios</label>
                     <textarea id="descInput_${id}" class="modern-input" style="min-height:80px; font-size:0.95rem;">${h.description || ""}</textarea>
                 </div>
-                <div class="input-group" style="margin-bottom:24px; flex-direction:row; align-items:center; justify-content:space-between; background: var(--bg-body); border: 0.5px solid var(--border-color); padding: 12px 16px; border-radius: 12px;">
+                <div class="input-group" style="margin-bottom:12px; flex-direction:row; align-items:center; justify-content:space-between; background: var(--bg-body); border: 0.5px solid var(--border-color); padding: 12px 16px; border-radius: 12px;">
                     <label class="input-label" style="margin-bottom:0; color: var(--text-main);">Mostrar Racha (🔥)</label>
                     <div id="streakToggle_${id}" class="switch-toggle ${isStreakEnabled ? 'active' : ''}" onclick="this.classList.toggle('active')"></div>
                 </div>
+<div class="input-group auto-row" style="margin-bottom:24px;">
+                <div style="min-width:0;">
+                    <div class="input-label" style="margin-bottom:2px; color: var(--text-main);">Contador automático 🔁</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.35;">Se marca cumplido solo cada día. Si un día fallás, lo marcás vos.</div>
+                </div>
+                <div id="autoToggle_${id}" class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="this.classList.toggle('active')"></div>
+            </div>
                 <button onclick="saveHabitEdits(${id})" class="primary-btn" style="margin-bottom:12px;">Guardar Cambios</button>
                 <button onclick="toggleArchiveHabit(${id})" class="secondary-btn" style="margin-bottom:12px; border: 0.5px solid var(--border-color); background: var(--bg-surface);">${isArchived ? 'Desarchivar Hábito' : 'Archivar (Ocultar del Tracker)'}</button>
                 <div style="height:1px; background:var(--border-color); margin:8px 0;"></div>
@@ -2663,6 +2900,11 @@
                 h.name = newName; 
                 h.description = newDesc;
                 h.showStreak = showStreak; 
+                const autoT = document.getElementById(`autoToggle_${id}`);
+                const autoOn = autoT ? autoT.classList.contains('active') : false;
+                if (autoOn && !h.autoDone) h.autoSince = localISO(new Date());
+                h.autoDone = autoOn;
+                applyAutoDone();
                 saveData(); renderCalendar(); 
                 if(document.getElementById('customSectionTitle') && document.getElementById('customSectionTitle').innerText === 'PROGRESO ANUAL') {
                     renderProgreso();
@@ -3983,32 +4225,40 @@
             updateMenuProfile();
         }
 
-        // ---- TIENDA ----
-        const TREE_TYPES = {
-            roble:  { name: 'Roble',  stages: ['🌱','🌿','🌳','🌳','🌳'] },
-            pino:   { name: 'Pino',   stages: ['🌱','🌿','🌲','🌲','🌲'] },
-            cerezo: { name: 'Cerezo', stages: ['🌱','🌿','🌸','🌸','🌸'] },
-            cactus: { name: 'Cactus', stages: ['🌱','🪴','🌵','🌵','🌵'] },
-            bambu:  { name: 'Bambú',  stages: ['🌱','🌿','🎋','🎋','🎋'] },
+        // ================= JARDÍN ZEN =================
+        // Todo dibujado (sin emojis): escena, árboles que crecen y decoraciones.
+        // Datos: state.settings.garden = { trees:[{type,growth,water,x,y,...}], ownedBgs, ownedDecos, activeBg }
+        var TREE_TYPES = {
+            roble:  { name: 'Roble',  desc: 'Fuerte y frondoso' },
+            pino:   { name: 'Pino',   desc: 'Siempre verde, siempre firme' },
+            cerezo: { name: 'Cerezo', desc: 'Florece con dedicación' },
+            cactus: { name: 'Cactus', desc: 'Resiste todo' },
+            bambu:  { name: 'Bambú',  desc: 'Crece recto y alto' }
         };
-        const TREE_THRESHOLDS = [0, 10, 30, 60, 100];
-        const TREE_SIZES      = ['1.8rem','4rem','9rem','18rem','min(30rem,65vh)'];
-        const STAGE_NAMES     = ['Semilla','Brote','Joven','Adulto','Grande'];
+        var TREE_THRESHOLDS = [0, 10, 30, 60, 100];
+        var STAGE_NAMES = ['Semilla', 'Brote', 'Joven', 'Adulto', 'Grande'];
+        var MAX_TREES = 10;
 
         function getTreeStageIndex(growth) {
             let s = 0;
-            for (let i = 1; i < TREE_THRESHOLDS.length; i++) {
-                if ((growth||0) >= TREE_THRESHOLDS[i]) s = i;
-            }
+            for (let i = 1; i < TREE_THRESHOLDS.length; i++) if ((growth || 0) >= TREE_THRESHOLDS[i]) s = i;
             return s;
         }
-
-        function growTrees() {
-            if (!state.settings.garden || !state.settings.garden.trees) return;
-            state.settings.garden.trees.forEach(t => { t.growth = (t.growth || 0) + 1; });
-            saveData();
+        function gardenData() {
+            const g = state.settings.garden = state.settings.garden || {};
+            if (!Array.isArray(g.trees)) g.trees = [];
+            if (!Array.isArray(g.ownedBgs)) g.ownedBgs = ['default'];
+            if (!Array.isArray(g.ownedDecos)) g.ownedDecos = [];
+            if (!g.activeBg) g.activeBg = 'default';
+            return g;
         }
 
+        // Cada hábito cumplido hace crecer un poquito los árboles regados
+        function growTrees() {
+            const g = gardenData(); if (!g.trees.length) return;
+            g.trees.forEach(t => { if ((t.water === undefined ? 50 : t.water) >= 10) t.growth = Math.min(100, (t.growth || 0) + 1); });
+            saveData();
+        }
         function getWaterGrowthMult(water) {
             if (water < 10) return 0;
             if (water < 25) return 0.5;
@@ -4016,347 +4266,440 @@
             if (water <= 85) return 0.5;
             return 0;
         }
-
+        // Crecimiento y sed según los días que pasaron
         function updateTreeGrowthFromTime() {
             const garden = state.settings.garden;
             if (!garden || !garden.trees || !garden.trees.length) return;
-            const now = Date.now();
-            const MS = 86400000;
+            const now = Date.now(), MS = 86400000;
             let changed = false;
-            garden.trees.forEach(function(tree) {
-                // Water decay: -15/day
+            garden.trees.forEach(tree => {
                 if (tree.water === undefined) tree.water = 50;
                 if (!tree.lastWaterCheck) tree.lastWaterCheck = now;
                 const wDays = Math.floor((now - tree.lastWaterCheck) / MS);
-                if (wDays > 0) {
-                    tree.water = Math.max(0, tree.water - wDays * 15);
-                    tree.lastWaterCheck += wDays * MS;
-                    changed = true;
-                }
-                // Growth with water multiplier
+                if (wDays > 0) { tree.water = Math.max(0, tree.water - wDays * 15); tree.lastWaterCheck += wDays * MS; changed = true; }
                 if (!tree.lastTimeGrow) { tree.lastTimeGrow = now; return; }
                 const gDays = Math.floor((now - tree.lastTimeGrow) / MS);
                 if (gDays > 0) {
-                    const pts = Math.max(0, Math.round(gDays * getWaterGrowthMult(tree.water)));
-                    tree.growth = Math.min(100, (tree.growth || 0) + pts);
-                    tree.lastTimeGrow += gDays * MS;
-                    changed = true;
+                    tree.growth = Math.min(100, (tree.growth || 0) + Math.max(0, Math.round(gDays * getWaterGrowthMult(tree.water))));
+                    tree.lastTimeGrow += gDays * MS; changed = true;
                 }
             });
-            if (changed) saveData();
+            if (changed && !isInitializing) saveData();
         }
 
-        function plantSeed(type, price) {
-            if (!state.settings.profile) state.settings.profile = { xp: 0, coins: 0 };
-            if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); return; }
-            if (!state.settings.garden.trees) state.settings.garden.trees = [];
-            if (state.settings.garden.trees.length >= 10) { showToast('Jardín lleno — máx. 10 árboles'); return; }
-            // Enter planting mode — navigate to garden for user to pick spot
-            window._plantingType = type;
-            window._plantingPrice = price;
-            openSection('jardin');
-        }
+        // ---------- Dibujo ----------
+        function rng(seed) { let s = Math.abs(Math.floor(seed * 9973)) % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 
-        function handleGrassClick(event) {
-            if (!window._plantingType) return;
-            if (event.target.tagName === 'BUTTON') return;
-            const body = document.getElementById('customSectionBody');
-            const rect = body.getBoundingClientRect();
-            const xPct = Math.round((event.clientX - rect.left) / rect.width * 100);
-            finalizePlant(Math.max(5, Math.min(95, xPct)));
-        }
-
-        function finalizePlant(xPct) {
-            const type = window._plantingType;
-            const price = window._plantingPrice || 0;
-            const isAdmin = window._plantingIsAdmin || false;
-            window._plantingType = null;
-            window._plantingPrice = null;
-            window._plantingIsAdmin = null;
-            if (!type) return;
-            if (!isAdmin) state.settings.profile.coins -= price;
-            const now = Date.now();
-            if (!state.settings.garden.trees) state.settings.garden.trees = [];
-            state.settings.garden.trees.push({ type, growth: 0, lastTimeGrow: now, water: 50, lastWaterCheck: now, x: xPct });
-            saveData();
-            showToast('🌱 ¡Semilla plantada!');
-            renderJardin();
-        }
-
-        function waterTree(idx) {
-            const tree = state.settings.garden && state.settings.garden.trees && state.settings.garden.trees[idx];
-            if (!tree) return;
-            if (tree.water === undefined) tree.water = 50;
-            if (tree.water >= 85) { showToast('⚠️ Ya está muy regado'); return; }
-            tree.water = Math.min(100, tree.water + 30);
-            if (!tree.lastWaterCheck) tree.lastWaterCheck = Date.now();
-            saveData();
-            renderJardin();
-            showToast('💧 Regado');
-        }
-
-        function removeTree(idx) {
-            if (!state.settings.garden || !state.settings.garden.trees) return;
-            state.settings.garden.trees.splice(idx, 1);
-            saveData();
-            renderJardin();
-        }
-
-        const STORE_ITEMS = {
-            semillas: [
-                { id: 'roble',  name: 'Roble',  emoji: '🌰', price: 50,  desc: 'Fuerte y duradero — crece hasta 🌳' },
-                { id: 'pino',   name: 'Pino',   emoji: '🌲', price: 80,  desc: 'Siempre verde, siempre firme' },
-                { id: 'cerezo', name: 'Cerezo', emoji: '🌸', price: 120, desc: 'Florece con dedicación' },
-                { id: 'cactus', name: 'Cactus', emoji: '🌵', price: 60,  desc: 'Resiste todo' },
-                { id: 'bambu',  name: 'Bambú',  emoji: '🎋', price: 100, desc: 'Crece rápido y alto' },
-            ],
-            fertilizantes: [
-                { id: 'fert_basic', name: 'Fertilizante',       emoji: '🧪', price: 80,  desc: '+20 puntos de crecimiento a un árbol', grow: 20 },
-                { id: 'fert_super', name: 'Super Fertilizante', emoji: '💊', price: 200, desc: '+50 puntos de crecimiento a un árbol', grow: 50 },
-            ],
-            decoraciones: [
-                { id: 'flowers',  name: 'Flores',  emoji: '🌸', price: 50,  desc: 'Coloridas y alegres' },
-                { id: 'rock',     name: 'Piedra',  emoji: '🪨', price: 80,  desc: 'Detalle natural' },
-                { id: 'fountain', name: 'Fuente',  emoji: '⛲', price: 200, desc: 'El lujo del jardín' },
-            ],
-            fondos: [
-                { id: 'default',   name: 'Jardín clásico', emoji: '🌿', price: 0,   desc: 'El hogar original' },
-                { id: 'mountains', name: 'Montañas',       emoji: '🏔️', price: 150, desc: 'Vista espectacular' },
-                { id: 'beach',     name: 'Playa',          emoji: '🏖️', price: 300, desc: 'Brisa marina' },
-            ],
-        };
-
-        function renderTienda() {
-            const container = document.getElementById('customSectionBody');
-            const profile = state.settings.profile || { coins: 0 };
-            const garden = state.settings.garden || { trees: [], ownedBgs: ['default'], ownedDecos: [], activeBg: 'default' };
-            const coins = profile.coins || 0;
-            const activeTab = window._storeTab || 'semillas';
-            const items = STORE_ITEMS[activeTab] || [];
-            const treeCount = (garden.trees || []).length;
-
-            const tabs = [
-                { id: 'semillas',      label: '🌱 Semillas' },
-                { id: 'fertilizantes', label: '🧪 Fertiliz.' },
-                { id: 'decoraciones',  label: '🏡 Decos' },
-                { id: 'fondos',        label: '🌅 Fondos' },
-            ];
-
-            let slotHTML = '';
-            if (activeTab === 'semillas') {
-                slotHTML = '<div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;">' +
-                    '<span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Árboles en el jardín</span>' +
-                    '<span style="font-size:0.88rem;font-weight:800;color:var(--text-main);">' + treeCount + ' / 10</span></div>';
+        // Devuelve el SVG de un árbol con la base en (0,0), creciendo hacia arriba (y negativa)
+        function treeSVG(type, growth, seed) {
+            const si = getTreeStageIndex(growth);
+            const r = rng(seed || 1);
+            const g = Math.max(0, Math.min(100, growth || 0));
+            if (si === 0) {
+                return `<ellipse cx="0" cy="0" rx="16" ry="5" fill="#6b4f35"/><ellipse cx="0" cy="-2" rx="11" ry="4" fill="#8a6a4a"/>
+                    <path d="M0,-3 C0,-9 1,-12 0,-15" stroke="#5c9e3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    <path d="M0,-12 C-6,-16 -9,-13 -9,-10 C-5,-9 -2,-10 0,-12Z" fill="#7cc251"/><path d="M0,-13 C5,-18 9,-15 9,-12 C5,-11 2,-12 0,-13Z" fill="#6ab33f"/>`;
             }
-
-            let itemsHTML = '';
-            items.forEach(item => {
-                let actionBtn = '';
-                if (activeTab === 'semillas') {
-                    if (treeCount >= 10) {
-                        actionBtn = '<div style="padding:7px 12px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-muted);font-size:0.76rem;font-weight:600;flex-shrink:0;">Jardín lleno</div>';
-                    } else if (coins >= item.price) {
-                        actionBtn = '<button onclick="plantSeed(\'' + item.id + '\',' + item.price + ')" style="padding:7px 12px;border-radius:99px;background:var(--primary);color:#fff;font-size:0.76rem;font-weight:700;cursor:pointer;flex-shrink:0;border:none;">🌱 Plantar</button>';
-                    } else {
-                        actionBtn = '<div style="padding:7px 12px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-muted);font-size:0.76rem;font-weight:600;flex-shrink:0;">🪙 ' + item.price + '</div>';
-                    }
-                } else if (activeTab === 'fertilizantes') {
-                    if (!treeCount) {
-                        actionBtn = '<div style="padding:7px 12px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-muted);font-size:0.76rem;font-weight:600;flex-shrink:0;">Sin árboles</div>';
-                    } else if (coins >= item.price) {
-                        actionBtn = '<button onclick="buyFertilizante(' + item.grow + ',' + item.price + ')" style="padding:7px 12px;border-radius:99px;background:var(--primary);color:#fff;font-size:0.76rem;font-weight:700;cursor:pointer;flex-shrink:0;border:none;">🧪 Usar</button>';
-                    } else {
-                        actionBtn = '<div style="padding:7px 12px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-muted);font-size:0.76rem;font-weight:600;flex-shrink:0;">🪙 ' + item.price + '</div>';
-                    }
-                } else {
-                    const isOwned = activeTab === 'decoraciones' ? garden.ownedDecos.includes(item.id) : garden.ownedBgs.includes(item.id);
-                    const isActive = activeTab === 'fondos' && garden.activeBg === item.id;
-                    if (isOwned) {
-                        if (activeTab === 'fondos') {
-                            actionBtn = isActive
-                                ? '<div style="padding:7px 12px;border-radius:99px;background:var(--success);color:#fff;font-size:0.76rem;font-weight:700;flex-shrink:0;">✓ Activo</div>'
-                                : '<button onclick="activateStoreItem(\'fondos\',\'' + item.id + '\')" style="padding:7px 12px;border-radius:99px;background:var(--bg-body);border:1px solid var(--border-color);color:var(--text-main);font-size:0.76rem;font-weight:700;cursor:pointer;flex-shrink:0;">Usar</button>';
-                        } else {
-                            actionBtn = '<div style="padding:7px 12px;border-radius:99px;background:var(--success);color:#fff;font-size:0.76rem;font-weight:700;flex-shrink:0;">✓ Activo</div>';
-                        }
-                    } else if (coins >= item.price) {
-                        actionBtn = '<button onclick="buyStoreItem(\'' + activeTab + '\',\'' + item.id + '\',' + item.price + ')" style="padding:7px 12px;border-radius:99px;background:var(--primary);color:#fff;font-size:0.76rem;font-weight:700;cursor:pointer;flex-shrink:0;border:none;">🪙 ' + item.price + '</button>';
-                    } else {
-                        actionBtn = '<div style="padding:7px 12px;border-radius:99px;background:var(--bg-surface-hover);color:var(--text-muted);font-size:0.76rem;font-weight:600;flex-shrink:0;">🪙 ' + item.price + '</div>';
+            if (si === 1) {
+                if (type === 'cactus') return `<ellipse cx="0" cy="0" rx="14" ry="4" fill="rgba(0,0,0,.18)"/><rect x="-7" y="-30" width="14" height="30" rx="7" fill="#4f9a55"/><path d="M-2,-27 v24 M3,-27 v24" stroke="#3d7d43" stroke-width="1.2"/>`;
+                if (type === 'bambu') return `<ellipse cx="0" cy="0" rx="12" ry="4" fill="rgba(0,0,0,.18)"/><rect x="-2.5" y="-42" width="5" height="42" rx="2" fill="#8fbf4f"/><path d="M-2.5,-14 h5 M-2.5,-28 h5" stroke="#5e8f2e" stroke-width="1.5"/><path d="M1,-40 C10,-46 16,-44 20,-40 C12,-39 6,-38 1,-40Z" fill="#7fb24a"/>`;
+                const leaf = type === 'cerezo' ? '#7fb85c' : (type === 'pino' ? '#3f7d4a' : '#6cae45');
+                return `<ellipse cx="0" cy="0" rx="13" ry="4" fill="rgba(0,0,0,.18)"/><path d="M0,0 C1,-14 -1,-26 0,-38" stroke="#6b4a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M0,-22 C-11,-28 -16,-23 -15,-18 C-9,-17 -4,-18 0,-22Z" fill="${leaf}"/><path d="M0,-30 C10,-37 16,-32 15,-27 C9,-26 4,-27 0,-30Z" fill="${leaf}"/>
+                    <path d="M0,-37 C-7,-46 -3,-50 0,-50 C3,-50 6,-45 0,-37Z" fill="${leaf}"/>`;
+            }
+            // Joven / Adulto / Grande: tamaño continuo según el crecimiento
+            const k = 0.42 + 0.58 * (g / 100);
+            const H = 250 * k;
+            const shadow = `<ellipse cx="0" cy="0" rx="${70 * k}" ry="${12 * k}" fill="rgba(0,0,0,.18)"/>`;
+            if (type === 'pino') {
+                const w = 70 * k, layers = 5;
+                let out = shadow + `<rect x="${-6 * k}" y="${-H * 0.22}" width="${12 * k}" height="${H * 0.22}" fill="#5a3a22"/>`;
+                out += `<g class="tree-sway">`;
+                for (let i = 0; i < layers; i++) {
+                    const t = i / layers, yb = -H * (0.16 + t * 0.66), lw = w * (1 - t * 0.7), lh = H * 0.32;
+                    const shade = ['#1f5a38', '#24653f', '#2a7047', '#307b4e', '#378756'][i];
+                    out += `<path d="M${-lw},${yb} L0,${yb - lh} L${lw},${yb} Q0,${yb + 8 * k} ${-lw},${yb}Z" fill="${shade}"/>`;
+                    out += `<path d="M0,${yb - lh} L${lw * 0.55},${yb - 2} L${lw * 0.15},${yb}Z" fill="rgba(255,255,255,.07)"/>`;
+                }
+                return out + `</g>`;
+            }
+            if (type === 'cactus') {
+                const ch = H * 0.82, cw = 30 * k;
+                let out = shadow + `<g class="tree-sway slow">`;
+                const arm = (dir, y0, len, up) => `<path d="M${dir * cw * 0.4},${-y0} h${dir * len} a${cw * 0.42},${cw * 0.42} 0 0 ${dir > 0 ? 0 : 1} ${dir * cw * 0.42},${-cw * 0.42} v${-up}" stroke="#3f8a4a" stroke-width="${cw * 0.78}" fill="none" stroke-linecap="round"/>`;
+                out += arm(1, ch * 0.42, cw * 0.55, ch * 0.22) + arm(-1, ch * 0.58, cw * 0.45, ch * 0.16);
+                out += `<rect x="${-cw / 2}" y="${-ch}" width="${cw}" height="${ch}" rx="${cw / 2}" fill="#4a9a55"/>`;
+                out += `<path d="M${-cw * 0.18},${-ch + 8} V-6 M${cw * 0.18},${-ch + 8} V-6" stroke="#3a7d44" stroke-width="${1.6 * k + 0.6}"/>`;
+                out += `<rect x="${-cw / 2}" y="${-ch}" width="${cw * 0.3}" height="${ch}" rx="${cw * 0.15}" fill="rgba(255,255,255,.08)"/>`;
+                if (g >= 60) out += `<circle cx="0" cy="${-ch - 3}" r="${6 * k + 2}" fill="#ff6fa1"/><circle cx="0" cy="${-ch - 3}" r="${2.5 * k + 1}" fill="#ffd34d"/>`;
+                return out + `</g>`;
+            }
+            if (type === 'bambu') {
+                let out = `<ellipse cx="0" cy="0" rx="${50 * k}" ry="${10 * k}" fill="rgba(0,0,0,.18)"/><g class="tree-sway">`;
+                const n = 3 + Math.round(2 * k);
+                for (let i = 0; i < n; i++) {
+                    const x = (i - (n - 1) / 2) * 13 * k + (r() - 0.5) * 6 * k, h = H * (0.7 + r() * 0.35), w = 6 * k + 1.5;
+                    const col = ['#7fae3e', '#8dbb48', '#73a338', '#96c452', '#6a9a33'][i % 5];
+                    out += `<rect x="${x - w / 2}" y="${-h}" width="${w}" height="${h}" rx="${w / 3}" fill="${col}"/>`;
+                    for (let y = -h * 0.18; y > -h; y -= h * 0.17) out += `<rect x="${x - w / 2 - 0.6}" y="${y}" width="${w + 1.2}" height="${1.6 + k}" fill="#4f7a22"/>`;
+                    for (let j = 0; j < 3; j++) {
+                        const ly = -h * (0.6 + j * 0.14), d = (j % 2 ? 1 : -1), L = 22 * k + 6;
+                        out += `<path d="M${x},${ly} C${x + d * L * 0.5},${ly - 8 * k} ${x + d * L},${ly - 4 * k} ${x + d * L * 1.15},${ly + 2 * k} C${x + d * L * 0.6},${ly + 1} ${x + d * L * 0.3},${ly + 2} ${x},${ly}Z" fill="#6fa83c"/>`;
                     }
                 }
-                itemsHTML += '<div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;">' +
-                    '<div style="font-size:2rem;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--bg-body);border-radius:10px;flex-shrink:0;">' + item.emoji + '</div>' +
-                    '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.9rem;color:var(--text-main);">' + item.name + '</div><div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">' + item.desc + '</div></div>' +
-                    actionBtn + '</div>';
-            });
-
-            container.innerHTML =
-                '<div class="sec-wrap sec-tienda" style="padding:18px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:40px;">' +
-                '<div style="background:linear-gradient(135deg,#2d1f00,#1a1000);border:1px solid rgba(245,158,11,0.3);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">' +
-                '<span style="color:#f59e0b;font-weight:700;">Tu saldo</span>' +
-                '<span style="color:#f59e0b;font-weight:900;font-size:1.3rem;">🪙 ' + coins + '</span></div>' +
-                '<div style="display:flex;gap:5px;background:var(--bg-surface);padding:4px;border-radius:12px;border:1px solid var(--border-color);">' +
-                tabs.map(t => '<button onclick="window._storeTab=\'' + t.id + '\'; renderTienda();" style="flex:1;padding:8px 4px;border-radius:8px;font-weight:700;font-size:0.72rem;background:' + (activeTab===t.id?'var(--primary)':'transparent') + ';color:' + (activeTab===t.id?'#fff':'var(--text-muted)') + ';border:none;cursor:pointer;">' + t.label + '</button>').join('') +
-                '</div>' + slotHTML +
-                '<div class="store-list" style="display:flex;flex-direction:column;gap:9px;">' + itemsHTML + '</div></div>';
-        }
-
-        function buyStoreItem(category, itemId, price) {
-            if(!state.settings.profile) state.settings.profile = { xp: 0, coins: 0 };
-            if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); return; }
-            state.settings.profile.coins -= price;
-            const garden = state.settings.garden;
-            if (category === 'fondos') { if (!garden.ownedBgs.includes(itemId)) garden.ownedBgs.push(itemId); }
-            else if (category === 'decoraciones') { if (!garden.ownedDecos.includes(itemId)) garden.ownedDecos.push(itemId); }
-            saveData();
-            showToast('¡Comprado!');
-            renderTienda();
-        }
-
-        function activateStoreItem(category, itemId) {
-            if (category === 'fondos') state.settings.garden.activeBg = itemId;
-            saveData();
-            renderTienda();
-        }
-
-        function buyFertilizante(growAmount, price) {
-            if (!state.settings.profile) return;
-            if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); return; }
-            const trees = (state.settings.garden && state.settings.garden.trees) || [];
-            if (!trees.length) { showToast('No hay árboles en el jardín 🌱'); return; }
-            if (trees.length === 1) {
-                applyFertilizante(0, growAmount, price);
-            } else {
-                let bodyHTML = '<div style="display:flex;flex-direction:column;gap:8px;">';
-                trees.forEach(function(tree, idx) {
-                    const tt = TREE_TYPES[tree.type] || TREE_TYPES['roble'];
-                    const si = getTreeStageIndex(tree.growth || 0);
-                    bodyHTML += '<button onclick="applyFertilizante(' + idx + ',' + growAmount + ',' + price + ');closeGenericModal();" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;width:100%;">' +
-                        '<span style="font-size:1.5rem;">' + tt.stages[si] + '</span>' +
-                        '<div><div style="font-weight:700;color:var(--text-main);font-size:0.9rem;">' + tt.name + '</div>' +
-                        '<div style="font-size:0.72rem;color:var(--text-muted);">' + STAGE_NAMES[si] + ' — ' + (tree.growth||0) + '/100</div></div></button>';
-                });
-                bodyHTML += '</div>';
-                document.getElementById('gModalTitle').innerHTML = '🧪 ¿A qué árbol aplicar?';
-                document.getElementById('gModalBody').innerHTML = bodyHTML;
-                document.getElementById('genericModal').classList.remove('hidden');
+                return out + `</g>`;
             }
+            // Roble y cerezo: tronco con ramas + copa de "nubes"
+            const isCherry = type === 'cerezo';
+            const tw = (isCherry ? 11 : 15) * k, th = H * (isCherry ? 0.5 : 0.45);
+            const bend = (r() - 0.5) * 22 * k;
+            const trunkCol = isCherry ? '#4a2f2a' : '#6b4a2e';
+            let out = shadow;
+            out += `<path d="M${-tw},0 C${-tw * 0.8},${-th * 0.4} ${-tw * 0.4 + bend},${-th * 0.75} ${-tw * 0.35 + bend},${-th} L${tw * 0.35 + bend},${-th} C${tw * 0.4 + bend},${-th * 0.75} ${tw * 0.8},${-th * 0.4} ${tw},0Z" fill="${trunkCol}"/>`;
+            out += `<path d="M${bend * 0.6},${-th * 0.7} C${-20 * k},${-th * 0.85} ${-34 * k},${-th * 0.95} ${-44 * k},${-th * 1.15}" stroke="${trunkCol}" stroke-width="${5 * k + 1}" fill="none" stroke-linecap="round"/>`;
+            out += `<path d="M${bend * 0.8},${-th * 0.8} C${22 * k},${-th * 0.9} ${36 * k},${-th * 1.05} ${44 * k},${-th * 1.2}" stroke="${trunkCol}" stroke-width="${4.5 * k + 1}" fill="none" stroke-linecap="round"/>`;
+            const pal = isCherry ? ['#f7a8c4', '#f48fb1', '#fbc3d6', '#ec7fa6', '#ffd6e5'] : ['#3f8f3a', '#4c9f42', '#357f33', '#5aae4b', '#2f7230'];
+            out += `<g class="tree-sway">`;
+            const cy = -th - H * 0.22, spread = (isCherry ? 78 : 70) * k;
+            const blobs = [];
+            for (let i = 0; i < 11; i++) {
+                const a = r() * Math.PI * 2, d = r() * 0.85;
+                blobs.push([Math.cos(a) * spread * d + bend, cy + Math.sin(a) * spread * 0.55 * d, (26 + r() * 20) * k, pal[i % pal.length]]);
+            }
+            blobs.sort((a, b) => a[1] - b[1]);
+            out += `<ellipse cx="${bend}" cy="${cy + 6 * k}" rx="${spread * 1.05}" ry="${spread * 0.62}" fill="${pal[2]}"/>`;
+            blobs.forEach(b => { out += `<circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="${b[2].toFixed(1)}" fill="${b[3]}"/>`; });
+            out += `<ellipse cx="${bend - spread * 0.3}" cy="${cy - spread * 0.3}" rx="${spread * 0.35}" ry="${spread * 0.18}" fill="rgba(255,255,255,${isCherry ? 0.22 : 0.12})"/>`;
+            if (isCherry) for (let i = 0; i < 14; i++) out += `<circle cx="${(r() - 0.5) * spread * 1.8 + bend}" cy="${cy + (r() - 0.5) * spread}" r="${1.8 * k + 0.8}" fill="#fff0f6"/>`;
+            out += `</g>`;
+            if (isCherry && g >= 60) for (let i = 0; i < 6; i++) out += `<ellipse cx="${(r() - 0.5) * 120 * k}" cy="${-r() * 3}" rx="${2.4 * k + 1}" ry="${1.4 * k + 0.6}" fill="#f8b6cf"/>`;
+            return out;
         }
 
-        function applyFertilizante(treeIdx, growAmount, price) {
-            state.settings.profile.coins -= price;
-            const tree = state.settings.garden.trees[treeIdx];
-            tree.growth = Math.min(100, (tree.growth || 0) + growAmount);
-            if (!tree.lastTimeGrow) tree.lastTimeGrow = Date.now();
-            tree.lastTimeGrow = Math.min(Date.now(), tree.lastTimeGrow + growAmount * 24 * 60 * 60 * 1000);
-            saveData();
-            showToast('🌱 +' + growAmount + ' crecimiento aplicado');
-            renderTienda();
+        // Mini dibujo para listas (tienda, admin, panel del árbol)
+        function treeIcon(type, growth, size) {
+            size = size || 46;
+            const si = getTreeStageIndex(growth);
+            const vb = si === 0 ? '-22 -26 44 32' : si === 1 ? '-30 -56 60 62' : '-110 -270 220 282';
+            return `<svg width="${size}" height="${size}" viewBox="${vb}" style="overflow:visible">${treeSVG(type, growth, 3)}</svg>`;
         }
 
-        // ---- JARDÍN ----
-        const DECO_EMOJIS = { flowers:'🌸', rock:'🪨', fountain:'⛲' };
+        function decoSVG(id, night) {
+            if (id === 'rock') return `<g transform="translate(0,0)">
+                <ellipse cx="0" cy="6" rx="78" ry="16" fill="none" stroke="rgba(120,100,70,.35)" stroke-width="2"/><ellipse cx="0" cy="6" rx="58" ry="11" fill="none" stroke="rgba(120,100,70,.35)" stroke-width="2"/>
+                <ellipse cx="0" cy="2" rx="34" ry="12" fill="#6f7479"/><ellipse cx="-4" cy="-12" rx="25" ry="10" fill="#858b91"/><ellipse cx="2" cy="-24" rx="16" ry="7.5" fill="#9aa0a6"/>
+                <ellipse cx="-6" cy="-27" rx="7" ry="2.5" fill="rgba(255,255,255,.25)"/></g>`;
+            if (id === 'fountain') return `<g>
+                <ellipse cx="0" cy="4" rx="46" ry="12" fill="rgba(0,0,0,.18)"/><path d="M-36,-14 Q-38,6 0,8 Q38,6 36,-14Z" fill="#7d8287"/><ellipse cx="0" cy="-14" rx="36" ry="10" fill="#9a9fa4"/>
+                <ellipse cx="0" cy="-14" rx="28" ry="7" fill="#4f8fb8"/><ellipse cx="-8" cy="-16" rx="10" ry="2" fill="rgba(255,255,255,.45)"/>
+                <path d="M30,-62 L60,-44" stroke="#a8b86a" stroke-width="7" stroke-linecap="round"/><rect x="56" y="-46" width="8" height="44" fill="#8aa057"/>
+                <path d="M29,-62 Q22,-40 14,-18" stroke="rgba(160,210,240,.85)" stroke-width="2.5" fill="none" class="water-flow"/></g>`;
+            if (id === 'flowers') {
+                let out = `<ellipse cx="0" cy="2" rx="52" ry="10" fill="rgba(0,0,0,.15)"/><ellipse cx="-14" cy="-12" rx="32" ry="20" fill="#3f7d3a"/><ellipse cx="18" cy="-10" rx="28" ry="17" fill="#468a3f"/>`;
+                const r = rng(42);
+                for (let i = 0; i < 18; i++) out += `<circle cx="${(r() - 0.5) * 80}" cy="${-6 - r() * 26}" r="${3 + r() * 2.5}" fill="${['#ff7aa8', '#ffb3cf', '#e85d9b', '#fff'][i % 4]}"/>`;
+                return `<g>${out}</g>`;
+            }
+            if (id === 'lantern') return `<g>
+                <ellipse cx="0" cy="3" rx="26" ry="7" fill="rgba(0,0,0,.2)"/><rect x="-7" y="-46" width="14" height="46" fill="#8b9095"/><rect x="-16" y="-52" width="32" height="8" rx="2" fill="#9ca1a6"/>
+                <rect x="-13" y="-76" width="26" height="24" fill="#8b9095"/><rect x="-8" y="-72" width="16" height="15" fill="${night ? '#ffd27a' : '#3e4246'}"/>
+                <path d="M-24,-76 L0,-92 L24,-76Z" fill="#a3a8ad"/><circle cx="0" cy="-95" r="4" fill="#a3a8ad"/>
+                ${night ? '<circle cx="0" cy="-64" r="34" fill="rgba(255,200,110,.18)"/>' : ''}</g>`;
+            return '';
+        }
 
+        function skyFor(hour) {
+            if (hour >= 5 && hour < 7) return { top: '#f6a37a', mid: '#f9c99a', low: '#fde7c9', label: 'Amanecer', sun: '#fff1c4', night: false, mount: ['#c99a9a', '#b08585'] };
+            if (hour >= 7 && hour < 18) return { top: '#6fb2e8', mid: '#a7d3f2', low: '#e2f1fb', label: 'Día', sun: '#fff6cf', night: false, mount: ['#9fb8c8', '#86a2b4'] };
+            if (hour >= 18 && hour < 20) return { top: '#5b4a8a', mid: '#e0798a', low: '#f9c27e', label: 'Atardecer', sun: '#ffd27a', night: false, mount: ['#8a6a8f', '#6f5478'] };
+            return { top: '#0b1430', mid: '#1b2650', low: '#2d3a66', label: 'Noche', sun: '#e8ecff', night: true, mount: ['#26304f', '#1c2540'] };
+        }
+
+        var gardenSelected = -1;
         function renderJardin() {
             updateTreeGrowthFromTime();
             const container = document.getElementById('customSectionBody');
-            const garden = state.settings.garden || { trees:[], ownedBgs:['default'], ownedDecos:[], activeBg:'default' };
-            const hour = new Date().getHours();
-            const trees = garden.trees || [];
+            const g = gardenData();
             const isPlanting = !!window._plantingType;
+            const hour = new Date().getHours();
+            const sky = skyFor(hour);
+            const box = container.getBoundingClientRect();
+            // La escena se adapta a la forma de la pantalla (ancha en PC, alta en celular) sin recortar el jardín
+            const aspect = (box.width || 800) / Math.max(320, (box.height || 600));
+            let W, H;
+            if (aspect >= 1) { H = 600; W = Math.round(Math.min(1700, 600 * aspect)); }
+            else { W = 680; H = Math.round(680 / Math.max(0.45, aspect)); }
+            const horizon = Math.round(H * 0.5), groundTop = horizon + 30;
+            const bg = g.activeBg || 'default';
+            const r = rng(7);
 
-            let skyGrad, timeLabel, sunMoon, hasClouds, hasStars;
-            if (hour >= 5 && hour < 7) {
-                skyGrad = 'linear-gradient(180deg,#ff7043 0%,#ffb74d 40%,#ffe0b2 100%)';
-                timeLabel = 'Amanecer'; sunMoon = '🌅'; hasClouds = false; hasStars = false;
-            } else if (hour >= 7 && hour < 18) {
-                skyGrad = 'linear-gradient(180deg,#1e88e5 0%,#42a5f5 60%,#90caf9 100%)';
-                timeLabel = 'Día'; sunMoon = '☀️'; hasClouds = true; hasStars = false;
-            } else if (hour >= 18 && hour < 20) {
-                skyGrad = 'linear-gradient(180deg,#b71c1c 0%,#ff7043 40%,#ffd54f 100%)';
-                timeLabel = 'Atardecer'; sunMoon = '🌇'; hasClouds = false; hasStars = false;
-            } else {
-                skyGrad = 'linear-gradient(180deg,#0d1b2a 0%,#1a237e 60%,#283593 100%)';
-                timeLabel = 'Noche'; sunMoon = '🌙'; hasClouds = false; hasStars = true;
+            let s = `<defs>
+                <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset=".6" stop-color="${sky.mid}"/><stop offset="1" stop-color="${sky.low}"/></linearGradient>
+                <radialGradient id="gSun"><stop offset="0" stop-color="${sky.sun}" stop-opacity="1"/><stop offset=".35" stop-color="${sky.sun}" stop-opacity=".5"/><stop offset="1" stop-color="${sky.sun}" stop-opacity="0"/></radialGradient>
+                <linearGradient id="gSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.night ? '#6d6a63' : '#d9cba9'}"/><stop offset="1" stop-color="${sky.night ? '#57544e' : '#eadfc4'}"/></linearGradient>
+                <linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.night ? '#1d2c52' : '#3f8fc4'}"/><stop offset="1" stop-color="${sky.night ? '#2a3d6b' : '#7cc1e3'}"/></linearGradient>
+            </defs>`;
+            s += `<rect width="${W}" height="${H}" fill="url(#gSky)"/>`;
+            if (sky.night) for (let i = 0; i < 60; i++) s += `<circle cx="${r() * W}" cy="${r() * horizon * 0.9}" r="${(r() * 1.3 + 0.4).toFixed(2)}" fill="#fff" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`;
+            const sunX = W * (sky.night ? 0.78 : 0.22), sunY = sky.night ? 90 : 110;
+            s += `<circle cx="${sunX}" cy="${sunY}" r="90" fill="url(#gSun)"/><circle cx="${sunX}" cy="${sunY}" r="${sky.night ? 22 : 30}" fill="${sky.sun}"/>`;
+            if (!sky.night) s += `<g opacity=".85" class="garden-cloud"><ellipse cx="${W * 0.62}" cy="90" rx="70" ry="16" fill="#fff"/><ellipse cx="${W * 0.66}" cy="80" rx="40" ry="16" fill="#fff"/></g>`;
+
+            // Montañas al fondo (más grandes en el fondo "Montañas")
+            const mtn = (yBase, amp, col, seed) => {
+                const rr = rng(seed); let d = `M0,${yBase}`;
+                for (let x = 0; x <= W + 80; x += 80) d += ` L${x},${yBase - amp * (0.35 + rr() * 0.65)}`;
+                return `<path d="${d} L${W},${H} L0,${H}Z" fill="${col}"/>`;
+            };
+            const big = bg === 'mountains' ? 1.9 : 1;
+            s += mtn(horizon, 90 * big, sky.mount[0], 11) + mtn(horizon + 10, 55 * big, sky.mount[1], 23);
+            if (bg === 'mountains' && !sky.night) s += `<rect x="0" y="${horizon - 40}" width="${W}" height="60" fill="rgba(255,255,255,.25)"/>`;
+            if (bg === 'beach') s += `<rect x="0" y="${horizon - 6}" width="${W}" height="${groundTop - horizon + 26}" fill="url(#gSea)"/>` +
+                Array.from({ length: 8 }, (_, i) => `<path d="M${(i * W / 8) + 20},${horizon + 8 + (i % 3) * 7} h40" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round" class="sea-glint"/>`).join('');
+
+            // Borde de musgo y arena rastrillada
+            s += `<path d="M0,${groundTop - 8} Q${W * 0.25},${groundTop - 22} ${W * 0.5},${groundTop - 10} T${W},${groundTop - 12} L${W},${groundTop + 14} L0,${groundTop + 14}Z" fill="${sky.night ? '#2c4a33' : (bg === 'beach' ? '#c9b98c' : '#5d8f4e')}"/>`;
+            s += `<rect x="0" y="${groundTop}" width="${W}" height="${H - groundTop}" fill="url(#gSand)"/>`;
+            const lineCol = sky.night ? 'rgba(255,255,255,.08)' : 'rgba(150,125,85,.28)';
+            for (let y = groundTop + 18, i = 0; y < H; y += 13 + i * 0.9, i++) {
+                let d = `M0,${y}`;
+                for (let x = 0; x <= W; x += 60) d += ` Q${x + 30},${y + (i % 2 ? 3 : -3)} ${x + 60},${y}`;
+                s += `<path d="${d}" stroke="${lineCol}" stroke-width="1.6" fill="none"/>`;
             }
+            // Camino de piedras
+            for (let i = 0; i < 6; i++) s += `<ellipse cx="${W * 0.5 + (i % 2 ? 18 : -18)}" cy="${H - 18 - i * 42}" rx="${26 - i * 2.5}" ry="${8 - i * 0.6}" fill="${sky.night ? '#5d6166' : '#a9adb1'}" opacity=".9"/>`;
 
-            const bgId = garden.activeBg || 'default';
-            const grassGrad = bgId === 'beach'
-                ? 'linear-gradient(180deg,#f9a825 0%,#f57f17 100%)'
-                : bgId === 'mountains'
-                ? 'linear-gradient(180deg,#78909c 0%,#546e7a 100%)'
-                : 'linear-gradient(180deg,#4caf50 0%,#2e7d32 100%)';
-
-            let starsHTML = '';
-            if (hasStars) {
-                [[8,12],[22,35],[45,8],[65,20],[80,5],[35,48],[55,30],[90,40],[15,55],[70,15]].forEach(function(pos) {
-                    starsHTML += '<div style="position:absolute;top:' + pos[0] + '%;left:' + pos[1] + '%;font-size:0.5rem;opacity:0.8;">⭐</div>';
-                });
-            }
-
-            const decoHTML = (garden.ownedDecos || []).map(function(d) { return '<span style="font-size:1.5rem;">' + (DECO_EMOJIS[d]||'') + '</span>'; }).join('');
-
-            // Trees are in the OUTER container so they can overflow into the sky
-            let treesHTML = '';
-            trees.forEach(function(tree, idx) {
-                const si = getTreeStageIndex(tree.growth || 0);
-                const tt = TREE_TYPES[tree.type] || TREE_TYPES['roble'];
-                const emoji = tt.stages[si];
-                const sz = TREE_SIZES[si];
-                const nt = TREE_THRESHOLDS[si+1] || null;
-                const ct = TREE_THRESHOLDS[si];
-                const pct = nt ? Math.round(((tree.growth-ct)/(nt-ct))*100) : 100;
-                const xPos = tree.x !== undefined ? tree.x : (trees.length === 1 ? 50 : 10 + (idx / Math.max(trees.length-1,1)) * 80);
-                const water = tree.water !== undefined ? tree.water : 50;
-                const waterColor = water < 20 ? '#f44336' : water < 40 ? '#ff9800' : water <= 70 ? '#4caf50' : water <= 85 ? '#2196f3' : '#9c27b0';
-                const waterEmoji = water < 20 ? '🏜️' : water < 40 ? '🌡️' : water <= 70 ? '💧' : water <= 85 ? '🚿' : '🌊';
-                treesHTML +=
-                    '<div style="position:absolute;bottom:28px;left:' + xPos + '%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:2;pointer-events:auto;">' +
-                    '<div style="font-size:' + sz + ';line-height:1;transition:font-size 0.6s ease;">' + emoji + '</div>' +
-                    '<div style="background:rgba(0,0,0,0.55);border-radius:6px;padding:2px 6px;font-size:0.5rem;font-weight:700;color:#fff;white-space:nowrap;">' + STAGE_NAMES[si] + '</div>' +
-                    '<div style="width:40px;height:3px;background:rgba(255,255,255,0.2);border-radius:99px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:#4caf50;border-radius:99px;"></div></div>' +
-                    '<div style="display:flex;gap:3px;margin-top:2px;">' +
-                    '<button onclick="event.stopPropagation();waterTree(' + idx + ')" style="font-size:0.65rem;background:rgba(0,0,0,0.55);color:' + waterColor + ';border:none;border-radius:4px;padding:2px 7px;cursor:pointer;line-height:1.5;font-weight:700;">' + waterEmoji + '</button>' +
-                    '<button onclick="event.stopPropagation();removeTree(' + idx + ')" style="font-size:0.65rem;background:rgba(0,0,0,0.4);color:rgba(255,255,255,0.55);border:none;border-radius:4px;padding:2px 6px;cursor:pointer;line-height:1.5;">✂️</button>' +
-                    '</div></div>';
+            // Objetos (árboles + decos) ordenados por profundidad
+            const objs = [];
+            objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', sky.night)}</g>` });
+            const decoPos = { rock: [0.16, 0.55], fountain: [0.84, 0.45], flowers: [0.62, 0.78] };
+            (g.ownedDecos || []).forEach(id => {
+                const p = decoPos[id]; if (!p) return;
+                const sc = 0.75 + p[1] * 0.6;
+                objs.push({ y: p[1], html: `<g transform="translate(${W * p[0]},${groundTop + 20 + p[1] * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(id, sky.night)}</g>` });
             });
+            g.trees.forEach((t, idx) => {
+                const tx = (t.x !== undefined ? t.x : 10 + (idx / Math.max(g.trees.length - 1, 1)) * 80) / 100 * W;
+                const ty = t.y !== undefined ? t.y : 0.55;
+                const sc = 0.62 + ty * 0.55;
+                const py = groundTop + 20 + ty * (H - groundTop - 40);
+                const thirsty = (t.water === undefined ? 50 : t.water) < 25;
+                const sel = idx === gardenSelected;
+                objs.push({ y: ty, html: `<g class="garden-tree${sel ? ' sel' : ''}" style="--d:${(idx * 0.7) % 3}s" transform="translate(${tx.toFixed(1)},${py.toFixed(1)}) scale(${sc.toFixed(2)})" onclick="event.stopPropagation(); openTreePanel(${idx})">
+                    <rect x="-60" y="-${getTreeStageIndex(t.growth) >= 2 ? 260 : 60}" width="120" height="${getTreeStageIndex(t.growth) >= 2 ? 270 : 70}" fill="transparent"/>
+                    ${treeSVG(t.type, t.growth, (t.x || idx + 1) * 13 + idx)}
+                    ${thirsty ? `<g transform="translate(0,${getTreeStageIndex(t.growth) >= 2 ? -30 - 250 * (0.42 + 0.58 * (t.growth || 0) / 100) : -70}) scale(1.6)"><g class="thirst"><path d="M0,-14 C6,-5 8,0 8,3 A8,8 0 0 1 -8,3 C-8,0 -6,-5 0,-14Z" fill="#4fb3ff" stroke="#fff" stroke-width="2"/></g></g>` : ''}
+                </g>` });
+            });
+            objs.sort((a, b) => a.y - b.y).forEach(o => s += o.html);
+            if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
 
-            const plantHint = isPlanting
-                ? '<div style="position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,140,0,0.85);backdrop-filter:blur(8px);border-radius:12px;padding:8px 18px;color:#fff;font-size:0.82rem;font-weight:700;pointer-events:none;white-space:nowrap;z-index:10;">🌱 Tocá el pasto para plantar</div>'
-                : '';
-
-            const emptyMsg = (!trees.length && !isPlanting)
-                ? '<div style="position:absolute;top:30%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);border-radius:12px;padding:10px 16px;color:rgba(255,255,255,0.9);font-size:0.8rem;font-weight:600;white-space:nowrap;z-index:3;">Jardín vacío — comprá semillas 🌱</div>'
-                : '';
-
-            container.innerHTML =
-                // Outer wrapper — no overflow clip, trees grow freely
-                '<div style="position:relative;width:100%;height:100%;min-height:500px;">' +
-
-                // Sky + ground layer (overflow:hidden to clip stars & clouds)
-                '<div style="position:absolute;inset:0;overflow:hidden;background:' + skyGrad + ';z-index:1;">' +
-                starsHTML +
-                '<div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.3);backdrop-filter:blur(8px);border-radius:20px;padding:5px 11px;color:#fff;font-size:0.76rem;font-weight:700;z-index:2;">' + sunMoon + ' ' + timeLabel + '</div>' +
-                (hasClouds ? '<div style="position:absolute;top:16%;left:7%;font-size:2rem;opacity:0.7;animation:gardenFloat 7s ease-in-out infinite;">☁️</div><div style="position:absolute;top:11%;left:50%;font-size:1.6rem;opacity:0.5;animation:gardenFloat 9s ease-in-out infinite 3s;">☁️</div>' : '') +
-                // Grass visual only
-                '<div style="position:absolute;bottom:0;left:0;right:0;height:42%;background:' + grassGrad + ';border-radius:60% 60% 0 0/28% 28% 0 0;">' +
-                '<div style="position:absolute;top:4px;right:12px;display:flex;gap:6px;align-items:flex-end;">' + decoHTML + '</div>' +
-                '</div></div>' +
-
-                // Trees layer — outside overflow:hidden, can grow into sky
-                treesHTML +
-
-                // Overlays
-                emptyMsg + plantHint +
-
-                // Grass click handler (active only in planting mode)
-                '<div onclick="handleGrassClick(event)" style="position:absolute;bottom:0;left:0;right:0;height:42%;z-index:' + (isPlanting?'8':'0') + ';pointer-events:' + (isPlanting?'auto':'none') + ';cursor:' + (isPlanting?'crosshair':'default') + ';"></div>' +
-
-                '</div>' +
-                '<style>@keyframes gardenFloat{0%,100%{transform:translateX(0);}50%{transform:translateX(16px);}}</style>';
+            const coins = (state.settings.profile && state.settings.profile.coins) || 0;
+            const plantName = isPlanting ? (TREE_TYPES[window._plantingType] || { name: '' }).name : '';
+            container.innerHTML = `
+                <div class="zen-wrap">
+                    <svg id="zenSvg" class="zen-svg ${isPlanting ? 'planting' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" onclick="zenClick(event, ${W}, ${H}, ${groundTop})">${s}</svg>
+                    <div class="zen-hud">
+                        <span class="zen-chip">🪙 ${coins}</span>
+                        <span class="zen-chip">${g.trees.length} / ${MAX_TREES} árboles</span>
+                        <span class="zen-chip">${sky.label}</span>
+                    </div>
+                    ${isPlanting
+                        ? `<div class="zen-banner">Tocá la arena para plantar tu ${plantName} <button onclick="cancelPlanting()">Cancelar</button></div>`
+                        : `<button class="zen-plant-btn" onclick="window._storeTab='semillas'; openSection('tienda')">🌱 Plantar</button>`}
+                    ${(!g.trees.length && !isPlanting) ? `<div class="zen-empty">Tu jardín está vacío.<br>Conseguí semillas con las monedas que ganás cumpliendo hábitos.</div>` : ''}
+                </div>`;
         }
 
+        var _zenResizeT = null;
+        window.addEventListener('resize', () => { clearTimeout(_zenResizeT); _zenResizeT = setTimeout(renderJardinIfOpen, 200); });
+
+        function zenClick(e, W, H, groundTop) {
+            if (!window._plantingType) { gardenSelected = -1; return; }
+            const svg = document.getElementById('zenSvg');
+            const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+            const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+            if (p.y < groundTop + 10) { showToast('Plantá sobre la arena'); return; }
+            const y = Math.max(0, Math.min(1, (p.y - groundTop - 20) / (H - groundTop - 40)));
+            finalizePlant(Math.max(3, Math.min(97, Math.round(p.x / W * 1000) / 10)), Math.round(y * 100) / 100);
+        }
+
+        function plantSeed(type, price) {
+            const g = gardenData();
+            if (!state.settings.profile) state.settings.profile = { xp: 0, coins: 0 };
+            if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); return; }
+            if (g.trees.length >= MAX_TREES) { showToast('Jardín lleno — máximo ' + MAX_TREES + ' árboles'); return; }
+            window._plantingType = type; window._plantingPrice = price; window._plantingIsAdmin = false;
+            openSection('jardin');
+        }
+        function cancelPlanting() { window._plantingType = null; window._plantingPrice = null; window._plantingIsAdmin = null; renderJardin(); }
+        function finalizePlant(xPct, yDepth) {
+            const type = window._plantingType, price = window._plantingPrice || 0, isAdmin = !!window._plantingIsAdmin;
+            window._plantingType = null; window._plantingPrice = null; window._plantingIsAdmin = null;
+            if (!type) return;
+            const g = gardenData();
+            if (!isAdmin) {
+                if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); renderJardin(); return; }
+                state.settings.profile.coins -= price;
+            }
+            const now = Date.now();
+            g.trees.push({ id: 't' + now.toString(36), type, growth: 0, lastTimeGrow: now, water: 50, lastWaterCheck: now, x: xPct, y: yDepth === undefined ? 0.55 : yDepth });
+            saveData(); showToast('🌱 ¡Semilla plantada!'); renderJardin();
+        }
+
+        // Panel de un árbol (al tocarlo)
+        function openTreePanel(idx) {
+            const t = gardenData().trees[idx]; if (!t) return;
+            gardenSelected = idx;
+            const tt = TREE_TYPES[t.type] || TREE_TYPES.roble;
+            const si = getTreeStageIndex(t.growth);
+            const water = t.water === undefined ? 50 : t.water;
+            const wText = water < 25 ? 'Tiene sed' : water <= 70 ? 'Bien regado' : water <= 85 ? 'Muy regado' : 'Demasiada agua';
+            const wCol = water < 25 ? 'var(--danger)' : water <= 70 ? 'var(--success)' : '#4fb3ff';
+            const coins = (state.settings.profile && state.settings.profile.coins) || 0;
+            openGenericModal(tt.name, `
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
+                    <div class="tree-preview">${treeIcon(t.type, t.growth, 84)}</div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-weight:800; font-size:1.05rem; color:var(--text-main);">${STAGE_NAMES[si]}</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">${tt.desc}</div>
+                        <div class="zen-bar-label"><span>Crecimiento</span><b>${Math.round(t.growth || 0)}/100</b></div>
+                        <div class="zen-bar"><div style="width:${Math.round(t.growth || 0)}%; background:var(--success);"></div></div>
+                        <div class="zen-bar-label" style="margin-top:8px;"><span>Agua · ${wText}</span><b>${Math.round(water)}%</b></div>
+                        <div class="zen-bar"><div style="width:${Math.round(water)}%; background:${wCol};"></div></div>
+                    </div>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:16px; line-height:1.4;">Crece un poco cada día si está regado, y un poquito más por cada hábito que cumplís.</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                    <button class="primary-btn" onclick="waterTree(${idx})">💧 Regar</button>
+                    <button class="secondary-btn" style="border:0.5px solid var(--border-color); background:var(--bg-surface);" ${coins < 80 || (t.growth || 0) >= 100 ? 'disabled' : ''} onclick="applyFertilizante(${idx}, 20, 80); openTreePanel(${idx})">🧪 Abonar · 🪙 80</button>
+                </div>
+                <button class="option-btn" style="color:var(--danger); justify-content:center; width:100%;" onclick="askRemoveTree(${idx})">Quitar árbol</button>
+            `);
+            renderJardinIfOpen();
+        }
+        function renderJardinIfOpen() {
+            const t = document.getElementById('customSectionTitle');
+            if (t && /JARD/i.test(t.innerText)) renderJardin();
+        }
+        function waterTree(idx) {
+            const t = gardenData().trees[idx]; if (!t) return;
+            if (t.water === undefined) t.water = 50;
+            if (t.water >= 85) { showToast('Ya tiene suficiente agua'); return; }
+            t.water = Math.min(100, t.water + 30);
+            if (!t.lastWaterCheck) t.lastWaterCheck = Date.now();
+            saveData(); showToast('💧 Regado'); openTreePanel(idx);
+        }
+        function askRemoveTree(idx) {
+            closeGenericModal();
+            showConfirm('¿Quitar este árbol? No se puede deshacer.', () => removeTree(idx));
+        }
+        function removeTree(idx) {
+            const g = gardenData(); if (!g.trees[idx]) return;
+            g.trees.splice(idx, 1); gardenSelected = -1;
+            saveData(); renderJardinIfOpen();
+        }
+        function applyFertilizante(treeIdx, growAmount, price) {
+            const t = gardenData().trees[treeIdx]; if (!t) return;
+            if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); return; }
+            state.settings.profile.coins -= price;
+            t.growth = Math.min(100, (t.growth || 0) + growAmount);
+            saveData(); showToast('🌱 +' + growAmount + ' de crecimiento');
+            if (document.getElementById('customSectionTitle') && /TIENDA/i.test(document.getElementById('customSectionTitle').innerText)) renderTienda();
+            renderJardinIfOpen();
+        }
+
+        // ---- TIENDA ----
+        var STORE_ITEMS = {
+            semillas: [
+                { id: 'roble',  name: 'Roble',  price: 50,  desc: 'Fuerte y frondoso' },
+                { id: 'pino',   name: 'Pino',   price: 80,  desc: 'Siempre verde, siempre firme' },
+                { id: 'cerezo', name: 'Cerezo', price: 120, desc: 'Florece con dedicación' },
+                { id: 'cactus', name: 'Cactus', price: 60,  desc: 'Resiste todo' },
+                { id: 'bambu',  name: 'Bambú',  price: 100, desc: 'Crece recto y alto' }
+            ],
+            fertilizantes: [
+                { id: 'fert_basic', name: 'Abono',       icon: '🧪', price: 80,  desc: '+20 de crecimiento a un árbol', grow: 20 },
+                { id: 'fert_super', name: 'Super abono', icon: '💊', price: 200, desc: '+50 de crecimiento a un árbol', grow: 50 }
+            ],
+            decoraciones: [
+                { id: 'flowers',  name: 'Azaleas',            price: 50,  desc: 'Arbusto con flores rosadas' },
+                { id: 'rock',     name: 'Piedras zen',        price: 80,  desc: 'Piedras apiladas con ondas en la arena' },
+                { id: 'fountain', name: 'Fuente de bambú',    price: 200, desc: 'Agua que cae sobre una piedra' }
+            ],
+            fondos: [
+                { id: 'default',   name: 'Jardín zen', price: 0,   desc: 'Arena rastrillada y musgo' },
+                { id: 'mountains', name: 'Montañas',   price: 150, desc: 'Picos grandes entre la niebla' },
+                { id: 'beach',     name: 'Mar',        price: 300, desc: 'El mar en el horizonte' }
+            ]
+        };
+        function storeItemIcon(tab, item) {
+            if (tab === 'semillas') return treeIcon(item.id, 70, 46);
+            if (tab === 'decoraciones') return `<svg width="46" height="46" viewBox="-80 -100 160 120">${decoSVG(item.id, false)}</svg>`;
+            if (tab === 'fondos') {
+                const col = { default: ['#a7d3f2', '#d9cba9'], mountains: ['#a7d3f2', '#86a2b4'], beach: ['#a7d3f2', '#3f8fc4'] }[item.id] || ['#ccc', '#999'];
+                return `<svg width="46" height="46" viewBox="0 0 46 46"><rect width="46" height="46" rx="8" fill="${col[0]}"/><path d="M0,26 L12,16 L22,22 L34,12 L46,22 V46 H0Z" fill="${col[1]}"/><rect y="30" width="46" height="16" fill="#e5d8bb"/></svg>`;
+            }
+            return `<span style="font-size:1.8rem;">${item.icon || ''}</span>`;
+        }
+
+        function renderTienda() {
+            const container = document.getElementById('customSectionBody');
+            const g = gardenData();
+            const coins = (state.settings.profile && state.settings.profile.coins) || 0;
+            const tab = window._storeTab || 'semillas';
+            const items = STORE_ITEMS[tab] || [];
+            const n = g.trees.length;
+            const tabs = [['semillas', '🌱 Semillas'], ['fertilizantes', '🧪 Abono'], ['decoraciones', '🏯 Decoración'], ['fondos', '🌅 Fondos']];
+            const pill = (txt, kind, onclick) => onclick
+                ? `<button class="store-btn ${kind}" onclick="${onclick}">${txt}</button>`
+                : `<div class="store-btn ${kind}">${txt}</div>`;
+            let itemsHTML = '';
+            items.forEach(item => {
+                let btn = '';
+                if (tab === 'semillas') btn = n >= MAX_TREES ? pill('Jardín lleno', 'off') : (coins >= item.price ? pill('🪙 ' + item.price + ' · Plantar', 'buy', `plantSeed('${item.id}',${item.price})`) : pill('🪙 ' + item.price, 'off'));
+                else if (tab === 'fertilizantes') btn = !n ? pill('Sin árboles', 'off') : (coins >= item.price ? pill('🪙 ' + item.price + ' · Usar', 'buy', `buyFertilizante(${item.grow},${item.price})`) : pill('🪙 ' + item.price, 'off'));
+                else {
+                    const owned = tab === 'decoraciones' ? g.ownedDecos.includes(item.id) : g.ownedBgs.includes(item.id);
+                    const active = tab === 'fondos' && g.activeBg === item.id;
+                    if (owned) btn = tab === 'fondos' ? (active ? pill('✓ En uso', 'ok') : pill('Usar', 'alt', `activateStoreItem('fondos','${item.id}')`)) : pill('✓ En el jardín', 'ok');
+                    else btn = coins >= item.price ? pill('🪙 ' + item.price, 'buy', `buyStoreItem('${tab}','${item.id}',${item.price})`) : pill('🪙 ' + item.price, 'off');
+                }
+                itemsHTML += `<div class="store-item"><div class="store-ico">${storeItemIcon(tab, item)}</div><div style="flex:1;min-width:0;"><div class="store-name">${item.name}</div><div class="store-desc">${item.desc}</div></div>${btn}</div>`;
+            });
+            container.innerHTML = `
+                <div class="sec-wrap sec-tienda" style="padding:18px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:40px;">
+                    <div class="store-balance"><span>Tu saldo</span><b>🪙 ${coins}</b></div>
+                    <div class="store-tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="window._storeTab='${t[0]}'; renderTienda();">${t[1]}</button>`).join('')}</div>
+                    ${tab === 'semillas' ? `<div class="store-slot"><span>Árboles en el jardín</span><b>${n} / ${MAX_TREES}</b></div>` : ''}
+                    <div class="store-list" style="display:flex;flex-direction:column;gap:9px;">${itemsHTML}</div>
+                    <button class="secondary-btn" style="border:0.5px solid var(--border-color); background:var(--bg-surface);" onclick="openSection('jardin')">Ver mi jardín</button>
+                </div>`;
+        }
+        function buyStoreItem(category, itemId, price) {
+            if (!state.settings.profile) state.settings.profile = { xp: 0, coins: 0 };
+            if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); return; }
+            const g = gardenData();
+            state.settings.profile.coins -= price;
+            if (category === 'fondos') { if (!g.ownedBgs.includes(itemId)) g.ownedBgs.push(itemId); g.activeBg = itemId; }
+            else if (category === 'decoraciones') { if (!g.ownedDecos.includes(itemId)) g.ownedDecos.push(itemId); }
+            saveData(); showToast('¡Comprado!'); renderTienda();
+        }
+        function activateStoreItem(category, itemId) {
+            if (category === 'fondos') gardenData().activeBg = itemId;
+            saveData(); renderTienda();
+        }
+        function buyFertilizante(growAmount, price) {
+            const trees = gardenData().trees;
+            if ((state.settings.profile.coins || 0) < price) { showToast('No tenés suficientes monedas 🪙'); return; }
+            if (!trees.length) { showToast('No hay árboles en el jardín'); return; }
+            if (trees.length === 1) return applyFertilizante(0, growAmount, price);
+            openGenericModal('¿A qué árbol?', `<div style="display:flex;flex-direction:column;gap:8px;">${trees.map((t, idx) => {
+                const tt = TREE_TYPES[t.type] || TREE_TYPES.roble, si = getTreeStageIndex(t.growth);
+                return `<button class="store-item" style="cursor:pointer; text-align:left;" onclick="applyFertilizante(${idx},${growAmount},${price}); closeGenericModal();"><div class="store-ico">${treeIcon(t.type, t.growth, 40)}</div><div><div class="store-name">${tt.name}</div><div class="store-desc">${STAGE_NAMES[si]} — ${Math.round(t.growth || 0)}/100</div></div></button>`;
+            }).join('')}</div>`);
+        }
 
 
         function shareApp() {
@@ -4388,7 +4731,9 @@
             const p = (state.settings && state.settings.profile) || {};
             const trees = (state.settings.garden && state.settings.garden.trees) || [];
             document.getElementById('adminStats').innerText =
-                `🪙 ${p.coins || 0}  ⚡ ${p.xp || 0} XP  🌿 ${trees.length}/3 árboles`;
+                `🪙 ${p.coins || 0}  ⚡ ${p.xp || 0} XP  🌿 ${trees.length}/${MAX_TREES} árboles`;
+            const seedBox = document.getElementById('adminSeedBtns');
+            if (seedBox) seedBox.innerHTML = Object.keys(TREE_TYPES).map(k => `<button onclick="adminPlantSeed('${k}')" class="adm-seed" title="${TREE_TYPES[k].name}">${treeIcon(k, 70, 34)}<span>${TREE_TYPES[k].name}</span></button>`).join('');
             const btns = document.getElementById('adminTreeBtns');
             if (!trees.length) {
                 btns.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;padding:4px 0;">No hay árboles en el jardín</div>';
@@ -4397,7 +4742,7 @@
                     const tt = TREE_TYPES[tree.type] || TREE_TYPES['roble'];
                     const si = getTreeStageIndex(tree.growth || 0);
                     return '<button onclick="adminMaxTree(' + idx + ')" style="background:var(--bg-body);border:1px solid var(--border-color);border-radius:10px;padding:9px 12px;font-size:0.82rem;font-weight:600;color:var(--text-main);cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;width:100%;">' +
-                        '<span>' + tt.stages[si] + '</span><span>' + tt.name + '</span>' +
+                        treeIcon(tree.type, tree.growth, 28) + '<span>' + tt.name + ' · ' + STAGE_NAMES[si] + '</span>' +
                         '<span style="margin-left:auto;color:var(--text-muted);font-size:0.75rem;">' + (tree.growth||0) + '/100</span></button>';
                 }).join('');
             }
@@ -4413,7 +4758,7 @@
             state.settings.profile.coins = (state.settings.profile.coins || 0) + 9999;
             saveData();
             document.getElementById('adminStats').innerText =
-                `🪙 ${state.settings.profile.coins}  ⚡ ${state.settings.profile.xp} XP  🌿 ${state.settings.garden.trees.length}/3 árboles`;
+                `🪙 ${state.settings.profile.coins}  ⚡ ${state.settings.profile.xp} XP  🌿 ${gardenData().trees.length}/${MAX_TREES} árboles`;
             showToast('🪙 +9999 monedas');
         }
 
@@ -4422,22 +4767,19 @@
             state.settings.profile.xp = (state.settings.profile.xp || 0) + 9999;
             saveData();
             document.getElementById('adminStats').innerText =
-                `🪙 ${state.settings.profile.coins}  ⚡ ${state.settings.profile.xp} XP  🌿 ${state.settings.garden.trees.length}/3 árboles`;
+                `🪙 ${state.settings.profile.coins}  ⚡ ${state.settings.profile.xp} XP  🌿 ${gardenData().trees.length}/${MAX_TREES} árboles`;
             showToast('⚡ +9999 XP');
         }
 
         function adminFillGarden() {
             if (!state.settings.garden) state.settings.garden = { trees: [], ownedBgs: ['default'], ownedDecos: [], activeBg: 'default' };
             const now = Date.now();
-            state.settings.garden.trees = [
-                { type: 'roble',  growth: 0, lastTimeGrow: now, water: 50, lastWaterCheck: now, x: 20 },
-                { type: 'cerezo', growth: 0, lastTimeGrow: now, water: 50, lastWaterCheck: now, x: 50 },
-                { type: 'bambu',  growth: 0, lastTimeGrow: now, water: 50, lastWaterCheck: now, x: 80 },
-            ];
+            const types = ['roble', 'cerezo', 'pino', 'bambu', 'cactus'];
+            state.settings.garden.trees = types.map((type, i) => ({ id: 't' + now.toString(36) + i, type, growth: [100, 75, 55, 35, 12][i], lastTimeGrow: now, water: 50, lastWaterCheck: now, x: [22, 45, 68, 85, 33][i], y: [0.3, 0.55, 0.25, 0.6, 0.85][i] }));
             saveData();
-            renderJardin();
+            renderJardinIfOpen();
             openAdminPanel();
-            showToast('🌱 Jardín llenado con 3 semillas');
+            showToast('🌱 Jardín de prueba con 5 árboles');
         }
 
         function adminMaxTree(idx) {
@@ -4448,7 +4790,7 @@
             tree.lastTimeGrow = Date.now();
             tree.lastWaterCheck = Date.now();
             saveData();
-            renderJardin();
+            renderJardinIfOpen();
             openAdminPanel();
             const tt = TREE_TYPES[tree.type] || TREE_TYPES['roble'];
             showToast('🌳 ' + tt.name + ' al máximo');
@@ -4458,7 +4800,7 @@
             if (!state.settings.garden) return;
             state.settings.garden.trees = [];
             saveData();
-            renderJardin();
+            renderJardinIfOpen();
             openAdminPanel();
             showToast('🗑️ Jardín vaciado');
         }
@@ -4466,6 +4808,7 @@
         function adminUnlockStore() {
             if (!state.settings.garden) state.settings.garden = { trees: [], ownedBgs: ['default'], ownedDecos: [], activeBg: 'default' };
             state.settings.garden.ownedBgs = ['default', 'mountains', 'beach'];
+            if (!state.settings.garden.activeBg) state.settings.garden.activeBg = 'default';
             state.settings.garden.ownedDecos = ['flowers', 'rock', 'fountain'];
             saveData();
             showToast('🏪 Tienda desbloqueada');
