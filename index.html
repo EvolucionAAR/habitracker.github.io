@@ -869,9 +869,6 @@
         .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 1.6s ease-out infinite; }
         .ripple.r2 { animation-delay: .8s; }
         @keyframes ripple { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
-        .koi { animation: koiSwim 14s linear infinite; }
-        .koi.k2 { animation-duration: 18s; animation-direction: reverse; }
-        @keyframes koiSwim { 0% { transform: translate(-90px,-6px); } 25% { transform: translate(0px,8px); } 50% { transform: translate(90px,-4px) scaleX(-1); } 75% { transform: translate(0px,-12px) scaleX(-1); } 100% { transform: translate(-90px,-6px); } }
 
         /* Año y mes perfectamente centrados */
         header { display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; }
@@ -883,8 +880,6 @@
         /* Jardín: animaciones siempre activas */
         .garden-cloud { animation: cloudDrift var(--cd, 60s) ease-in-out infinite alternate; animation-delay: var(--cdl, 0s); }
         @keyframes cloudDrift { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
-        .koi { animation: koiSwim 12s linear infinite !important; }
-        .koi.k2 { animation-duration: 16s !important; animation-direction: reverse !important; animation-delay: -7s !important; }
         .lamp-glow { animation: lampFlicker 2.4s ease-in-out infinite; }
         .lamp-flame { animation: lampFlicker 1.3s ease-in-out infinite; }
         @keyframes lampFlicker { 0%,100% { opacity: 1; } 40% { opacity: .75; } 60% { opacity: .92; } 80% { opacity: .8; } }
@@ -4672,6 +4667,7 @@
                     ${(!zoneCount(zone) && !isPlanting && !window._plantSheet) ? `<div class="zen-empty">${zone === 0 ? 'Tu jardín está vacío.' : 'Esta parte del jardín está vacía.'}<br>Tocá "Plantar" para sembrar con las monedas que ganás cumpliendo hábitos.</div>` : ''}
                     ${window._plantSheet && !isPlanting ? plantSheetHTML(coins, zone) : ''}
                 </div>`;
+            if (zone === 1) startKoiLoop();
         }
 
         var ZONE_NAMES = ['Patio', 'Estanque', 'Templo'];
@@ -4707,8 +4703,7 @@
         function zonePond(night) {
             return `<g><ellipse cx="0" cy="0" rx="150" ry="40" fill="#8b8f86"/><ellipse cx="0" cy="-2" rx="140" ry="34" fill="${night ? '#1d3550' : '#3f86a8'}"/>
                 <ellipse cx="-30" cy="-10" rx="70" ry="10" fill="rgba(255,255,255,${night ? .08 : .22})"/>
-                <g class="koi k1"><ellipse cx="0" cy="0" rx="11" ry="4.5" fill="#ff7a3d"/><path d="M-10,0 l-8,-5 v10z" fill="#ff7a3d"/><circle cx="4" cy="-1" r="2.2" fill="#fff"/></g>
-                <g class="koi k2"><ellipse cx="0" cy="0" rx="9" ry="4" fill="#fff"/><path d="M-8,0 l-7,-4 v8z" fill="#fff"/><circle cx="2" cy="-1" r="2" fill="#ff5a3d"/></g>
+                <g class="koi-fish" data-k="0"></g><g class="koi-fish" data-k="1"></g><g class="koi-fish" data-k="2"></g>
                 <g transform="translate(60,8)"><ellipse rx="16" ry="5" fill="#4d9a49"/><path d="M0,0 L16,-2 L14,3Z" fill="${night ? '#1d3550' : '#3f86a8'}"/><circle cx="-4" cy="-3" r="3.5" fill="#ffc0d8"/></g>
                 <g transform="translate(-75,12)"><ellipse rx="13" ry="4" fill="#4d9a49"/></g>
                 <ellipse cx="-160" cy="18" rx="22" ry="10" fill="#80858b"/><ellipse cx="150" cy="22" rx="18" ry="8" fill="#8b9095"/></g>`;
@@ -4762,12 +4757,59 @@
                 <rect x="-62" y="2" width="124" height="6" rx="3" fill="rgba(0,0,0,.05)"/></g></g>`;
         }
         function zoneIncense() {
-            return `<g><ellipse cx="0" cy="3" rx="34" ry="8" fill="rgba(0,0,0,.18)"/><rect x="-6" y="-14" width="12" height="16" fill="#5d5348"/>
-                <path d="M-26,-14 Q-28,-40 0,-42 Q28,-40 26,-14Z" fill="#6f6355"/><ellipse cx="0" cy="-40" rx="26" ry="6" fill="#857766"/><ellipse cx="0" cy="-40" rx="20" ry="4" fill="#3b342d"/>
-                <path d="M-4,-40 v-18 M2,-40 v-22 M7,-40 v-16" stroke="#a0522d" stroke-width="1.6"/>
-                <circle cx="-4" cy="-58" r="1.6" fill="#ff7a3d"/><circle cx="2" cy="-62" r="1.6" fill="#ff7a3d"/><circle cx="7" cy="-56" r="1.6" fill="#ff7a3d"/>
-                ${[0, 1, 2, 3].map(i => `<path class="smoke" style="--sd:${(3.5 + i * 0.6).toFixed(1)}s; --sdl:${(-i * 1.1).toFixed(1)}s" d="M${-3 + i * 3},-64 C${-14 + i * 4},-84 ${10 + i * 2},-100 ${-4 + i * 3},-124" stroke="rgba(235,235,240,.75)" stroke-width="${5 - i * 0.6}" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+            return `<g>
+                <ellipse cx="0" cy="4" rx="46" ry="10" fill="rgba(0,0,0,.2)"/>
+                <path d="M-42,-2 L-36,-12 H36 L42,-2Z" fill="#9a9fa4"/><rect x="-42" y="-2" width="84" height="6" fill="#80858b"/>
+                <path d="M-22,-12 l-4,-9 h8Z M22,-12 l4,-9 h-8Z M0,-12 l-3,-8 h6Z" fill="#4a4038"/>
+                <path d="M-30,-44 C-32,-26 -20,-18 0,-18 C20,-18 32,-26 30,-44Z" fill="#6b5d4e"/>
+                <path d="M-30,-44 C-31,-34 -26,-26 -16,-22" stroke="rgba(255,255,255,.15)" stroke-width="3" fill="none"/>
+                <path d="M-30,-40 C-40,-42 -40,-30 -31,-32" stroke="#4a4038" stroke-width="3.5" fill="none"/><path d="M30,-40 C40,-42 40,-30 31,-32" stroke="#4a4038" stroke-width="3.5" fill="none"/>
+                <ellipse cx="0" cy="-44" rx="31" ry="7" fill="#857564"/><ellipse cx="0" cy="-44" rx="25" ry="5" fill="#cfc6b8"/>
+                <path d="M-6,-44 v-18 M1,-44 v-22 M7,-44 v-16" stroke="#a0522d" stroke-width="1.8"/>
+                <circle cx="-6" cy="-62" r="1.8" fill="#ff7a3d"/><circle cx="1" cy="-66" r="1.8" fill="#ff7a3d"/><circle cx="7" cy="-60" r="1.8" fill="#ff7a3d"/>
+                ${[0, 1, 2, 3].map(i => `<path class="smoke" style="--sd:${(3.5 + i * 0.6).toFixed(1)}s; --sdl:${(-i * 1.1).toFixed(1)}s" d="M${-5 + i * 3},-66 C${-16 + i * 4},-88 ${8 + i * 2},-104 ${-6 + i * 3},-130" stroke="rgba(235,235,240,.75)" stroke-width="${5 - i * 0.6}" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
         }
+        // Peces koi: nadan suave por el estanque, giran hacia donde van y mueven la cola
+        var KOI = [
+            { body: '#ff7a3d', spot: '#ffffff', r: 92, speed: 0.33, phase: 0 },
+            { body: '#ffffff', spot: '#ff5a3d', r: 70, speed: -0.26, phase: 2.2 },
+            { body: '#ffb03d', spot: '#2b2b2b', r: 110, speed: 0.21, phase: 4.1 }
+        ];
+        function koiShape(k) {
+            // dibujado visto desde arriba, mirando hacia la derecha
+            return `<g class="koi-tail"><path d="M-12,0 L-24,-8 Q-21,0 -24,8Z" fill="${k.body}" opacity=".9"/></g>
+                <path d="M-6,-3 L-2,-9 L3,-4Z M-6,3 L-2,9 L3,4Z" fill="${k.body}" opacity=".85"/>
+                <ellipse cx="0" cy="0" rx="15" ry="6" fill="${k.body}"/><ellipse cx="3" cy="-1" rx="5" ry="3" fill="${k.spot}"/>
+                <circle cx="11" cy="-2.4" r="1.1" fill="#222"/><circle cx="11" cy="2.4" r="1.1" fill="#222"/>`;
+        }
+        var _koiRAF = null;
+        function startKoiLoop() {
+            if (_koiRAF) return;
+            const t0 = performance.now();
+            const step = (now) => {
+                const fishes = document.querySelectorAll('.koi-fish');
+                if (!fishes.length) { _koiRAF = null; return; }
+                const t = (now - t0) / 1000;
+                fishes.forEach(el => {
+                    const k = KOI[+el.dataset.k]; if (!k) return;
+                    if (!el.firstChild) el.innerHTML = koiShape(k);
+                    // recorrido en "planta" (visto desde arriba) con pequeñas variaciones
+                    const a = t * k.speed + k.phase;
+                    const X = Math.cos(a) * k.r + Math.sin(a * 2.3) * 12;
+                    const Y = Math.sin(a) * k.r * 0.75 + Math.cos(a * 1.7) * 10;
+                    const dX = -Math.sin(a) * k.r * k.speed + Math.cos(a * 2.3) * 2.3 * 12 * k.speed;
+                    const dY = Math.cos(a) * k.r * 0.75 * k.speed - Math.sin(a * 1.7) * 1.7 * 10 * k.speed;
+                    const ang = Math.atan2(dY, dX) * 180 / Math.PI;
+                    // se aplasta en vertical para que parezca agua vista en perspectiva
+                    el.setAttribute('transform', `translate(${X.toFixed(1)},${(Y * 0.26 - 2).toFixed(1)}) scale(1,0.42) rotate(${ang.toFixed(1)})`);
+                    const tail = el.querySelector('.koi-tail');
+                    if (tail) tail.setAttribute('transform', `rotate(${(Math.sin(t * 7 + k.phase) * 18).toFixed(1)} -12 0)`);
+                });
+                _koiRAF = requestAnimationFrame(step);
+            };
+            _koiRAF = requestAnimationFrame(step);
+        }
+
         function zoneBench() {
             return `<g><ellipse cx="0" cy="3" rx="54" ry="8" fill="rgba(0,0,0,.18)"/><rect x="-44" y="-22" width="12" height="24" fill="#7d8287"/><rect x="32" y="-22" width="12" height="24" fill="#7d8287"/>
                 <rect x="-56" y="-32" width="112" height="13" rx="3" fill="#9a9fa4"/><rect x="-56" y="-32" width="112" height="4" rx="2" fill="rgba(255,255,255,.25)"/></g>`;
