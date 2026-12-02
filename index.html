@@ -675,6 +675,42 @@
         .mnu-sync-btn { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--primary); background: transparent; display: flex; align-items: center; justify-content: center; }
         .mnu-sync-btn.spin svg { animation: mnuSpin .8s linear infinite; }
         @keyframes mnuSpin { to { transform: rotate(360deg); } }
+
+        /* ===== TAMAÑOS Y VERSIÓN PC ===== */
+        .app-year { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.22em; color: var(--text-main); }
+        .pagos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(390px, 100%), 1fr)); gap: 16px; align-content: start; }
+        #menuContent .menu-scroll-area { display: flex; flex-direction: column; }
+        .mnu-bubbles { margin-top: auto; padding-top: 18px; }
+        #menuContent .menu-scroll-area > * { flex-shrink: 0; }
+        @media (min-width: 900px) {
+            /* Todo un poco más grande en pantallas de PC */
+            html { zoom: 1.18; }
+            #menuContent { width: 360px; }
+            .mnu-avatar-ring { width: 104px; height: 104px; }
+            #menuUserInitial { font-size: 2.5rem; }
+            .mnu-name { font-size: 1.3rem; }
+            .mnu-email { font-size: 0.88rem; }
+            .mnu-row { min-height: 54px; font-size: 1.05rem; }
+            .mnu-row svg { width: 23px; height: 23px; }
+            .mnu-bubble-c { width: 52px; height: 52px; }
+            .mnu-bubble span { font-size: 0.7rem; }
+            .sec-wrap.sec-perfil { max-width: 760px !important; }
+            .sec-wrap.sec-tienda { max-width: 980px !important; }
+            .store-list { display: grid !important; grid-template-columns: repeat(2, 1fr); }
+            .theme-grid { grid-template-columns: repeat(3, 1fr) !important; }
+            /* PC: los widgets pasan a una columna a la derecha y los hábitos usan el resto */
+            #mainContent { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto auto minmax(0, 1fr); }
+            #todaysHubContainer { grid-column: 1; grid-row: 1; }
+            #calendarHeader { grid-column: 1; grid-row: 2; }
+            #habitsContainer { grid-column: 1; grid-row: 3; }
+            #widgetsAccordion { grid-column: 2; grid-row: 1 / 4; overflow-y: auto; border-top: none !important; border-left: 0.5px solid var(--border-color); }
+            #widgetsAccordion > div:first-child { display: none !important; }
+            #widgetsContainer { display: block !important; border-top: none !important; }
+            #bottomDashboard { flex-wrap: wrap; height: auto; overflow: visible; justify-content: center; align-content: flex-start; padding: 20px 16px; }
+        }
+        @media (min-width: 1400px) {
+            .store-list { grid-template-columns: repeat(3, 1fr); }
+        }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -756,7 +792,7 @@
         <button onclick="window.toggleMenu(true)" class="btn-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
-        <h1 id="appYearTitle" class="font-bold text-sm tracking-widest uppercase"></h1>
+        <h1 id="appYearTitle" class="app-year"></h1>
         <button onclick="window.toggleNewHabit(true)" class="btn-new"><span>+</span> <span>Nuevo</span></button>
     </header>
 
@@ -877,6 +913,7 @@
             <div class="mnu-group">
                 <div class="mnu-row" onclick="openSection('apariencia')"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-.9-.7-1.3-.7-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.9-4-8.8-9-8.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Apariencia</span></div>
                 <div class="mnu-row" onclick="openCategoryManager()"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg><span>Categorías</span></div>
+                <div class="mnu-row" id="menuAdminRow" style="display:none;" onclick="openAdminPanel()"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Admin</span></div>
                 <div class="mnu-row" onclick="toggleDatosMenu()"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Datos</span><b id="datosChevron" class="mnu-chev">›</b></div>
                 <div id="datosMenuOptions" class="mnu-sub" style="display:none;">
                     <div class="mnu-row mnu-subrow" onclick="exportData()"><span>Exportar copia</span></div>
@@ -1202,6 +1239,7 @@
             state.viewDate = keepView;
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
             renderAll();
+            refreshWidgets();
         }
 
         function handleCloudSnapshot(doc) {
@@ -1520,7 +1558,7 @@
             if (!bootDone) {
                 bootDone = true;
                 checkMonthlyBackup();
-                if (state.settings.widgetsOpen) loadWidgetsOnce();
+                if (state.settings.widgetsOpen || window.matchMedia('(min-width: 900px)').matches) loadWidgetsOnce();
                 document.getElementById('appYearTitle').innerText = new Date().getFullYear();
                 window.addEventListener('resize', syncHeaderWidth);
                 document.getElementById('btnConfirmAction').onclick = () => { if (confirmCallback) confirmCallback(); closeConfirm(); };
@@ -2266,13 +2304,18 @@
         function loadWidgetsOnce() {
             if (widgetsLoaded) return;
             widgetsLoaded = true;
-            fetchWeather();
-            loadFinanceWidget(state.settings.financeSymbol || 'SPY', true);
+            setTimeout(refreshWidgets, 0); // espera a que toda la app esté lista
             tickerTimer = setInterval(() => {
                 if (document.hidden) return;
                 const box = document.getElementById('widgetsContainer');
                 if (box && box.style.display !== 'none') { loadFinanceWidget(state.settings.financeSymbol || 'SPY', true); fetchWeather(); }
             }, 5 * 60 * 1000);
+        }
+
+        function refreshWidgets() {
+            if (!widgetsLoaded) return;
+            fetchWeather();
+            loadFinanceWidget(state.settings.financeSymbol || 'SPY', true);
         }
 
         // ---------- CLIMA ----------
@@ -2850,7 +2893,7 @@
 
                     <div>
                         <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; color: var(--text-main); letter-spacing: -0.01em;">Temas</h3>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="theme-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div onclick="setTheme('ios-original')" style="cursor: pointer; border: 2.5px solid ${state.settings.theme === 'ios-original' ? 'var(--primary)' : 'var(--border-color)'}; border-radius: 16px; padding: 20px; background: linear-gradient(135deg, #1c1c1e, #000); display: flex; flex-direction: column; align-items: center; gap: 12px; transition: border-color 0.2s;">
                                 <div style="width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at top left, rgba(10,132,255,0.8), transparent 60%), radial-gradient(circle at bottom right, rgba(255,55,95,0.8), transparent 60%); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.5);"></div>
                                 <span style="font-weight: 600; color: #fff; font-size: 1rem;">iOS Original</span>
@@ -3622,7 +3665,7 @@
             });
 
             let html = `
-                <div class="font-[Inter] text-gray-900 dark:text-gray-100 bg-[var(--bg-body)] dark:bg-[var(--bg-body)] w-full h-full flex flex-col relative">
+                <div class="font-[Inter] text-[var(--text-main)] bg-[var(--bg-body)] w-full h-full flex flex-col relative">
                     <div class="flex items-center justify-center gap-3 py-4 bg-[var(--bg-surface)] dark:bg-[var(--bg-surface)] border-b border-[var(--border-color)] shrink-0 z-10">
                         <button onclick="changePagosMonth(-1)" class="text-gray-400 hover:text-[var(--text-main)] p-1 transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
@@ -3636,8 +3679,8 @@
                         </button>
                     </div>
 
-                    <main class="flex-1 p-6 overflow-x-auto overflow-y-hidden" style="min-height: 0; padding-bottom: 90px;">
-                        <div class="flex flex-col flex-wrap content-start gap-4 h-full">
+                    <main class="flex-1 p-6" style="min-height: 0; padding-bottom: 120px; overflow-y: auto;">
+                        <div class="pagos-grid">
             `;
 
             if (state.pagosServices.length === 0) {
@@ -3683,7 +3726,7 @@
                     }
 
                     html += `
-                        <div class="w-[350px] group relative flex items-center justify-between p-4 rounded-2xl transition-all shrink-0 bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-sm hover:border-[var(--primary)] ${isFullyPaid ? 'opacity-60 bg-[var(--bg-body)]' : ''}">
+                        <div class="w-full group relative flex items-center justify-between p-4 rounded-2xl transition-all shrink-0 bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-sm hover:border-[var(--primary)] ${isFullyPaid ? 'opacity-60 bg-[var(--bg-body)]' : ''}">
                             
                             <div class="flex flex-col min-w-0 flex-1">
                                 <span class="font-bold text-[17px] tracking-tight truncate pr-1 ${isFullyPaid ? 'text-gray-400 dark:text-gray-600 line-through' : 'text-[var(--text-main)]'}">
@@ -3805,7 +3848,7 @@
                 : `<div style="width:100%; height:100%; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:2.5rem; font-weight:800; color:#fff;">${displayName.charAt(0).toUpperCase()}</div>`;
 
             container.innerHTML = `
-                <div style="padding:32px 24px; max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:20px;">
+                <div class="sec-wrap sec-perfil" style="padding:32px 24px; max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:20px;">
                     <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
                         <div style="position:relative; width:100px; height:100px;">
                             ${avatarHTML}
@@ -3865,6 +3908,7 @@
                 ? ''
                 : '<div class="menu-row" onclick="showLogin()" style="color:var(--primary)"><span>Iniciar sesión para sincronizar</span></div>';
             const out = document.getElementById('menuLogoutBtn'); if (out) out.style.display = currentUser ? '' : 'none';
+            const adm = document.getElementById('menuAdminRow'); if (adm) adm.style.display = isAdminUser() ? '' : 'none';
         }
 
         function refreshMenuAvatar(name, photo) {
@@ -4123,14 +4167,14 @@
             });
 
             container.innerHTML =
-                '<div style="padding:18px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:40px;">' +
+                '<div class="sec-wrap sec-tienda" style="padding:18px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:40px;">' +
                 '<div style="background:linear-gradient(135deg,#2d1f00,#1a1000);border:1px solid rgba(245,158,11,0.3);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">' +
                 '<span style="color:#f59e0b;font-weight:700;">Tu saldo</span>' +
                 '<span style="color:#f59e0b;font-weight:900;font-size:1.3rem;">🪙 ' + coins + '</span></div>' +
                 '<div style="display:flex;gap:5px;background:var(--bg-surface);padding:4px;border-radius:12px;border:1px solid var(--border-color);">' +
                 tabs.map(t => '<button onclick="window._storeTab=\'' + t.id + '\'; renderTienda();" style="flex:1;padding:8px 4px;border-radius:8px;font-weight:700;font-size:0.72rem;background:' + (activeTab===t.id?'var(--primary)':'transparent') + ';color:' + (activeTab===t.id?'#fff':'var(--text-muted)') + ';border:none;cursor:pointer;">' + t.label + '</button>').join('') +
                 '</div>' + slotHTML +
-                '<div style="display:flex;flex-direction:column;gap:9px;">' + itemsHTML + '</div></div>';
+                '<div class="store-list" style="display:flex;flex-direction:column;gap:9px;">' + itemsHTML + '</div></div>';
         }
 
         function buyStoreItem(category, itemId, price) {
@@ -4306,11 +4350,16 @@
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
                 buf += e.key.toLowerCase();
                 if (buf.length > 4) buf = buf.slice(-4);
-                if (buf === 'sudo') { buf = ''; openAdminPanel(); }
+                if (buf === 'sudo') { buf = ''; if (isAdminUser()) openAdminPanel(); }
             });
         })();
 
+        const ADMIN_EMAILS = ['aaronstjepanek@gmail.com'];
+        function isAdminUser() { return !!(currentUser && currentUser.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase())); }
+
         function openAdminPanel() {
+            if (!isAdminUser()) return;
+            window.toggleMenu(false);
             const p = (state.settings && state.settings.profile) || {};
             const trees = (state.settings.garden && state.settings.garden.trees) || [];
             document.getElementById('adminStats').innerText =
