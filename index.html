@@ -954,8 +954,8 @@
         };
 
         function getStorageKey() {
-            if (currentUser) return 'habitTrackerV5_' + (currentUser.email || currentUser.uid);
-            return 'habitTrackerV5_local';
+            const who = currentUser ? (currentUser.email || currentUser.uid) : localStorage.getItem('habitTrackerActiveEmail');
+            return who ? 'habitTrackerV5_' + who : 'habitTrackerV5_local';
         }
 
         function toggleDatosMenu() {
@@ -1025,6 +1025,119 @@
         let currentUser = null;
         let hasLocalData = localStorage.getItem('habitTrackerUser') === 'true';
         let unsubscribeSync = null;
+        let loadedKey = null;
+
+        // ===== SINCRONIZACIÓN SEGURA =====
+        // Reglas: 1) nunca se sube nada hasta haber leído la nube en esta sesión;
+        // 2) nube y dispositivo se FUSIONAN (no se pisan);
+        // 3) nunca se sube una lista vacía encima de una nube con hábitos (salvo borrado explícito);
+        // 4) antes de achicar los datos de la nube se guarda una copia (prevState).
+        let cloudReady = false;
+        let cloudHabitCount = 0;
+        let cloudStateStr = '';
+        let allowEmptyUpload = false;
+        let syncTimeout = null;
+
+        function dataSig(s) {
+            if (!s) return '';
+            return JSON.stringify([s.habits || [], s.categories || [], s.metas || [], s.pagosServices || [], s.pagosMonthly || {}, s.deletedIds || [], (s.settings && s.settings.profile) || {}, (s.settings && s.settings.garden) || {}]);
+        }
+
+        function mergeList(localList, cloudList, localIsNewer, deleted) {
+            const newer = localIsNewer ? (localList || []) : (cloudList || []);
+            const older = localIsNewer ? (cloudList || []) : (localList || []);
+            const out = [];
+            const seen = new Set();
+            newer.forEach(x => { if (!x) return; const k = String(x.id); if (seen.has(k) || deleted.has(k)) return; seen.add(k); out.push(x); });
+            older.forEach(x => { if (!x) return; const k = String(x.id); if (seen.has(k) || deleted.has(k)) return; seen.add(k); out.push(x); });
+            return out;
+        }
+
+        // Une los datos del dispositivo y de la nube sin perder nada.
+        function mergeStates(local, cloud) {
+            if (!cloud) return local;
+            if (!local) return cloud;
+            const localTs = local._ts || 0, cloudTs = cloud._ts || 0;
+            const localIsNewer = localTs > cloudTs;
+            const deleted = new Set([...(local.deletedIds || []), ...(cloud.deletedIds || [])].map(String));
+            const newer = localIsNewer ? local : cloud;
+            const older = localIsNewer ? cloud : local;
+            const merged = Object.assign({}, older, newer);
+            merged.habits = mergeList(local.habits, cloud.habits, localIsNewer, deleted);
+            merged.categories = mergeList(local.categories, cloud.categories, localIsNewer, deleted);
+            merged.metas = mergeList(local.metas, cloud.metas, localIsNewer, deleted);
+            merged.pagosServices = mergeList(local.pagosServices, cloud.pagosServices, localIsNewer, deleted);
+            merged.pagosMonthly = {};
+            [older.pagosMonthly || {}, newer.pagosMonthly || {}].forEach(pm => {
+                Object.keys(pm).forEach(m => { merged.pagosMonthly[m] = Object.assign({}, merged.pagosMonthly[m] || {}, pm[m]); });
+            });
+            merged.settings = Object.assign({}, older.settings || {}, newer.settings || {});
+            merged.deletedIds = [...deleted];
+            merged._ts = Math.max(localTs, cloudTs);
+            if (!merged.categories.length) merged.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            return merged;
+        }
+
+        function uploadState(force) {
+            if (!currentUser || !db || !cloudReady) return;
+            const stateStr = JSON.stringify(state);
+            const n = (state.habits || []).length;
+            if (n === 0 && cloudHabitCount > 0 && !allowEmptyUpload) {
+                console.warn('[Sync] Bloqueado: se intentó subir una lista vacía sobre datos existentes.');
+                return;
+            }
+            if (!force && dataSig(state) === dataSig(safeParse(cloudStateStr))) return;
+            const payload = { state: stateStr, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+            // Copia de seguridad en la nube si los datos se achican
+            if (cloudStateStr && cloudHabitCount > 0 && n < cloudHabitCount) payload.prevState = cloudStateStr;
+            allowEmptyUpload = false;
+            db.collection('users').doc(currentUser.uid).set(payload, { merge: true })
+                .then(() => { cloudStateStr = stateStr; cloudHabitCount = n; setSyncStatus('ok'); })
+                .catch(err => { console.error('Error al guardar en la nube:', err); setSyncStatus('error'); });
+        }
+
+        function markDeleted(ids) { state.deletedIds = (state.deletedIds || []).concat(ids.map(String)); }
+        function safeParse(str) { try { return JSON.parse(str); } catch (e) { return null; } }
+
+        function setSyncStatus(st) {
+            const el = document.getElementById('menuSyncStatus');
+            if (!el) return;
+            if (!currentUser) { el.style.display = 'none'; return; }
+            el.style.display = 'flex';
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            el.querySelector('.sync-text').innerText = st === 'error' ? 'Sin conexión · se guardó en este dispositivo' : (st === 'ok' ? 'Sincronizado ✓ · ' + hh : 'Sincronizando…');
+            el.classList.toggle('sync-error', st === 'error');
+        }
+
+        // Aplica un estado completo a la app y redibuja
+        function applyState(obj) {
+            const keepView = state.viewDate || new Date();
+            normalizeState(obj);
+            state.viewDate = keepView;
+            localStorage.setItem(getStorageKey(), JSON.stringify(state));
+            renderAll();
+        }
+
+        function handleCloudSnapshot(doc) {
+            if (doc.metadata && doc.metadata.hasPendingWrites) return; // es nuestro propio guardado
+            const data = doc.exists ? doc.data() : null;
+            const cloud = data && data.state ? safeParse(data.state) : null;
+            cloudStateStr = (data && data.state) || '';
+            cloudHabitCount = cloud && cloud.habits ? cloud.habits.length : 0;
+
+            const local = safeParse(localStorage.getItem(getStorageKey())) || state;
+            const merged = mergeStates(local, cloud);
+            const firstTime = !cloudReady;
+            cloudReady = true;
+
+            if (dataSig(merged) !== dataSig(state) || firstTime) applyState(merged);
+            if (dataSig(merged) !== dataSig(cloud)) uploadState(true);
+            setSyncStatus('ok');
+
+            if (!hasLocalData) { hasLocalData = true; }
+            document.getElementById('authOverlay').style.display = 'none';
+        }
 
         // CARGA INSTANTÁNEA (OFFLINE / CACHÉ)
         if (hasLocalData || !auth) {
@@ -1039,137 +1152,57 @@
                     localStorage.setItem('habitTrackerUser', 'true');
                     localStorage.setItem('habitTrackerActiveUID', user.uid);
 
-                    // Detectar cambio de cuenta: si hay datos de otro usuario, limpiarlos
-                    const prevUID = localStorage.getItem('habitTrackerPrevUID');
-                    if (prevUID && prevUID !== user.uid) {
-                        // Otro usuario inició sesión — recargar para usar su clave
-                        console.log('[Auth] Cambio de cuenta detectado. Recargando para cargar nuevos datos.');
-                        localStorage.removeItem('habitTrackerUser');
-                        localStorage.setItem('habitTrackerPrevUID', user.uid);
-                        window.location.reload();
-                        return; // Detener ejecución hasta recargar
-                    }
+                    // Si cambió de cuenta, recargar para no mezclar datos de cuentas distintas
+                    const prevEmail = localStorage.getItem('habitTrackerActiveEmail');
+                    const myEmail = user.email || user.uid;
+                    localStorage.setItem('habitTrackerActiveEmail', myEmail);
                     localStorage.setItem('habitTrackerPrevUID', user.uid);
+                    if (prevEmail && prevEmail !== myEmail && hasLocalData) { window.location.reload(); return; }
 
-                    // Render user profile
-                    const savedPhoto = (state.settings && state.settings.profile && state.settings.profile.photoDataUrl) ? state.settings.profile.photoDataUrl : (user.photoURL || '');
-                    const savedName = (state.settings && state.settings.profile && state.settings.profile.name) ? state.settings.profile.name : (user.displayName || 'Usuario');
-                    refreshMenuAvatar(savedName, savedPhoto);
-                    document.getElementById('menuUserName').innerText = savedName;
-                    document.getElementById('menuUserEmail').innerText = user.email || '';
-
-                    // Migración: si existe habitTrackerV5 (datos viejos) y NO existe la clave nueva, migrar
-                    const newKey = 'habitTrackerV5_' + (user.email || user.uid);
+                    // Migrar datos viejos guardados con otra clave
+                    const newKey = 'habitTrackerV5_' + myEmail;
                     if (!localStorage.getItem(newKey)) {
-                        const oldUidData = localStorage.getItem('habitTrackerV5_' + user.uid);
-                        if (oldUidData) {
-                            localStorage.setItem(newKey, oldUidData);
-                        } else {
-                            const oldData = localStorage.getItem('habitTrackerV5');
-                            if (oldData) localStorage.setItem(newKey, oldData);
-                        }
+                        const old = localStorage.getItem('habitTrackerV5_' + user.uid) || localStorage.getItem('habitTrackerV5');
+                        if (old) localStorage.setItem(newKey, old);
                     }
 
-                    // Si es el primer inicio de sesión o un dispositivo nuevo
                     if (!hasLocalData) {
                         document.getElementById('authOverlay').style.display = 'flex';
                         document.getElementById('authCard').style.display = 'none';
                         document.getElementById('authLoader').style.display = 'flex';
+                        hasLocalData = true;
+                        init();
+                    } else if (loadedKey !== getStorageKey()) {
+                        // la app arrancó con otra clave: recargar datos locales de esta cuenta
+                        normalizeState(safeParse(localStorage.getItem(getStorageKey())) || {});
+                        renderAll();
                     }
-
-                    document.getElementById('authMenuAction').innerHTML = `<div class="menu-row" onclick="logout()" style="color:var(--danger)"><span>Cerrar Sesión</span></div>`;
+                    updateMenuProfile();
 
                     if (unsubscribeSync) unsubscribeSync();
-
-                    // Sincronización en TIEMPO REAL
-                    unsubscribeSync = db.collection('users').doc(user.uid).onSnapshot(doc => {
-                        if (doc.exists) {
-                            const data = doc.data();
-                            if (data.state && data.state.length > 50) {
-                                const localStateStr = localStorage.getItem(getStorageKey());
-                                
-                                let cloudState, localState;
-                                try { cloudState = JSON.parse(data.state); } catch(e) {}
-                                try { localState = JSON.parse(localStateStr); } catch(e) {}
-                                
-                                const cloudHabits = cloudState && cloudState.habits ? cloudState.habits.length : 0;
-                                const localHabits = localState && localState.habits ? localState.habits.length : 0;
-                                
-                                // Comparar solo datos reales (hábitos), no UI state
-                                // para evitar que cambios de vista (collapsedCats, viewDate) recarguen la interfaz
-                                const cloudDataSig = cloudState ? JSON.stringify(cloudState.habits) + JSON.stringify(cloudState.categories) : '';
-                                const localDataSig = localState ? JSON.stringify(localState.habits) + JSON.stringify(localState.categories) : '';
-                                
-                                const forceUpload = localStorage.getItem('forceUploadToCloud') === 'true';
-
-                                if (forceUpload) {
-                                    localStorage.removeItem('forceUploadToCloud');
-                                    db.collection('users').doc(user.uid).set({
-                                        state: localStateStr,
-                                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                                    }, {merge: true}).catch(e => console.error("Error al re-subir:", e));
-                                } else if (cloudHabits > 0 && cloudDataSig !== localDataSig) {
-                                    // La nube tiene datos distintos — guardar backup y sincronizar
-                                    if (localStateStr) localStorage.setItem(getStorageKey() + '_backup', localStateStr);
-                                    localStorage.setItem(getStorageKey(), data.state);
-                                    init();
-                                } else if (cloudHabits === 0 && localHabits > 0) {
-                                    // La nube está vacía pero local tiene datos — subir local a nube
-                                    db.collection('users').doc(user.uid).set({
-                                        state: localStateStr,
-                                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                                    }, {merge: true}).catch(e => console.error("Error al re-subir:", e));
-                                }
-                            }
-                        } else {
-                            // La nube no tiene documento — subir datos locales si existen
-                            const localStateStr = localStorage.getItem(getStorageKey());
-                            if (localStateStr && localStateStr.length > 20) {
-                                db.collection('users').doc(user.uid).set({
-                                    state: localStateStr,
-                                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                                }, {merge: true}).catch(e => console.error("Error upload init:", e));
-                            }
-                        }
-                        
-                        if (!hasLocalData) {
-                            hasLocalData = true;
-                            init();
-                        }
+                    setSyncStatus('pending');
+                    unsubscribeSync = db.collection('users').doc(user.uid).onSnapshot({ includeMetadataChanges: false }, handleCloudSnapshot, err => {
+                        console.error('Error en sync:', err);
+                        setSyncStatus('error');
                         document.getElementById('authOverlay').style.display = 'none';
-                    }, err => {
-                        console.error("Error en sync:", err);
-                        if (!hasLocalData) {
-                            hasLocalData = true;
-                            init();
-                            document.getElementById('authOverlay').style.display = 'none';
-                        }
                     });
-
                 } else {
-                    // Usuario no autenticado
                     currentUser = null;
+                    cloudReady = false;
                     if (unsubscribeSync) { unsubscribeSync(); unsubscribeSync = null; }
-                    
-                    document.getElementById('authMenuAction').innerHTML = `<div class="menu-row" onclick="showLogin()" style="color:var(--primary)"><span>Iniciar Sesión</span></div>`;
+                    updateMenuProfile();
+                    setSyncStatus();
 
-                    // Mostrar login si NO hay datos locales guardados, o si explícitamente se cerró sesión (habitTrackerUser != true)
-                    const hasStoredData = !!localStorage.getItem(getStorageKey());
-                    const isLocalMode = localStorage.getItem('habitTrackerUser') === 'true';
-
-                    if (!hasStoredData || !isLocalMode) {
+                    const isLocalMode = localStorage.getItem('habitTrackerUser') === 'true' && !localStorage.getItem('habitTrackerActiveEmail');
+                    if (!isLocalMode) {
                         hasLocalData = false;
                         document.getElementById('authOverlay').style.display = 'flex';
                         document.getElementById('authOverlay').style.opacity = '1';
                         document.getElementById('authLoader').style.display = 'none';
                         document.getElementById('authCard').style.display = 'block';
-                        if (!hasStoredData) document.getElementById('habitsContainer').innerHTML = '';
                     } else {
                         document.getElementById('authOverlay').style.display = 'none';
-                        if (!hasLocalData) {
-                            hasLocalData = true;
-                            init();
-                        }
+                        if (!hasLocalData) { hasLocalData = true; init(); }
                     }
                 }
             });
@@ -1228,6 +1261,7 @@
             if (!auth) { showToast('Firebase no disponible'); return; }
             auth.signOut().then(() => {
                 localStorage.removeItem('habitTrackerUser');
+                localStorage.removeItem('habitTrackerActiveEmail');
                 window.location.reload();
             }).catch(e => showToast('Error al cerrar sesión: ' + e.message));
         }
@@ -1236,6 +1270,7 @@
             localStorage.setItem('habitTrackerUser', 'true');
             localStorage.removeItem('habitTrackerPrevUID');
             localStorage.removeItem('habitTrackerActiveUID');
+            localStorage.removeItem('habitTrackerActiveEmail');
             document.getElementById('authOverlay').style.display = 'none';
             hasLocalData = true;
             init();
@@ -1296,164 +1331,114 @@
         }
 
 
+        // Normaliza un estado cargado (de este dispositivo, de la nube o de un archivo)
+        function normalizeState(loaded) {
+            const base = {
+                habits: [],
+                categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+                settings: { theme: 'ios-original', collapsedCats: {}, collapsedSubCats: {}, dailyNote: "", boxStyle: 'minimal', dividerColor: null, accentColor: null, profile: { name: '', photoDataUrl: '', xp: 0, coins: 0 }, garden: { trees: [], ownedBgs: ['default'], ownedDecos: [], activeBg: 'default' }, hasSeenIOSOriginal: true },
+                pagosServices: [], pagosMonthly: {}, metas: [], deletedIds: [], _ts: 0
+            };
+            if (Array.isArray(loaded)) loaded = { habits: loaded };
+            loaded = loaded || {};
+            const s = Object.assign({}, base, loaded);
+            s.settings = Object.assign({}, base.settings, loaded.settings || {});
+            if (!Array.isArray(s.habits)) s.habits = [];
+            if (!Array.isArray(s.categories) || !s.categories.length) s.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            s.categories.forEach(c => { if (!c.subcategories) c.subcategories = []; });
+            if (!s.settings.collapsedCats) s.settings.collapsedCats = {};
+            if (!s.settings.collapsedSubCats) s.settings.collapsedSubCats = {};
+            if (!s.settings.profile) s.settings.profile = { name: '', photoDataUrl: '', xp: 0, coins: 0 };
+            if (s.settings.profile.coins === undefined) s.settings.profile.coins = 0;
+            if (s.settings.profile.xp === undefined) s.settings.profile.xp = 0;
+            const g = s.settings.garden = s.settings.garden || {};
+            if (!g.trees) g.trees = [];
+            if (!g.ownedBgs) g.ownedBgs = ['default'];
+            if (!g.ownedDecos) g.ownedDecos = [];
+            if (!g.activeBg) g.activeBg = 'default';
+            if (s.settings.theme === undefined) s.settings.theme = s.settings.darkMode ? 'dark' : 'light';
+            if (!s.settings.boxStyle) s.settings.boxStyle = s.settings.iconStyle === 'solid' ? 'solid' : 'minimal';
+            if (!s.settings.hasSeenIOSOriginal) { s.settings.theme = 'ios-original'; s.settings.hasSeenIOSOriginal = true; }
+            s.habits.forEach(h => {
+                if (!h.notes) h.notes = {};
+                if (!h.history) h.history = {};
+                if (h.description === undefined) h.description = "";
+                if (h.archived === undefined) h.archived = false;
+                if (!h.created) h.created = new Date().toISOString();
+            });
+            if (!Array.isArray(s.pagosServices)) s.pagosServices = [];
+            if (!s.pagosMonthly) s.pagosMonthly = {};
+            if (!Array.isArray(s.metas)) s.metas = [];
+            s.metas.forEach(m => { if (!m.type) m.type = 'numeric'; if (!m.year) m.year = new Date().getFullYear(); });
+            if (!Array.isArray(s.deletedIds)) s.deletedIds = [];
+            s.viewDate = new Date();
+            state = s;
+            loadedKey = getStorageKey();
+        }
+
+        // Redibuja todo lo visible
+        function renderAll() {
+            applyTheme(); renderCalendar(); renderQuote();
+            const tgl = document.getElementById('autoBackupToggle');
+            if (tgl) tgl.classList.toggle('active', state.settings.autoBackupMonthly !== false);
+            if (state.settings.widgetsOpen) {
+                document.getElementById('widgetsContainer').style.display = 'block';
+                document.getElementById('widgetsToggleIcon').style.transform = 'rotate(-180deg)';
+            }
+            updateMenuProfile();
+        }
+
+        var bootDone = false;
         function init() {
             isInitializing = true;
-            let didRecover = false;
             try {
-                let loaded;
-                try { loaded = JSON.parse(localStorage.getItem(getStorageKey())); } catch(e) {}
-                // Si V5 está vacío o corrupto, intentamos recuperar
+                let loaded = safeParse(localStorage.getItem(getStorageKey()));
+                // Si en este dispositivo no hay nada, buscar copias locales de ESTA misma cuenta
                 const isIntentionalReset = localStorage.getItem('intentionalReset_' + getStorageKey()) === 'true';
-                if(!isIntentionalReset && (!loaded || !loaded.habits || loaded.habits.length === 0)) {
-                    let bestBackup = null;
-                    let bestCount = 0;
-                    for(let i=0; i<localStorage.length; i++) {
+                if (!isIntentionalReset && (!loaded || !loaded.habits || !loaded.habits.length)) {
+                    let best = null, bestCount = 0;
+                    const prefix = getStorageKey();
+                    for (let i = 0; i < localStorage.length; i++) {
                         const key = localStorage.key(i);
-                        if (key !== getStorageKey() && key.toLowerCase().includes('habit')) {
-                            const isLocalKey = key === 'habitTrackerV5_local' || key === 'habitTrackerV5';
-                            // Aislamiento de cuenta: si hay cuenta activa, no usar backups de otra cuenta o anónimos
-                            if (currentUser && isLocalKey) continue;
-                            if (key.startsWith('habitTrackerV5_') && key !== getStorageKey()) continue;
-                            if (currentUser && key.startsWith('habitTrackerMonthlyBackup_')) continue;
-                            try {
-                                const parsed = JSON.parse(localStorage.getItem(key));
-                                if (parsed && parsed.habits && parsed.habits.length > bestCount) {
-                                    bestCount = parsed.habits.length;
-                                    bestBackup = parsed;
-                                } else if (Array.isArray(parsed) && parsed.length > bestCount) {
-                                    bestCount = parsed.length;
-                                    bestBackup = parsed;
-                                }
-                            } catch(e) {}
-                        }
+                        if (key === prefix || !key.startsWith(prefix + '_backup')) continue;
+                        const parsed = safeParse(localStorage.getItem(key));
+                        if (parsed && parsed.habits && parsed.habits.length > bestCount) { bestCount = parsed.habits.length; best = parsed; }
                     }
-                    if (bestBackup) {
-                        loaded = bestBackup;
-                        didRecover = true;
-                        console.log('[Recovery] Se recuperaron ' + bestCount + ' hábitos del historial local de ' + getStorageKey());
-                        showToast && showToast('✅ ' + bestCount + ' hábitos recuperados del historial local');
-                    }
+                    if (best) { loaded = best; showToast('✅ ' + bestCount + ' hábitos recuperados de este dispositivo'); }
                 }
-
-                if (loaded) {
-                    if (Array.isArray(loaded)) {
-                        state.habits = loaded;
-                    } else {
-                        if (loaded.habits) state.habits = loaded.habits;
-                        if (loaded.categories) state.categories = loaded.categories;
-                        if (loaded.settings) state.settings = { ...state.settings, ...loaded.settings };
-                        if (loaded.pagosServices) state.pagosServices = loaded.pagosServices;
-                        if (loaded.pagosMonthly) state.pagosMonthly = loaded.pagosMonthly;
-                        if (loaded.metas) state.metas = loaded.metas;
-                    }
-
-                    state.viewDate = new Date(); 
-                    if(!state.settings) state.settings = { theme: 'light', collapsedCats: {}, collapsedSubCats: {}, dailyNote: "", boxStyle: 'minimal' };
-                    if(state.categories) state.categories.forEach(c => { if(!c.subcategories) c.subcategories = []; });
-                    if(!state.settings.collapsedSubCats) state.settings.collapsedSubCats = {};
-                    if(!state.settings.profile) state.settings.profile = { name: '', photoDataUrl: '', xp: 0, coins: 0 };
-                    if(state.settings.profile.coins === undefined) state.settings.profile.coins = 0;
-                    if(state.settings.profile.xp === undefined) state.settings.profile.xp = 0;
-                    if(!state.settings.garden) state.settings.garden = { trees: [], ownedBgs: ['default'], ownedDecos: [], activeBg: 'default' };
-                    if(!state.settings.garden.trees) state.settings.garden.trees = [];
-                    if(!state.settings.garden.ownedBgs) state.settings.garden.ownedBgs = ['default'];
-                    if(!state.settings.garden.ownedDecos) state.settings.garden.ownedDecos = [];
-                    if(!state.settings.garden.activeBg) state.settings.garden.activeBg = 'default';
-
-                    // Migrar ajuste viejo
-                    if(state.settings.theme === undefined) state.settings.theme = state.settings.darkMode ? 'dark' : 'light';
-                    if(!state.settings.boxStyle) state.settings.boxStyle = state.settings.iconStyle === 'solid' ? 'solid' : 'minimal';
-                    
-                    if(!state.settings.hasSeenIOSOriginal) {
-                        state.settings.theme = 'ios-original';
-                        state.settings.hasSeenIOSOriginal = true;
-                    }
-                    
-                    if(state.settings.autoBackupMonthly === false) {
-                        document.getElementById('autoBackupToggle').classList.remove('active');
-                    } else {
-                        document.getElementById('autoBackupToggle').classList.add('active');
-                    }
-
-                    if(state.settings.widgetsOpen) {
-                        document.getElementById('widgetsContainer').style.display = 'block';
-                        document.getElementById('widgetsToggleIcon').style.transform = 'rotate(-180deg)';
-                    }
-                    
-                    state.habits.forEach(h => { 
-                        if (!h.notes) h.notes = {}; 
-                        if (h.description === undefined) h.description = "";
-                        if (h.archived === undefined) h.archived = false;
-                        if (!h.created) h.created = new Date().toISOString();
-                    });
+                if (!loaded && localStorage.getItem('masterServices_v4')) {
+                    loaded = { pagosServices: safeParse(localStorage.getItem('masterServices_v4')) || [], pagosMonthly: safeParse(localStorage.getItem('monthlyData_v4')) || {} };
                 }
-                
-                if (!state.pagosServices) {
-                    state.pagosServices = JSON.parse(localStorage.getItem('masterServices_v4')) || [];
-                    state.pagosMonthly = JSON.parse(localStorage.getItem('monthlyData_v4')) || {};
-                }
-                
-                if (!state.metas) state.metas = [];
-                
-                state.metas.forEach(m => {
-                    if(!m.type) m.type = 'numeric';
-                    if(!m.year) m.year = new Date().getFullYear();
-                });
-                
-                const stateStr = JSON.stringify(state);
-                localStorage.setItem(getStorageKey(), stateStr); 
-                
-                if (didRecover && currentUser) {
-                    // Forzar sincronización a la nube si recuperamos datos, para arreglar la base de datos
-                    db.collection('users').doc(currentUser.uid).set({
-                        state: stateStr,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, {merge: true}).catch(err => console.error("Error al recuperar en nube:", err));
-                }
+                normalizeState(loaded);
+                localStorage.setItem(getStorageKey(), JSON.stringify(state));
             } catch (e) { console.error("Error en init:", e); }
             isInitializing = false;
-            checkMonthlyBackup(); // Auto-backup del último día del mes
 
-            // Cargar Widget Finanzas y Clima
-            const savedSymbol = (state.settings && state.settings.financeSymbol) ? state.settings.financeSymbol : 'AMEX:SPY';
-            setTimeout(() => loadFinanceWidget(savedSymbol), 500);
-            fetchWeather();
-            
-            document.getElementById('appYearTitle').innerText = new Date().getFullYear();
-
+            if (!bootDone) {
+                bootDone = true;
+                checkMonthlyBackup();
+                const savedSymbol = state.settings.financeSymbol || 'AMEX:SPY';
+                setTimeout(() => loadFinanceWidget(savedSymbol, true), 800);
+                fetchWeather();
+                document.getElementById('appYearTitle').innerText = new Date().getFullYear();
+                window.addEventListener('resize', syncHeaderWidth);
+                document.getElementById('btnConfirmAction').onclick = () => { if (confirmCallback) confirmCallback(); closeConfirm(); };
+                pagosViewDate.setDate(1);
+            }
             updateTreeGrowthFromTime();
-            applyTheme(); renderCalendar(); renderQuote();
-            window.addEventListener('resize', syncHeaderWidth);
-            document.getElementById('btnConfirmAction').onclick = () => { if(confirmCallback) confirmCallback(); closeConfirm(); };
-
-            pagosViewDate.setDate(1);
-
-            // Sync menu avatar with current profile state
-            if (state.settings && state.settings.profile) {
-                const p = state.settings.profile;
-                const name = p.name || (currentUser && currentUser.displayName) || 'Usuario';
-                const photo = p.photoDataUrl || (currentUser && currentUser.photoURL) || '';
-                refreshMenuAvatar(name, photo);
-                if (name !== 'Usuario') document.getElementById('menuUserName').innerText = name;
-            }
+            renderAll();
         }
 
-        let syncTimeout = null;
-        function saveData() { 
-            const stateStr = JSON.stringify(state);
-            localStorage.setItem(getStorageKey(), stateStr);
-            if (currentUser) localStorage.setItem('habitTrackerPrevUID', currentUser.uid);
-            if (currentUser && !isInitializing) {
+        function saveData() {
+            state._ts = Date.now();
+            localStorage.setItem(getStorageKey(), JSON.stringify(state));
+            if (currentUser && cloudReady && !isInitializing) {
                 clearTimeout(syncTimeout);
-                syncTimeout = setTimeout(() => {
-                    db.collection('users').doc(currentUser.uid).set({
-                        state: stateStr,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, {merge: true}).catch(err => console.error("Error al guardar en la nube:", err));
-                }, 1000);
+                setSyncStatus('pending');
+                syncTimeout = setTimeout(() => uploadState(false), 800);
             }
         }
-        
+
         function applyTheme() { 
             const htmlClassList = document.documentElement.classList;
             htmlClassList.remove('dark', 'oled', 'synthwave', 'metallic-hub');
@@ -1938,7 +1923,7 @@
         function removeCategory(i) { 
             const cat = state.categories[i]; 
             showConfirm('¿Eliminar categoría? Se borrarán sus hábitos.', () => {
-                 state.categories.splice(i,1); if(cat) state.habits = state.habits.filter(h => h.category.id != cat.id); 
+                 state.categories.splice(i,1); if(cat) { markDeleted([cat.id].concat(state.habits.filter(h => h.category.id == cat.id).map(h=>h.id))); state.habits = state.habits.filter(h => h.category.id != cat.id); } 
                  saveData(); renderCalendar(); openCategoryManager(); showToast('Categoría eliminada'); 
             });
         }
@@ -2138,7 +2123,7 @@
             }
         }
 
-        function loadFinanceWidget(symbol) {
+        function loadFinanceWidget(symbol, isBoot) {
             const container = document.getElementById('tv_widget_container');
             if(!container) return;
             container.innerHTML = `<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>`;
@@ -2160,8 +2145,10 @@
             });
             container.appendChild(script);
             
-            state.settings.financeSymbol = symbol;
-            saveData();
+            if (!isBoot && state.settings.financeSymbol !== symbol) {
+                state.settings.financeSymbol = symbol;
+                saveData();
+            }
         }
 
         function exportData() {
@@ -2188,30 +2175,21 @@
                         const content = readerEvent.target.result;
                         const parsed = JSON.parse(content);
                         if (parsed && (parsed.habits || Array.isArray(parsed))) {
-                            // Guardar datos localmente
-                            localStorage.setItem(getStorageKey(), content);
+                            // Se SUMAN a los datos actuales (no se pisan)
                             localStorage.setItem('habitTrackerUser', 'true');
-                            
-                            // Subir a Firestore si hay sesión activa
-                            if (currentUser && db) {
-                                db.collection('users').doc(currentUser.uid).set({
-                                    state: content,
-                                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                                }, {merge: true})
-                                .then(() => console.log('Datos subidos a la nube correctamente'))
-                                .catch(e => console.error('Error al subir:', e));
-                            }
-                            
-                            // Recargar la interfaz sin recargar la página
+                            localStorage.removeItem('intentionalReset_' + getStorageKey());
+                            const imp = Array.isArray(parsed) ? { habits: parsed } : parsed;
+                            normalizeState(mergeStates(state, Object.assign({}, imp, { _ts: Date.now() })));
                             hasLocalData = true;
-                            init();
+                            saveData();
+                            renderAll();
                             window.toggleMenu && toggleMenu(false);
                             showToast('✅ ' + (parsed.habits ? parsed.habits.length : 0) + ' hábitos importados correctamente');
                         } else {
-                            alert("El archivo no tiene el formato correcto.");
+                            showToast("El archivo no tiene el formato correcto.");
                         }
                     } catch(err) {
-                        alert("Error al procesar el archivo: " + err.message);
+                        showToast("Error al procesar el archivo");
                     }
                 }
             };
@@ -2424,19 +2402,14 @@
             }
         }
 
-        function deleteHabit(id) { closeGenericModal(); state.habits=state.habits.filter(h=>h.id!==id); saveData(); renderCalendar(); showToast('Eliminado'); }
+        function deleteHabit(id) { closeGenericModal(); state.deletedIds=(state.deletedIds||[]).concat(String(id)); state.habits=state.habits.filter(h=>h.id!==id); saveData(); renderCalendar(); showToast('Eliminado'); }
         function resetData() { 
             showConfirm("¿Eliminar todos los datos permanentemente?", () => { 
-                state = { 
-                    habits: [], 
-                    categories: [{ id: 'gen', name: 'General', color: '#8e8e93', subcategories: [] }], 
-                    settings: { theme: 'light', dailyNote: '', boxStyle: 'minimal' },
-                    pagosServices: [],
-                    pagosMonthly: {},
-                    metas: []
-                };
-                localStorage.setItem(getStorageKey(), JSON.stringify(state));
-                localStorage.setItem('forceUploadToCloud', 'true');
+                const gone = [].concat((state.habits||[]).map(h=>String(h.id)), (state.categories||[]).map(c=>String(c.id)), (state.metas||[]).map(m=>String(m.id)), (state.pagosServices||[]).map(x=>String(x.id)), state.deletedIds||[]);
+                normalizeState({ deletedIds: gone });
+                allowEmptyUpload = true;
+                saveData();
+                if (currentUser && cloudReady) { clearTimeout(syncTimeout); uploadState(true); }
                 localStorage.setItem('intentionalReset_' + getStorageKey(), 'true');
                 
                 // Limpiar backups de esta cuenta para evitar que se restauren por accidente
@@ -2446,11 +2419,11 @@
                         localStorage.removeItem(k);
                     }
                 }
-                location.reload(); 
+                setTimeout(() => location.reload(), 1500);
             }); 
         }
         function downloadData() { const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(state)); a.download="habit_tracker_backup.json"; a.click(); closeGenericModal(); }
-        function uploadData(i) { const r=new FileReader(); r.onload=e=>{ try{state=JSON.parse(e.target.result); localStorage.removeItem('intentionalReset_' + getStorageKey()); saveData();location.reload();}catch(x){showToast('Error archivo');}}; r.readAsText(i.files[0]); }
+        function uploadData(i) { const r=new FileReader(); r.onload=e=>{ try{ const imp=JSON.parse(e.target.result); localStorage.removeItem('intentionalReset_' + getStorageKey()); const m=mergeStates(state, Object.assign({}, Array.isArray(imp)?{habits:imp}:imp, {_ts:Date.now()})); normalizeState(m); saveData(); renderAll(); closeGenericModal(); showToast('✅ Datos importados'); }catch(x){showToast('Error archivo');}}; r.readAsText(i.files[0]); }
         function playSound() { try { const c=new(window.AudioContext||window.webkitAudioContext); const o=c.createOscillator();const g=c.createGain(); o.connect(g);g.connect(c.destination); o.frequency.value=800; g.gain.setValueAtTime(0.05,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.05); o.start();o.stop(c.currentTime+0.05); } catch(e){} }
         function triggerConfetti() { const c=document.getElementById('confettiCanvas'); const x=c.getContext('2d'); c.width=window.innerWidth; c.height=window.innerHeight; const p=[]; for(let i=0;i<50;i++) p.push({x:Math.random()*c.width, y:-20, vx:(Math.random()-0.5)*5, vy:Math.random()*5+3, c:'#34c759', l:100}); function a(){x.clearRect(0,0,c.width,c.height); p.forEach(e=>{if(e.l>0){e.x+=e.vx;e.y+=e.vy;e.l--;x.fillStyle=e.c;x.fillRect(e.x,e.y,8,8);}}); requestAnimationFrame(a);} a(); }
 
@@ -3181,7 +3154,7 @@
 
         function deleteMeta(id) {
             showConfirm('¿Eliminar esta meta permanentemente?', () => {
-                state.metas = state.metas.filter(m => m.id !== id);
+                markDeleted([id]); state.metas = state.metas.filter(m => m.id !== id);
                 saveData();
                 renderMetas();
             });
@@ -3352,7 +3325,7 @@
 
         function deletePagosGlobalService(id) {
             showConfirm("¿Eliminar servicio?", () => {
-                state.pagosServices = state.pagosServices.filter(s => s.id !== id);
+                markDeleted([id]); state.pagosServices = state.pagosServices.filter(s => s.id !== id);
                 saveData();
                 renderPagos();
             });
@@ -3654,6 +3627,20 @@
                     </div>
                 </div>
             `;
+        }
+
+        function updateMenuProfile() {
+            const p = (state.settings && state.settings.profile) || {};
+            const name = p.name || (currentUser && currentUser.displayName) || 'Usuario';
+            const photo = p.photoDataUrl || (currentUser && currentUser.photoURL) || '';
+            refreshMenuAvatar(name, photo);
+            const nEl = document.getElementById('menuUserName'); if (nEl) nEl.innerText = name;
+            const eEl = document.getElementById('menuUserEmail'); if (eEl) eEl.innerText = currentUser ? (currentUser.email || '') : 'Modo local · sin cuenta';
+            const act = document.getElementById('authMenuAction');
+            if (act) act.innerHTML = currentUser
+                ? ''
+                : '<div class="menu-row" onclick="showLogin()" style="color:var(--primary)"><span>Iniciar sesión para sincronizar</span></div>';
+            const out = document.getElementById('menuLogoutBtn'); if (out) out.style.display = currentUser ? '' : 'none';
         }
 
         function refreshMenuAvatar(name, photo) {
@@ -4070,46 +4057,7 @@
                 '<style>@keyframes gardenFloat{0%,100%{transform:translateX(0);}50%{transform:translateX(16px);}}</style>';
         }
 
-        (function autoRecoverApril() {
-            if (!localStorage.getItem('aprilRecovered_v3')) {
-                let recoveredData = null;
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key.includes('2026-04') || key.includes('2025-04') || key.includes('2024-04')) {
-                        const data = localStorage.getItem(key);
-                        if (data && data.includes('categories')) {
-                            recoveredData = data;
-                            break;
-                        }
-                    }
-                }
-                if (!recoveredData) {
-                    for (let i = 0; i < localStorage.length; i++) {
-                        const key = localStorage.key(i);
-                        if (key.startsWith('habitTrackerV5_') && !key.includes('local') && key !== getStorageKey()) {
-                            const data = localStorage.getItem(key);
-                            if (data && data.includes('categories')) {
-                                recoveredData = data;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (recoveredData) {
-                    localStorage.setItem(getStorageKey(), recoveredData);
-                    localStorage.setItem('forceUploadToCloud', 'true');
-                    try {
-                        if (typeof state !== 'undefined') {
-                            state = JSON.parse(recoveredData);
-                        }
-                    } catch(e) {}
-                    localStorage.setItem('aprilRecovered_v3', 'true');
-                    location.reload();
-                } else {
-                    localStorage.setItem('aprilRecovered_v3', 'true');
-                }
-            }
-        })();
+
 
         function shareApp() {
             const url = 'https://evolucionaar.github.io/habitracker.github.io/';
