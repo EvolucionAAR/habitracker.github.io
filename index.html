@@ -2405,9 +2405,16 @@
                 if (!res || !res[0]) throw new Error('no');
                 const meta = res[0].meta || {};
                 const closes = ((res[0].indicators || {}).quote || [{}])[0].close || [];
-                const pts = closes.filter(v => typeof v === 'number').slice(-22);
+                const times = res[0].timestamp || [];
+                const valid = closes.map((v, i) => [v, times[i]]).filter(x => typeof x[0] === 'number');
+                const pts = valid.map(x => x[0]).slice(-22);
                 const price = meta.regularMarketPrice != null ? meta.regularMarketPrice : pts[pts.length - 1];
-                const prev = pts.length > 1 ? pts[pts.length - 2] : (meta.chartPreviousClose || price);
+                // Cierre anterior: si la última barra es la de hoy, se compara con la de ayer
+                const dayOf = t => t ? new Date(t * 1000).toDateString() : '';
+                const lastIsToday = valid.length && dayOf(valid[valid.length - 1][1]) === dayOf(meta.regularMarketTime);
+                const prevBar = valid[valid.length - (lastIsToday ? 2 : 1)];
+                const prev = meta.previousClose || (prevBar ? prevBar[0] : price);
+                if (!lastIsToday && price != null) pts.push(price);
                 const chg = prev ? ((price - prev) / prev) * 100 : 0;
                 const up = chg >= 0;
                 const color = up ? '#30d158' : '#ff453a';
