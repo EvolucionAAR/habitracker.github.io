@@ -802,13 +802,12 @@
         @keyframes cloudDrift { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
         .water-flow { stroke-dasharray: 6 5; animation: waterFlow .8s linear infinite; }
         @keyframes waterFlow { to { stroke-dashoffset: -11; } }
-        @media (prefers-reduced-motion: reduce) { .tree-sway, .thirst, .garden-cloud, .water-flow { animation: none; } }
         .zen-hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
         .zen-chip { background: rgba(0,0,0,.45); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; }
         .zen-plant-btn { position: absolute; right: 14px; bottom: 16px; background: #2f8f4e; color: #fff; font-weight: 800; font-size: 0.95rem; padding: 12px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.3); border: 1.5px solid rgba(255,255,255,.35); }
         .zen-banner { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(20,90,45,.92); color: #fff; padding: 10px 12px 10px 16px; border-radius: 14px; font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 12px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
         .zen-banner button { background: rgba(255,255,255,.2); color: #fff; padding: 6px 12px; border-radius: 10px; font-weight: 700; }
-        .zen-empty { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 0.85rem; font-weight: 600; text-align: center; line-height: 1.45; max-width: 86%; }
+        .zen-empty { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 0.85rem; font-weight: 600; text-align: center; line-height: 1.45; max-width: 86%; }
         .tree-preview { width: 96px; height: 96px; flex-shrink: 0; border-radius: 18px; background: linear-gradient(180deg, #a7d3f2, #e2f1fb 65%, #d9cba9 65%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; overflow: hidden; }
         .zen-bar-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
         .zen-bar-label b { color: var(--text-main); }
@@ -873,7 +872,6 @@
         .koi { animation: koiSwim 14s linear infinite; }
         .koi.k2 { animation-duration: 18s; animation-direction: reverse; }
         @keyframes koiSwim { 0% { transform: translate(-90px,-6px); } 25% { transform: translate(0px,8px); } 50% { transform: translate(90px,-4px) scaleX(-1); } 75% { transform: translate(0px,-12px) scaleX(-1); } 100% { transform: translate(-90px,-6px); } }
-        @media (prefers-reduced-motion: reduce) { .drop, .ripple, .koi { animation: none; } }
 
         /* Año y mes perfectamente centrados */
         header { display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; }
@@ -881,6 +879,27 @@
         header > .btn-new { justify-self: end; }
         .app-year { text-align: center; padding-left: 0.22em; }
         #currentMonthDisplay { padding-left: 0.1em; }
+
+        /* Jardín: animaciones siempre activas */
+        .garden-cloud { animation: cloudDrift var(--cd, 60s) ease-in-out infinite alternate; animation-delay: var(--cdl, 0s); }
+        @keyframes cloudDrift { from { transform: translateX(-50px); } to { transform: translateX(70px); } }
+        .koi { animation: koiSwim 12s linear infinite !important; }
+        .koi.k2 { animation-duration: 16s !important; animation-direction: reverse !important; animation-delay: -7s !important; }
+        .lamp-glow { animation: lampFlicker 2.4s ease-in-out infinite; }
+        .lamp-flame { animation: lampFlicker 1.3s ease-in-out infinite; }
+        @keyframes lampFlicker { 0%,100% { opacity: 1; } 40% { opacity: .75; } 60% { opacity: .92; } 80% { opacity: .8; } }
+        .smoke { animation: smokeRise var(--sd, 4s) ease-out infinite; animation-delay: var(--sdl, 0s); }
+        @keyframes smokeRise { 0% { opacity: 0; transform: translateY(14px); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(8px, -26px); } }
+        .bird { animation: birdFly var(--bd, 24s) linear infinite; animation-delay: var(--bdl, 0s); }
+        @keyframes birdFly { from { transform: translate(-60px, var(--by, 80px)); } to { transform: translate(2000px, calc(var(--by, 80px) - 40px)); } }
+        .wing { transform-box: fill-box; transform-origin: center; animation: wingFlap .5s ease-in-out infinite alternate; }
+        @keyframes wingFlap { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+        .firefly { animation: fireflyGlow var(--fd, 4s) ease-in-out infinite alternate; animation-delay: var(--fdl, 0s); }
+        @keyframes fireflyGlow { 0% { opacity: .1; transform: translate(0,0); } 50% { opacity: 1; } 100% { opacity: .2; transform: translate(14px,-12px); } }
+        .raindrop { animation: rainFall var(--rd, .7s) linear infinite; animation-delay: var(--rdl, 0s); }
+        @keyframes rainFall { from { transform: translateY(0); } to { transform: translate(-20px, var(--rh, 650px)); } }
+        .snowflake { animation: snowFall var(--rd, 7s) linear infinite; animation-delay: var(--rdl, 0s); }
+        @keyframes snowFall { from { transform: translate(0,0); } to { transform: translate(30px, var(--rh, 650px)); } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -4454,10 +4473,11 @@
                 return `<g>${out}</g>`;
             }
             if (id === 'lantern') return `<g>
+                ${night ? '<ellipse cx="0" cy="4" rx="70" ry="16" fill="rgba(255,190,90,.22)" class="lamp-glow"/>' : ''}
                 <ellipse cx="0" cy="3" rx="26" ry="7" fill="rgba(0,0,0,.2)"/><rect x="-7" y="-46" width="14" height="46" fill="#8b9095"/><rect x="-16" y="-52" width="32" height="8" rx="2" fill="#9ca1a6"/>
-                <rect x="-13" y="-76" width="26" height="24" fill="#8b9095"/><rect x="-8" y="-72" width="16" height="15" fill="${night ? '#ffd27a' : '#3e4246'}"/>
+                <rect x="-13" y="-76" width="26" height="24" fill="#8b9095"/><rect x="-8" y="-72" width="16" height="15" fill="${night ? '#ffcf6b' : '#3e4246'}" class="${night ? 'lamp-flame' : ''}"/>
                 <path d="M-24,-76 L0,-92 L24,-76Z" fill="#a3a8ad"/><circle cx="0" cy="-95" r="4" fill="#a3a8ad"/>
-                ${night ? '<circle cx="0" cy="-64" r="34" fill="rgba(255,200,110,.18)"/>' : ''}</g>`;
+                ${night ? '<circle cx="0" cy="-64" r="46" fill="rgba(255,200,110,.25)" class="lamp-glow"/><circle cx="0" cy="-64" r="20" fill="rgba(255,220,140,.35)" class="lamp-glow"/>' : ''}</g>`;
             return '';
         }
 
@@ -4528,7 +4548,10 @@
             const isPlanting = !!window._plantingType;
             const skyInfo = skyNow();
             const P = skyInfo.pal;
-            const sky = { top: P.top, mid: P.mid, low: P.low, sun: P.sun, night: skyInfo.night, label: skyInfo.label, mount: [P.m1, P.m2] };
+            const wx = gardenWeather();
+            if (wx.dark > 0) ['top', 'mid', 'low', 'm1', 'm2', 'sand'].forEach(k => P[k] = hexMix(P[k], k === 'sand' ? '#8f8a80' : '#7d8794', wx.dark));
+            const sky = { top: P.top, mid: P.mid, low: P.low, sun: P.sun, night: skyInfo.night, label: skyInfo.label + (wx.label ? ' · ' + wx.label : ''), mount: [P.m1, P.m2] };
+            const lit = skyInfo.night || skyInfo.label === 'Anochecer' || skyInfo.label === 'Atardecer' && new Date().getHours() >= 19 || wx.dark >= 0.5;
             const zone = gardenZone();
             const box = container.getBoundingClientRect();
             // La escena se adapta a la forma de la pantalla (ancha en PC, alta en celular) sin recortar el jardín
@@ -4550,14 +4573,20 @@
             if (skyInfo.starAlpha > 0) for (let i = 0; i < 60; i++) s += `<circle cx="${r() * W}" cy="${r() * horizon * 0.9}" r="${(r() * 1.3 + 0.4).toFixed(2)}" fill="#fff" opacity="${((0.4 + r() * 0.6) * skyInfo.starAlpha).toFixed(2)}"/>`;
             // El sol cruza el cielo según la hora real; de noche aparece la luna
             const arc = (t) => ({ x: W * (0.08 + 0.84 * t), y: horizon - Math.sin(Math.PI * t) * (horizon - 70) });
-            if (skyInfo.sunT > -0.05 && skyInfo.sunT < 1.05) {
+            if (wx.dark >= 0.5) { /* sol tapado por las nubes */ }
+            else if (skyInfo.sunT > -0.05 && skyInfo.sunT < 1.05) {
                 const sp = arc(Math.max(0, Math.min(1, skyInfo.sunT)));
                 s += `<circle cx="${sp.x}" cy="${sp.y}" r="95" fill="url(#gSun)"/><circle cx="${sp.x}" cy="${sp.y}" r="30" fill="${sky.sun}"/>`;
             } else {
                 const mp = arc(Math.max(0, Math.min(1, skyInfo.moonT)));
                 s += `<circle cx="${mp.x}" cy="${mp.y}" r="80" fill="rgba(220,228,255,.12)"/><circle cx="${mp.x}" cy="${mp.y}" r="22" fill="#e8ecff"/><circle cx="${mp.x + 9}" cy="${mp.y - 6}" r="19" fill="${sky.top}" opacity=".9"/>`;
             }
-            if (!sky.night) s += `<g opacity=".85" class="garden-cloud"><ellipse cx="${W * (0.55 + zone * 0.1)}" cy="90" rx="70" ry="16" fill="#fff"/><ellipse cx="${W * (0.59 + zone * 0.1)}" cy="80" rx="40" ry="16" fill="#fff"/></g>`;
+            // Nubes (más y más grises si está nublado o llueve)
+            {
+                const nC = wx.clouds, cr = rng(31 + zone);
+                const cCol = wx.dark > 0.3 ? hexMix('#ffffff', '#6f7782', wx.dark) : (sky.night ? '#3a4466' : '#ffffff');
+                for (let i = 0; i < nC; i++) s += cloudSVG(cr() * W, 55 + cr() * (horizon * 0.35), 0.7 + cr() * 0.7, cCol, 50 + cr() * 60, i);
+            }
 
             // Montañas al fondo (más grandes en el fondo "Montañas")
             const mtn = (yBase, amp, col, seed) => {
@@ -4586,9 +4615,9 @@
             // Objetos (árboles + decos) ordenados por profundidad
             const objs = [];
             const at = (fx, fy, sc, inner) => ({ y: fy, html: `<g transform="translate(${W * fx},${groundTop + 20 + fy * (H - groundTop - 40)}) scale(${sc})">${inner}</g>` });
-            if (zone === 0) objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', sky.night)}</g>` });
-            if (zone === 1) { objs.push(at(0.3, 0.45, 1.25, zonePond(sky.night))); objs.push(at(0.08, 0.15, 0.85, decoSVG('lantern', sky.night))); }
-            if (zone === 2) { objs.push(at(0.5, 0.05, 1.4, zoneTorii())); objs.push(at(0.78, 0.6, 1.1, zoneBench())); }
+            if (zone === 0) objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', lit)}</g>` });
+            if (zone === 1) { objs.push(at(0.3, 0.45, 1.25, zonePond(sky.night))); objs.push(at(0.08, 0.15, 0.85, decoSVG('lantern', lit))); }
+            if (zone === 2) { objs.push(at(0.5, 0.05, 1.4, zoneTorii())); objs.push(at(0.78, 0.6, 1.1, zoneBench())); objs.push(at(0.5, 0.42, 1.3, zoneIncense())); objs.push(at(0.22, 0.2, 0.85, decoSVG('lantern', lit))); objs.push(at(0.78, 0.2, 0.85, decoSVG('lantern', lit))); }
             const decoPos = { rock: [0.16, 0.55], fountain: [0.84, 0.45], flowers: [0.62, 0.78] };
             if (zone === 0) (g.ownedDecos || []).forEach(id => {
                 const p = decoPos[id]; if (!p) return;
@@ -4611,6 +4640,18 @@
             });
             objs.sort((a, b) => a.y - b.y).forEach(o => s += o.html);
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
+            // Pájaros de día / luciérnagas de noche
+            if (!sky.night && wx.dark < 0.5) s += `<g pointer-events="none">${[0, 1, 2].map(i => `<g class="bird" style="--by:${70 + i * 28}px; --bd:${22 + i * 7}s; --bdl:${-i * 6}s"><path d="M-9,0 Q-4,-6 0,0 Q4,-6 9,0" stroke="#2b3340" stroke-width="2" fill="none" class="wing"/></g>`).join('')}</g>`;
+            if (sky.night && !wx.rain) { const fr = rng(99 + zone); s += `<g pointer-events="none">${Array.from({ length: 14 }, () => `<circle class="firefly" cx="${fr() * W}" cy="${groundTop + 10 + fr() * (H - groundTop - 30)}" r="2.6" fill="#f6ff9a" style="--fd:${(3 + fr() * 4).toFixed(1)}s; --fdl:${(-fr() * 5).toFixed(1)}s"/>`).join('')}</g>`; }
+            // Lluvia o nieve según el clima real del lugar
+            if (wx.rain || wx.snow) {
+                const rr = rng(5), n = wx.snow ? 70 : 110;
+                s += `<g pointer-events="none">${Array.from({ length: n }, () => {
+                    const x = rr() * W, d = (wx.snow ? 5 + rr() * 5 : 0.5 + rr() * 0.4).toFixed(2), dl = (-rr() * 5).toFixed(2);
+                    return wx.snow ? `<circle class="snowflake" cx="${x}" cy="-10" r="${(1.5 + rr() * 2).toFixed(1)}" fill="#fff" style="--rd:${d}s; --rdl:${dl}s; --rh:${H + 20}px"/>`
+                                   : `<line class="raindrop" x1="${x}" y1="-20" x2="${x - 4}" y2="-2" stroke="rgba(220,235,255,.7)" stroke-width="1.6" style="--rd:${d}s; --rdl:${dl}s; --rh:${H + 30}px"/>`;
+                }).join('')}</g>`;
+            }
 
             const coins = (state.settings.profile && state.settings.profile.coins) || 0;
             const plantName = isPlanting ? (TREE_TYPES[window._plantingType] || { name: '' }).name : '';
@@ -4677,6 +4718,55 @@
                 <rect x="-74" y="-120" width="148" height="10" fill="#c0392b"/><path d="M-90,-150 Q0,-162 90,-150 L86,-138 Q0,-148 -86,-138Z" fill="#2b2b2b"/>
                 <rect x="-80" y="-150" width="160" height="8" fill="#c0392b"/><rect x="-6" y="-142" width="12" height="22" fill="#2b2b2b"/>
                 <rect x="-66" y="-6" width="19" height="8" fill="#2b2b2b"/><rect x="47" y="-6" width="19" height="8" fill="#2b2b2b"/></g>`;
+        }
+        // Clima real del lugar elegido (para nubes, lluvia y riego automático)
+        var _gardenWx = null, _gardenWxLoading = false;
+        function gardenWeather() {
+            const fresh = _gardenWx && (Date.now() - _gardenWx.ts < 15 * 60 * 1000);
+            if (!fresh && !_gardenWxLoading) fetchGardenWeather();
+            const c = _gardenWx ? _gardenWx.code : 1;
+            const rain = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
+            const snow = (c >= 71 && c <= 77) || c === 85 || c === 86;
+            const overcast = c === 3 || c === 45 || c === 48;
+            return {
+                code: c, rain, snow,
+                dark: rain ? (c >= 95 ? 0.65 : 0.5) : snow ? 0.4 : overcast ? 0.3 : c === 2 ? 0.08 : 0,
+                clouds: rain || snow || overcast ? 7 : c === 2 ? 4 : 2,
+                label: rain ? (c >= 95 ? 'Tormenta' : 'Lluvia') : snow ? 'Nieve' : overcast ? 'Nublado' : ''
+            };
+        }
+        async function fetchGardenWeather() {
+            _gardenWxLoading = true;
+            try {
+                const { lat, lon } = gardenLocation();
+                const d = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,precipitation&timezone=auto`)).json();
+                const code = d.current ? d.current.weather_code : 1;
+                const prev = _gardenWx;
+                _gardenWx = { code, ts: Date.now() };
+                const wx = gardenWeather();
+                // Si llueve, los árboles se riegan solos (como mucho una vez cada 6 horas)
+                const g = gardenData();
+                if (wx.rain && g.trees.length && (!g.lastRain || Date.now() - g.lastRain > 6 * 3600000)) {
+                    g.lastRain = Date.now();
+                    g.trees.forEach(t => { t.water = Math.max(t.water === undefined ? 50 : t.water, 70); t.lastWaterCheck = Date.now(); });
+                    saveData();
+                    showToast('🌧️ Está lloviendo: tus árboles se regaron solos');
+                }
+                if (!prev || prev.code !== code) renderJardinIfOpen();
+            } catch (e) { _gardenWx = { code: 1, ts: Date.now() }; }
+            _gardenWxLoading = false;
+        }
+        function cloudSVG(x, y, sc, col, dur, i) {
+            return `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${sc.toFixed(2)})"><g class="garden-cloud" style="--cd:${dur.toFixed(0)}s; --cdl:${(-i * 9)}s" opacity=".92">
+                <rect x="-62" y="-14" width="124" height="22" rx="11" fill="${col}"/><circle cx="-30" cy="-14" r="20" fill="${col}"/><circle cx="2" cy="-24" r="27" fill="${col}"/><circle cx="34" cy="-12" r="18" fill="${col}"/>
+                <rect x="-62" y="2" width="124" height="6" rx="3" fill="rgba(0,0,0,.05)"/></g></g>`;
+        }
+        function zoneIncense() {
+            return `<g><ellipse cx="0" cy="3" rx="34" ry="8" fill="rgba(0,0,0,.18)"/><rect x="-6" y="-14" width="12" height="16" fill="#5d5348"/>
+                <path d="M-26,-14 Q-28,-40 0,-42 Q28,-40 26,-14Z" fill="#6f6355"/><ellipse cx="0" cy="-40" rx="26" ry="6" fill="#857766"/><ellipse cx="0" cy="-40" rx="20" ry="4" fill="#3b342d"/>
+                <path d="M-4,-40 v-18 M2,-40 v-22 M7,-40 v-16" stroke="#a0522d" stroke-width="1.6"/>
+                <circle cx="-4" cy="-58" r="1.6" fill="#ff7a3d"/><circle cx="2" cy="-62" r="1.6" fill="#ff7a3d"/><circle cx="7" cy="-56" r="1.6" fill="#ff7a3d"/>
+                ${[0, 1, 2, 3].map(i => `<path class="smoke" style="--sd:${(3.5 + i * 0.6).toFixed(1)}s; --sdl:${(-i * 1.1).toFixed(1)}s" d="M${-3 + i * 3},-64 C${-14 + i * 4},-84 ${10 + i * 2},-100 ${-4 + i * 3},-124" stroke="rgba(235,235,240,.75)" stroke-width="${5 - i * 0.6}" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
         }
         function zoneBench() {
             return `<g><ellipse cx="0" cy="3" rx="54" ry="8" fill="rgba(0,0,0,.18)"/><rect x="-44" y="-22" width="12" height="24" fill="#7d8287"/><rect x="32" y="-22" width="12" height="24" fill="#7d8287"/>
