@@ -5,26 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Habit Tracker v3.0</title>
     
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script>
-        tailwind.config = {
-            corePlugins: { preflight: false },
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        darkbg: '#000000',
-                        darkcard: '#1c1c1e',
-                        darkinput: '#2c2c2e'
-                    }
-                }
-            }
-        }
-    </script>
     
     <style>
         /* --- TEMA CLARO (Default) --- */
@@ -107,10 +90,11 @@
             --menu-bg: #0b0c10;
         }
         
-        html.synthwave body {
-            background: linear-gradient(45deg, #0b0c10, #1a0b2e, #0b0c10);
-            background-size: 400% 400%;
-            animation: gradientSynth 15s ease infinite;
+        html.synthwave body { background: #0b0c10; }
+        html.synthwave body::before {
+            content: ''; position: fixed; inset: -50%; z-index: -1; pointer-events: none;
+            background: linear-gradient(45deg, #0b0c10 30%, #1a0b2e 50%, #0b0c10 70%);
+            animation: bgDrift 30s ease-in-out infinite alternate; will-change: transform;
         }
         
         @keyframes gradientSynth {
@@ -146,12 +130,13 @@
         
         html.metallic-hub body {
             background-color: var(--bg-body);
-            background-image: 
-                radial-gradient(circle at 50% -20%, rgba(0, 243, 255, 0.15), transparent 40%),
-                linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 20%, rgba(0,0,0,0.2) 50%, rgba(255,255,255,0.03) 80%, rgba(255,255,255,0) 100%),
-                linear-gradient(to right, #0a1118, #14202d, #0a1118);
-            background-size: 200% 200%, 200% 200%, 100% 100%;
-            animation: metallicShine 15s ease-in-out infinite alternate;
+            background-image: radial-gradient(circle at 50% -20%, rgba(0, 243, 255, 0.15), transparent 40%), linear-gradient(to right, #0a1118, #14202d, #0a1118);
+            background-attachment: fixed;
+        }
+        html.metallic-hub body::before {
+            content: ''; position: fixed; inset: -50%; z-index: -1; pointer-events: none;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 20%, rgba(0,0,0,0.2) 50%, rgba(255,255,255,0.03) 80%, rgba(255,255,255,0) 100%);
+            animation: bgDrift 30s ease-in-out infinite alternate; will-change: transform;
         }
 
         @keyframes metallicShine {
@@ -170,7 +155,7 @@
             transform: translateY(-2px);
         }
 
-        html.metallic-hub .habit-row, html.metallic-hub .menu-card, html.metallic-hub .modal-card, html.metallic-hub #todaysHubContainer {
+        html.metallic-hub .habit-row, html.metallic-hub .menu-card, html.metallic-hub .mnu-group, html.metallic-hub .mnu-sync, html.metallic-hub .modal-card, html.metallic-hub #todaysHubContainer {
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(139, 158, 176, 0.15);
             background: linear-gradient(145deg, #172533, #0f1822);
@@ -196,14 +181,22 @@
             --menu-bg: rgba(0, 0, 0, 0.75);
         }
         
-        html.ios-original body {
-            background-color: #000;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(10, 132, 255, 0.25), transparent 45%),
-                radial-gradient(circle at 85% 30%, rgba(94, 92, 230, 0.2), transparent 45%),
-                radial-gradient(circle at 50% 80%, rgba(255, 55, 95, 0.15), transparent 45%);
-            animation: iosFluidBackground 20s ease-in-out infinite alternate;
+        html.ios-original body { background-color: #000; }
+        html.ios-original body::before {
+            content: ''; position: fixed; inset: -25%; z-index: -1; pointer-events: none;
+            background-image:
+                radial-gradient(circle at 25% 50%, rgba(10, 132, 255, 0.25), transparent 35%),
+                radial-gradient(circle at 75% 35%, rgba(94, 92, 230, 0.2), transparent 35%),
+                radial-gradient(circle at 50% 75%, rgba(255, 55, 95, 0.15), transparent 35%);
+            animation: bgDrift 40s ease-in-out infinite alternate; will-change: transform;
         }
+        /* El fondo se mueve como una capa (rápido para la placa de video) en vez de redibujarse */
+        @keyframes bgDrift {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(6%, -4%, 0) scale(1.08); }
+            100% { transform: translate3d(-5%, 5%, 0) scale(1.02); }
+        }
+        @media (prefers-reduced-motion: reduce) { body::before { animation: none !important; } }
 
         @keyframes iosFluidBackground {
             0% { background-position: 0% 0%, 0% 0%, 0% 0%; }
@@ -211,10 +204,16 @@
             100% { background-position: -50% -50%, 100% 100%, -100% 50%; }
         }
 
-        html.ios-original .habit-row, html.ios-original .menu-card, html.ios-original .modal-card, html.ios-original #todaysHubContainer, html.ios-original header, html.ios-original .date-bar, html.ios-original .sticky-col-left, html.ios-original .sticky-col-right, html.ios-original .cat-header-sticky, html.ios-original .subcat-label, html.ios-original #calendarHeader, html.ios-original #bottomDashboard {
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
+        html.ios-original .habit-row, html.ios-original .menu-card, html.ios-original .mnu-group, html.ios-original .mnu-sync, html.ios-original .modal-card, html.ios-original #todaysHubContainer, html.ios-original header, html.ios-original .date-bar, html.ios-original .sticky-col-left, html.ios-original .sticky-col-right, html.ios-original .cat-header-sticky, html.ios-original .subcat-label, html.ios-original #calendarHeader, html.ios-original #bottomDashboard {
             background: var(--bg-surface);
+        }
+        /* Efecto vidrio solo en las superficies grandes (en cada fila causaba mucho lag) */
+        html.ios-original .modal-card, html.ios-original header, html.ios-original .date-bar, html.ios-original #todaysHubContainer, html.ios-original #menuContent {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        html.ios-original .sticky-col-left, html.ios-original .sticky-col-right, html.ios-original .cat-header-sticky, html.ios-original #calendarHeader {
+            background: rgba(18, 18, 22, 0.92);
         }
         
         html.ios-original .habit-row, html.ios-original .subcategory-row, html.ios-original .category-group-header {
@@ -340,7 +339,7 @@
 
         /* Weather specific */
         #card-weather {
-            background: linear-gradient(180deg, #71a9d4 0%, #b3c5cd 100%);
+            background: linear-gradient(180deg, #3a78ad 0%, #5f8aa3 100%);
             color: #ffffff; padding: 16px; justify-content: space-between; border: none;
         }
         
@@ -352,8 +351,17 @@
         
         /* Finance specific */
         #card-finance {
-            background: #1c1c1e; padding: 0; border: none;
+            background: linear-gradient(160deg, #1f2430 0%, #111318 100%); padding: 0; border: none; color: #fff;
         }
+        .tk-box { position: relative; height: 100%; width: 100%; padding: 14px 14px 0; display: flex; flex-direction: column; }
+        .tk-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .tk-sym { font-size: 0.8rem; font-weight: 800; letter-spacing: .03em; color: #fff; }
+        .tk-chg { font-size: 0.72rem; font-weight: 800; }
+        .tk-name { font-size: 0.68rem; color: rgba(255,255,255,0.65); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .tk-price { font-size: 1.25rem; font-weight: 800; color: #fff; margin-top: 8px; letter-spacing: -0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tk-cur { font-size: 0.65rem; color: rgba(255,255,255,0.6); font-weight: 600; }
+        .tk-spark { position: absolute; left: 0; right: 0; bottom: 8px; width: 100%; height: 44px; }
+        .tk-loading { margin: auto; text-align: center; font-size: 0.78rem; color: rgba(255,255,255,0.7); font-weight: 600; line-height: 1.4; }
         
         /* New Widgets */
         #card-stats { background: linear-gradient(135deg, #2d1b3f 0%, #1a1a2e 100%); padding: 16px; color: #fff; border: none; }
@@ -626,6 +634,84 @@
         .auth-switch { color: #8b9eb0; font-size: 0.85rem; cursor: pointer; text-decoration: underline; margin-top: 16px; }
         .auth-switch:hover { color: #00f3ff; }
         #authError { color: #ff2a2a; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
+        /* ===== MENÚ LATERAL (inspirado en Vexor) ===== */
+        #menuContent { width: min(300px, 86vw); }
+        .mnu-head { position: relative; padding: 26px 16px 16px; text-align: center; border-bottom: 0.5px solid var(--border-color); flex-shrink: 0; }
+        .mnu-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-surface-hover); color: var(--text-main); font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+        .mnu-profile { cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+        .mnu-avatar-ring { width: 84px; height: 84px; border-radius: 50%; padding: 3px; background: conic-gradient(from 200deg, var(--primary), color-mix(in srgb, var(--primary) 35%, transparent), var(--primary)); box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 45%, transparent); }
+        .mnu-avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--primary); border: 3px solid var(--menu-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; background-size: cover; background-position: center; }
+        #menuUserInitial { color: var(--on-primary); font-size: 2rem; font-weight: 800; pointer-events: none; }
+        .mnu-name { margin-top: 10px; font-weight: 800; font-size: 1.15rem; color: var(--text-main); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mnu-email { font-size: 0.8rem; color: var(--text-muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .mnu-level { margin-top: 8px; font-size: 0.75rem; font-weight: 700; color: var(--text-main); background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 999px; padding: 4px 12px; }
+        .mnu-level:empty { display: none; }
+        #menuContent .menu-scroll-area { padding: 14px 14px 28px; }
+        .mnu-group { background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+        .mnu-group:empty { display: none; }
+        .mnu-row { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 16px; font-size: 0.98rem; font-weight: 600; color: var(--text-main); border-bottom: 0.5px solid var(--border-color); cursor: pointer; transition: background-color .15s; }
+        .mnu-row:last-child { border-bottom: none; }
+        .mnu-row:active, .mnu-row:hover { background: var(--bg-surface-hover); }
+        .mnu-row > span { flex: 1; }
+        .mnu-row svg, .mnu-bubble-c svg, .mnu-sync-btn svg { width: 21px; height: 21px; flex-shrink: 0; fill: none; stroke: var(--primary); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .mnu-chev { color: var(--text-muted); font-size: 1.3rem; font-weight: 400; transition: transform .2s; }
+        .mnu-sub { background: var(--bg-body); }
+        .mnu-subrow { min-height: 42px; padding-left: 51px; font-size: 0.88rem; font-weight: 500; }
+        .mnu-bubbles { display: flex; justify-content: space-between; padding: 6px 2px 14px; }
+        .mnu-bubble { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; width: 20%; }
+        .mnu-bubble span { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); }
+        .mnu-bubble-c { width: 46px; height: 46px; border-radius: 50%; background: var(--bg-surface); border: 1.5px solid color-mix(in srgb, var(--primary) 55%, var(--border-color)); display: flex; align-items: center; justify-content: center; transition: transform .15s; overflow: hidden; }
+        .mnu-bubble:active .mnu-bubble-c { transform: scale(0.92); }
+        .mnu-vexor { background: #000; border-color: #7c3aed; box-shadow: 0 0 10px rgba(124,58,237,.45); }
+        .mnu-vexor img { width: 78%; height: 78%; object-fit: contain; }
+        .mnu-vexor b { color: #fff; font-weight: 900; }
+        .mnu-danger { border-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+        .mnu-danger svg { stroke: var(--danger); }
+        .mnu-danger-t { color: var(--danger) !important; }
+        .mnu-sync { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 14px; padding: 10px 12px 10px 16px; }
+        .mnu-sync-label { font-size: 0.66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+        .mnu-sync .sync-text { font-size: 0.82rem; font-weight: 600; color: var(--text-main); }
+        .mnu-sync.sync-error .sync-text { color: var(--danger); }
+        .mnu-sync-btn { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--primary); background: transparent; display: flex; align-items: center; justify-content: center; }
+        .mnu-sync-btn.spin svg { animation: mnuSpin .8s linear infinite; }
+        @keyframes mnuSpin { to { transform: rotate(360deg); } }
+    </style>
+    <style id="tw-utilities">
+        /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
+        *, ::before, ::after { --tw-translate-x: 0; --tw-translate-y: 0; --tw-rotate: 0; --tw-skew-x: 0; --tw-skew-y: 0; --tw-scale-x: 1; --tw-scale-y: 1; --tw-ring-offset-shadow: 0 0 #0000; --tw-ring-shadow: 0 0 #0000; --tw-shadow: 0 0 #0000; }
+        .fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-2{right:-0.5rem}.-top-3{top:-0.75rem}.bottom-0{bottom:0px}.left-0{left:0px}.left-3{left:0.75rem}.right-0{right:0px}.top-1\/2{top:50%}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}
+        .mx-4{margin-left:1rem;margin-right:1rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mt-4{margin-top:1rem}.mb-1{margin-bottom:0.25rem}.mb-6{margin-bottom:1.5rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-20{margin-top:5rem}
+        .block{display:block}.flex{display:flex}.hidden{display:none}
+        .h-12{height:3rem}.h-14{height:3.5rem}.h-3\.5{height:0.875rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-full{height:100%}
+        .w-20{width:5rem}.w-24{width:6rem}.w-3\.5{width:0.875rem}.w-5{width:1.25rem}.w-\[350px\]{width:350px}.w-full{width:100%}.w-px{width:1px}.min-w-max{min-width:max-content}.min-w-0{min-width:0px}.max-w-4xl{max-width:56rem}.max-w-\[120px\]{max-width:120px}
+        .flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.shrink-0{flex-shrink:0}
+        .-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+        .cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.content-start{align-content:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}
+        .gap-3{gap:0.75rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}
+        .overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-hidden{overflow-y:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}
+        .border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-none{border-style:none}
+        .border-\[var\(--border-color\)\]{border-color:var(--border-color)}.border-\[var\(--danger\)\]{border-color:var(--danger)}.border-\[var\(--primary\)\]{border-color:var(--primary)}
+        .bg-\[var\(--bg-body\)\]{background-color:var(--bg-body)}.bg-\[var\(--bg-surface\)\]{background-color:var(--bg-surface)}.bg-\[var\(--border-color\)\]{background-color:var(--border-color)}.bg-\[var\(--primary\)\]{background-color:var(--primary)}.bg-transparent{background-color:transparent}
+        .p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pl-8{padding-left:2rem}.pr-1{padding-right:0.25rem}.pr-2{padding-right:0.5rem}
+        .text-center{text-align:center}.text-right{text-align:right}.font-\[Inter\]{font-family:Inter}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+        .text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.text-\[17px\]{font-size:17px}.text-\[20px\]{font-size:20px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}
+        .font-bold{font-weight:700}.font-black{font-weight:900}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.capitalize{text-transform:capitalize}.leading-none{line-height:1}.tracking-widest{letter-spacing:0.1em}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}
+        .text-\[var\(--danger\)\]{color:var(--danger)}.text-\[var\(--primary\)\]{color:var(--primary)}.text-\[var\(--success\)\]{color:var(--success)}.text-\[var\(--text-main\)\]{color:var(--text-main)}
+        .text-gray-400{color:rgb(156 163 175)}.text-gray-500{color:rgb(107 114 128)}.text-gray-900{color:rgb(17 24 39)}.text-white{color:rgb(255 255 255)}
+        .opacity-0{opacity:0}.opacity-80{opacity:0.8}
+        .shadow-\[0_-5px_20px_rgba\(0\2c 0\2c 0\2c 0\.1\)\]{box-shadow:0 -5px 20px rgba(0,0,0,0.1)}.shadow-md{box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1),0 2px 4px -2px rgb(0 0 0 / 0.1)}.shadow-sm{box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05)}
+        .outline-none{outline:2px solid transparent;outline-offset:2px}
+        .transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms}
+        .focus-within\:border-\[var\(--primary\)\]:focus-within{border-color:var(--primary)}
+        .hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+        .hover\:scale-110:hover{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+        .hover\:border-\[var\(--primary\)\]:hover{border-color:var(--primary)}.hover\:text-\[var\(--text-main\)\]:hover{color:var(--text-main)}.focus\:border-\[var\(--primary\)\]:focus{border-color:var(--primary)}
+        .active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+        .group:hover .group-hover\:opacity-100{opacity:1}
+        .dark .dark\:bg-\[var\(--bg-body\)\]{background-color:var(--bg-body)}.dark .dark\:bg-\[var\(--bg-surface\)\]{background-color:var(--bg-surface)}.dark .dark\:text-gray-100{color:rgb(243 244 246)}
+        .gap-1{gap:0.25rem}.p-0{padding:0px}.opacity-60{opacity:0.6}.line-through{text-decoration-line:line-through}.border-\[var\(--success\)\]{border-color:var(--success)}.bg-red-100{background-color:rgb(254 226 226)}.bg-green-100{background-color:rgb(220 252 231)}
+        .dark .dark\:bg-red-900\/30{background-color:rgb(127 29 29 / 0.3)}.dark .dark\:bg-green-900\/30{background-color:rgb(20 83 45 / 0.3)}.dark .dark\:text-gray-600{color:rgb(75 85 99)}
     </style>
 </head>
 <body>
@@ -704,7 +790,7 @@
                 <div id="bottomDashboard" style="border-top: none; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;">
             
                     <!-- Weather Card -->
-                    <div id="card-weather" class="ios-widget-card" title="Remedios de Escalada">
+                    <div id="card-weather" class="ios-widget-card" title="Tocá para elegir tu ciudad" onclick="openWeatherPicker()">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                     <div>
                         <div id="weatherTemp" style="font-size: 2.4rem; font-weight: 600; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.15); letter-spacing: -1px;">--°</div>
@@ -712,15 +798,12 @@
                     </div>
                     <div id="weatherIcon" style="font-size: 1.6rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); line-height: 1;">☁️</div>
                 </div>
-                <div id="weatherLoc" style="font-size: 0.75rem; font-weight: 700; opacity: 0.9; margin-top: auto; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.1);">Remedios de Escalada,<br>Argentina</div>
+                <div id="weatherLoc" style="font-size: 0.75rem; font-weight: 700; opacity: 0.95; margin-top: auto; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.25); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">Tu ciudad</div>
             </div>
 
             <!-- Finance Card -->
-            <div id="card-finance" class="ios-widget-card" ondblclick="promptFinanceSymbol()">
-                <!-- Invisible overlay to capture dblclick since iframe steals events -->
-                <div style="position: absolute; inset: 0; z-index: 10;" title="Doble clic para buscar activo"></div>
-                <div class="tradingview-widget-container" id="tv_widget_container" style="height:100%;width:100%; pointer-events: none;">
-                </div>
+            <div id="card-finance" class="ios-widget-card" onclick="promptFinanceSymbol()" title="Tocá para cambiar el activo">
+                <div id="tv_widget_container" class="tk-box"></div>
             </div>
 
             <!-- Stats Card -->
@@ -769,69 +852,69 @@
 
     <div id="menuOverlay" onclick="window.toggleMenu(false)" class="hidden opacity-0 fixed inset-0"></div>
     <div id="menuContent">
-        <div style="padding:16px 16px 12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:0.5px solid var(--border-color);">
-            <div id="menuUserProfile" style="display:flex; align-items:center; gap:12px; cursor:pointer; flex:1; min-width:0;" onclick="openSection('perfil'); window.toggleMenu(false);">
-                <div id="menuUserAvatar" style="width:46px; height:46px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; background-size:cover; background-position:center;">
-                    <span id="menuUserInitial" style="color:#fff; font-size:1.3rem; font-weight:700; line-height:1; pointer-events:none;">U</span>
+        <div class="mnu-head">
+            <button onclick="window.toggleMenu(false)" class="mnu-close" aria-label="Cerrar menú">✕</button>
+            <div class="mnu-profile" onclick="openSection('perfil')">
+                <div class="mnu-avatar-ring">
+                    <div id="menuUserAvatar" class="mnu-avatar"><span id="menuUserInitial">U</span></div>
                 </div>
-                <div style="overflow:hidden; min-width:0;">
-                    <div id="menuUserName" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Usuario</div>
-                    <div id="menuUserEmail" style="font-size:0.72rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;"></div>
-                </div>
+                <div id="menuUserName" class="mnu-name">Usuario</div>
+                <div id="menuUserEmail" class="mnu-email"></div>
+                <div id="menuUserLevel" class="mnu-level"></div>
             </div>
-            <button onclick="window.toggleMenu(false)" class="btn-icon" style="background:var(--bg-surface-hover); border-radius:50%; width:32px; height:32px; flex-shrink:0;">✕</button>
         </div>
         <div class="menu-scroll-area">
 
-            <!-- Secciones principales -->
-            <div class="menu-card" style="margin-bottom:8px;">
-                <div class="menu-row" onclick="openSection('perfil')"><span>🧑 Perfil</span></div>
-                <div class="menu-row" onclick="openSection('metas')"><span>🎯 Metas</span></div>
-                <div class="menu-row" onclick="openSection('progreso')"><span>📈 Progreso</span></div>
-                <div class="menu-row" onclick="openSection('pagos')"><span>💳 Pagos</span></div>
-                <div class="menu-row" onclick="openSection('tienda')"><span>🏪 Tienda</span></div>
-                <div class="menu-row" onclick="openSection('jardin')"><span>🌿 Jardín</span></div>
+            <div class="mnu-group">
+                <div class="mnu-row" onclick="openSection('perfil')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Perfil</span></div>
+                <div class="mnu-row" onclick="openSection('metas')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Metas</span></div>
+                <div class="mnu-row" onclick="openSection('progreso')"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>Progreso</span></div>
+                <div class="mnu-row" onclick="openSection('pagos')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Pagos</span></div>
+                <div class="mnu-row" onclick="openSection('tienda')"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Tienda</span></div>
+                <div class="mnu-row" onclick="openSection('jardin')"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7z"/><path d="M12 14c0-4 3-6 7-6 0 3-2 6-7 6z"/></svg><span>Jardín</span></div>
             </div>
 
-            <!-- Configuración -->
-            <div class="menu-card" style="margin-bottom:8px;">
-                <div class="menu-row" onclick="openSection('apariencia')"><span>🎨 Apariencia</span></div>
-                <div class="menu-row" onclick="openCategoryManager()"><span>📂 Categorías</span></div>
-                <div class="menu-row" onclick="toggleDatosMenu()"><span>📦 Datos</span></div>
-                <div id="datosMenuOptions" style="display:none; flex-direction:column; background:var(--bg-body); border-top:1px solid var(--border-color);">
-                    <div class="menu-row" onclick="exportData()" style="padding:10px 16px; font-size:0.88rem;">📤 Exportar</div>
-                    <div class="menu-row" onclick="importData()" style="padding:10px 16px; font-size:0.88rem;">📥 Importar</div>
-                    <div class="menu-row" onclick="resetData()" style="padding:10px 16px; font-size:0.88rem; color:var(--danger);">🗑️ Eliminar datos</div>
-                    <div class="menu-row" style="padding:10px 16px; font-size:0.88rem;">
-                        <span>💾 Auto-Backup</span>
+            <div class="mnu-group">
+                <div class="mnu-row" onclick="openSection('apariencia')"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-.9-.7-1.3-.7-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.9-4-8.8-9-8.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Apariencia</span></div>
+                <div class="mnu-row" onclick="openCategoryManager()"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg><span>Categorías</span></div>
+                <div class="mnu-row" onclick="toggleDatosMenu()"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Datos</span><b id="datosChevron" class="mnu-chev">›</b></div>
+                <div id="datosMenuOptions" class="mnu-sub" style="display:none;">
+                    <div class="mnu-row mnu-subrow" onclick="exportData()"><span>Exportar copia</span></div>
+                    <div class="mnu-row mnu-subrow" onclick="importData()"><span>Importar copia</span></div>
+                    <div class="mnu-row mnu-subrow">
+                        <span>Copia mensual automática</span>
                         <div id="autoBackupToggle" class="switch-toggle active" onclick="event.stopPropagation(); toggleAutoBackupSetting()"></div>
                     </div>
+                    <div class="mnu-row mnu-subrow" onclick="resetData()" style="color:var(--danger);"><span>Eliminar todos los datos</span></div>
                 </div>
             </div>
 
-            <!-- Sesión -->
-            <div class="menu-card" id="authMenuAction">
-                <div class="menu-row" onclick="logout()" style="color:var(--danger)"><span>Cerrar Sesión</span></div>
+            <div id="authMenuAction" class="mnu-group"></div>
+
+            <div class="mnu-bubbles">
+                <div class="mnu-bubble" onclick="window.open('https://evolucionaar.blogspot.com','_blank')">
+                    <div class="mnu-bubble-c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg></div><span>Blog</span>
+                </div>
+                <div class="mnu-bubble" onclick="shareApp()">
+                    <div class="mnu-bubble-c"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></div><span>Compartir</span>
+                </div>
+                <div class="mnu-bubble" onclick="window.open('https://cafecito.app/evolucionaar','_blank')">
+                    <div class="mnu-bubble-c"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg></div><span>Cafecito</span>
+                </div>
+                <div class="mnu-bubble" onclick="window.open('https://vexorapp.co','_blank')">
+                    <div class="mnu-bubble-c mnu-vexor"><img src="https://vexorapp.co/logo.png" alt="Vexor" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'V'}))"></div><span>Vexor</span>
+                </div>
+                <div class="mnu-bubble" id="menuLogoutBtn" onclick="window.toggleMenu(false); logout();">
+                    <div class="mnu-bubble-c mnu-danger"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg></div><span class="mnu-danger-t">Salir</span>
+                </div>
             </div>
 
-            <!-- Círculos de acceso rápido -->
-            <div style="display:flex;justify-content:space-around;padding:16px 8px 8px 8px;">
-                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;" onclick="window.open('https://evolucionaar.blogspot.com','_blank')">
-                    <div style="width:48px;height:48px;border-radius:50%;background:var(--bg-surface);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;font-size:1.3rem;active:opacity:0.7;">🌐</div>
-                    <span style="font-size:0.65rem;color:var(--text-muted);font-weight:600;">Blog</span>
+            <div id="menuSyncStatus" class="mnu-sync" style="display:none;">
+                <div>
+                    <div class="mnu-sync-label">Nube</div>
+                    <div class="sync-text">Sincronizando…</div>
                 </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;" onclick="shareApp()">
-                    <div style="width:48px;height:48px;border-radius:50%;background:var(--bg-surface);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">📤</div>
-                    <span style="font-size:0.65rem;color:var(--text-muted);font-weight:600;">Compartir</span>
-                </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;" onclick="window.open('https://cafecito.app/evolucionaar','_blank')">
-                    <div style="width:48px;height:48px;border-radius:50%;background:var(--bg-surface);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">☕</div>
-                    <span style="font-size:0.65rem;color:var(--text-muted);font-weight:600;">Cafecito</span>
-                </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;" onclick="logout(); window.toggleMenu(false)">
-                    <div style="width:48px;height:48px;border-radius:50%;background:var(--bg-surface);border:1px solid rgba(255,59,48,0.4);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🚪</div>
-                    <span style="font-size:0.65rem;color:var(--danger);font-weight:600;">Salir</span>
-                </div>
+                <button class="mnu-sync-btn" onclick="forceSync()" aria-label="Sincronizar ahora"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
             </div>
 
         </div>
@@ -960,7 +1043,9 @@
 
         function toggleDatosMenu() {
             const menu = document.getElementById('datosMenuOptions');
-            menu.style.display = menu.style.display === 'none' ? 'flex' : 'none';
+            const open = menu.style.display === 'none';
+            menu.style.display = open ? 'block' : 'none';
+            const ch = document.getElementById('datosChevron'); if (ch) ch.style.transform = open ? 'rotate(90deg)' : '';
         }
 
         function toggleAutoBackupSetting() {
@@ -1322,6 +1407,7 @@
                 container.style.display = 'block';
                 icon.style.transform = 'rotate(-180deg)'; // ▲ rotado = ▼
                 state.settings.widgetsOpen = true;
+                loadWidgetsOnce();
             } else {
                 container.style.display = 'none';
                 icon.style.transform = 'rotate(0deg)'; // ▲
@@ -1350,6 +1436,7 @@
             if (!s.settings.collapsedSubCats) s.settings.collapsedSubCats = {};
             if (!s.settings.profile) s.settings.profile = { name: '', photoDataUrl: '', xp: 0, coins: 0 };
             if (s.settings.profile.coins === undefined) s.settings.profile.coins = 0;
+            if ((s.settings.profile.photoDataUrl || '').length > 300000) setTimeout(shrinkStoredPhoto, 50);
             if (s.settings.profile.xp === undefined) s.settings.profile.xp = 0;
             const g = s.settings.garden = s.settings.garden || {};
             if (!g.trees) g.trees = [];
@@ -1376,6 +1463,21 @@
             loadedKey = getStorageKey();
         }
 
+        // Achica fotos de perfil viejas muy pesadas (impedían guardar en la nube)
+        function shrinkStoredPhoto() {
+            const src = state.settings.profile && state.settings.profile.photoDataUrl;
+            if (!src || src.length <= 300000) return;
+            const img = new Image();
+            img.onload = () => {
+                const size = 256, c = document.createElement('canvas'); c.width = c.height = size;
+                const k = Math.max(size / img.width, size / img.height), w = img.width * k, h = img.height * k;
+                c.getContext('2d').drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+                state.settings.profile.photoDataUrl = c.toDataURL('image/jpeg', 0.85);
+                saveData(); updateMenuProfile();
+            };
+            img.src = src;
+        }
+
         // Redibuja todo lo visible
         function renderAll() {
             applyTheme(); renderCalendar(); renderQuote();
@@ -1384,11 +1486,12 @@
             if (state.settings.widgetsOpen) {
                 document.getElementById('widgetsContainer').style.display = 'block';
                 document.getElementById('widgetsToggleIcon').style.transform = 'rotate(-180deg)';
+                if (bootDone) loadWidgetsOnce();
             }
             updateMenuProfile();
         }
 
-        var bootDone = false;
+        var bootDone;
         function init() {
             isInitializing = true;
             try {
@@ -1417,9 +1520,7 @@
             if (!bootDone) {
                 bootDone = true;
                 checkMonthlyBackup();
-                const savedSymbol = state.settings.financeSymbol || 'AMEX:SPY';
-                setTimeout(() => loadFinanceWidget(savedSymbol, true), 800);
-                fetchWeather();
+                if (state.settings.widgetsOpen) loadWidgetsOnce();
                 document.getElementById('appYearTitle').innerText = new Date().getFullYear();
                 window.addEventListener('resize', syncHeaderWidth);
                 document.getElementById('btnConfirmAction').onclick = () => { if (confirmCallback) confirmCallback(); closeConfirm(); };
@@ -1441,7 +1542,7 @@
 
         function applyTheme() { 
             const htmlClassList = document.documentElement.classList;
-            htmlClassList.remove('dark', 'oled', 'synthwave', 'metallic-hub');
+            htmlClassList.remove('dark', 'oled', 'synthwave', 'metallic-hub', 'ios-original');
             
             if (state.settings.theme === 'dark') htmlClassList.add('dark');
             else if (state.settings.theme === 'oled') htmlClassList.add('oled');
@@ -1550,7 +1651,7 @@
                         row.draggable = true; row.ondragstart = (e) => handleDragStart(e, h.id); row.ondragend = (e) => handleDragEnd(e); row.ondragover = (e) => e.preventDefault(); row.ondrop = (e) => dropOnHabit(e, h.id);
 
                         let streak = 0; const dNow = new Date();
-                        for(let k=0;k<365;k++){ const iso = dNow.toISOString().split('T')[0]; if(h.history[iso]==='done') streak++; else if(k>0) break; dNow.setDate(dNow.getDate()-1); }
+                        for(let k=0;k<365;k++){ const iso = `${dNow.getFullYear()}-${String(dNow.getMonth()+1).padStart(2,'0')}-${String(dNow.getDate()).padStart(2,'0')}`; if(h.history[iso]==='done') streak++; else if(k>0) break; dNow.setDate(dNow.getDate()-1); }
 
                         let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span></div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}</div><div class="days-container">`;
 
@@ -1597,13 +1698,7 @@
                                 else if(stat==='skip') { styleStr=`color:var(--text-muted); font-weight:bold;`; txt='−'; }
                             }
                             
-                            cells += `<div 
-                                onclick="toggleDay(${h.id}, '${loopIso}', event)"
-                                oncontextmenu="openNoteModal(${h.id}, '${loopIso}', event)"
-                                onmousemove="moveTooltip(event)"
-                                onmouseenter="showTooltip(event, '${cleanText(note)}', '${cleanText(h.name)}')"
-                                onmouseleave="hideTooltip()"
-                                class="${cls}"><div class="${wrapClass}" style="${styleStr}">${txt}</div>${indicator}</div>`;
+                            cells += `<div data-h="${h.id}" data-d="${loopIso}" class="${cls}"><div class="${wrapClass}" style="${styleStr}">${txt}</div>${indicator}</div>`;
                         }
                         
                         const pct = validDaysInMonth === 0 ? 0 : Math.round((checks/validDaysInMonth)*100);
@@ -1615,10 +1710,29 @@
             });
             container.appendChild(grid);
             container.onscroll = () => { headerContainer.scrollLeft = container.scrollLeft; };
+            bindCellEvents(container);
             setTimeout(syncHeaderWidth, 0);
             updateStatsCard();
             renderHub();
         }
+
+        // Un solo "escuchador" para todas las casillas (más liviano que uno por casilla)
+        function bindCellEvents(container) {
+            if (container._cellsBound) return;
+            container._cellsBound = true;
+            const cellOf = (e) => e.target.closest && e.target.closest('.cell-btn[data-h]');
+            const habitOf = (c) => state.habits.find(x => String(x.id) === c.dataset.h);
+            container.addEventListener('click', e => { const c = cellOf(e); if (c) { const h = habitOf(c); if (h) toggleDay(h.id, c.dataset.d, e); } });
+            container.addEventListener('contextmenu', e => { const c = cellOf(e); if (c) { const h = habitOf(c); if (h) openNoteModal(h.id, c.dataset.d, e); } });
+            container.addEventListener('mouseover', e => {
+                const c = cellOf(e); if (!c || c.contains(e.relatedTarget)) return;
+                const h = habitOf(c); const note = h && h.notes ? h.notes[c.dataset.d] : '';
+                if (note) showTooltip(e, escapeHTML(note).replace(/\n/g, '<br>'), escapeHTML(h.name)); else hideTooltip();
+            });
+            container.addEventListener('mousemove', e => { if (cellOf(e)) moveTooltip(e); });
+            container.addEventListener('mouseleave', hideTooltip);
+        }
+        function escapeHTML(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 
         function renderHub() {
             const hubContainer = document.getElementById('todaysHubContainer');
@@ -2086,71 +2200,6 @@
             saveData();
         }
 
-        function promptFinanceSymbol() {
-            const current = state.settings.financeSymbol || 'AMEX:SPY';
-            const html = `
-                <div style="margin-bottom: 20px;">
-                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Populares:</p>
-                    <div style="display: flex; flex-wrap: wrap; gap: 4px;">
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='AMEX:SPY'; saveNewFinanceSymbol()">S&P 500</span>
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='NASDAQ:QQQ'; saveNewFinanceSymbol()">Nasdaq</span>
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='NASDAQ:AAPL'; saveNewFinanceSymbol()">Apple</span>
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='NASDAQ:TSLA'; saveNewFinanceSymbol()">Tesla</span>
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='BINANCE:BTCUSDT'; saveNewFinanceSymbol()">Bitcoin</span>
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='BINANCE:ETHUSDT'; saveNewFinanceSymbol()">Ethereum</span>
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='BCBA:YPFD'; saveNewFinanceSymbol()">YPF</span>
-                        <span class="chip" onclick="document.getElementById('newSymbolInput').value='BCBA:GGAL'; saveNewFinanceSymbol()">Galicia</span>
-                    </div>
-                </div>
-                <div class="input-group" style="margin-bottom: 24px;">
-                    <label class="input-label">O busca manualmente (Mercado:Símbolo)</label>
-                    <input id="newSymbolInput" value="${current}" class="modern-input" placeholder="Ej: NASDAQ:MSFT">
-                </div>
-                <button onclick="saveNewFinanceSymbol()" class="primary-btn">Cargar Gráfico</button>
-            `;
-            openGenericModal('Hub Financiero', html);
-            setTimeout(() => {
-                const input = document.getElementById('newSymbolInput');
-                if(input) { input.focus(); input.select(); }
-            }, 100);
-        }
-
-        function saveNewFinanceSymbol() {
-            const sym = document.getElementById('newSymbolInput').value.trim().toUpperCase();
-            if(sym) {
-                loadFinanceWidget(sym);
-                closeGenericModal();
-            }
-        }
-
-        function loadFinanceWidget(symbol, isBoot) {
-            const container = document.getElementById('tv_widget_container');
-            if(!container) return;
-            container.innerHTML = `<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>`;
-            
-            const script = document.createElement('script');
-            script.type = 'text/javascript';
-            script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
-            script.async = true;
-            script.innerHTML = JSON.stringify({
-                "symbol": symbol,
-                "width": "100%",
-                "height": "100%",
-                "locale": "es",
-                "dateRange": "1M",
-                "colorTheme": "dark",
-                "isTransparent": true,
-                "autosize": true,
-                "largeChartUrl": ""
-            });
-            container.appendChild(script);
-            
-            if (!isBoot && state.settings.financeSymbol !== symbol) {
-                state.settings.financeSymbol = symbol;
-                saveData();
-            }
-        }
-
         function exportData() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem(getStorageKey()) || JSON.stringify(state));
             const downloadAnchorNode = document.createElement('a');
@@ -2210,32 +2259,191 @@
             console.log(info);
         }
 
+        
+        // ================= WIDGETS: CLIMA Y TICKER =================
+        // Se cargan recién cuando se abren los widgets (así la app arranca más rápido)
+        var widgetsLoaded, tickerTimer;
+        function loadWidgetsOnce() {
+            if (widgetsLoaded) return;
+            widgetsLoaded = true;
+            fetchWeather();
+            loadFinanceWidget(state.settings.financeSymbol || 'SPY', true);
+            tickerTimer = setInterval(() => {
+                if (document.hidden) return;
+                const box = document.getElementById('widgetsContainer');
+                if (box && box.style.display !== 'none') { loadFinanceWidget(state.settings.financeSymbol || 'SPY', true); fetchWeather(); }
+            }, 5 * 60 * 1000);
+        }
+
+        // ---------- CLIMA ----------
+        var WEATHER_CODES = [
+            [0, '☀️', '🌙', 'Despejado'], [1, '🌤️', '🌙', 'Mayormente despejado'], [2, '⛅', '☁️', 'Parcialmente nublado'], [3, '☁️', '☁️', 'Nublado'],
+            [48, '🌫️', '🌫️', 'Niebla'], [57, '🌦️', '🌧️', 'Llovizna'], [67, '🌧️', '🌧️', 'Lluvia'], [77, '🌨️', '🌨️', 'Nieve'],
+            [82, '🌧️', '🌧️', 'Chaparrones'], [86, '🌨️', '🌨️', 'Nevadas'], [99, '⛈️', '⛈️', 'Tormenta']
+        ];
+        function weatherInfo(code, isDay) {
+            const row = WEATHER_CODES.find(r => code <= r[0]) || WEATHER_CODES[WEATHER_CODES.length - 1];
+            return { icon: isDay === 0 ? row[2] : row[1], desc: row[3] };
+        }
+
         async function fetchWeather() {
+            const loc = state.settings.weatherLoc;
+            const locEl = document.getElementById('weatherLoc');
+            if (!loc) {
+                document.getElementById('weatherTemp').innerText = '--°';
+                document.getElementById('weatherDesc').innerText = 'Tocá para elegir';
+                document.getElementById('weatherIcon').innerText = '📍';
+                locEl.innerText = 'Tu ciudad';
+                tryAutoLocation();
+                return;
+            }
+            locEl.innerText = loc.name || 'Mi ubicación';
             try {
-                // Lat/Lon para Remedios de Escalada, Buenos Aires
-                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-34.71&longitude=-58.39&current_weather=true');
-                const data = await res.json();
-                if(data && data.current_weather) {
-                    const temp = Math.round(data.current_weather.temperature);
-                    const code = data.current_weather.weathercode;
-                    document.getElementById('weatherTemp').innerText = temp + '°C';
-                    
-                    // Simple weather code mapping
-                    let icon = '☀️', desc = 'Despejado';
-                    if(code >= 1 && code <= 3) { icon = '⛅'; desc = 'Nubes y sol'; }
-                    else if(code >= 45 && code <= 48) { icon = '🌫️'; desc = 'Niebla'; }
-                    else if(code >= 51 && code <= 67) { icon = '🌧️'; desc = 'Lluvia'; }
-                    else if(code >= 71 && code <= 82) { icon = '🌨️'; desc = 'Nieve'; }
-                    else if(code >= 95) { icon = '⛈️'; desc = 'Tormenta'; }
-                    
-                    document.getElementById('weatherIcon').innerText = icon;
-                    document.getElementById('weatherDesc').innerText = desc;
-                }
-            } catch(e) {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,is_day&timezone=auto`;
+                const data = await (await fetch(url)).json();
+                const cur = data.current || {};
+                if (cur.temperature_2m === undefined) throw new Error('sin datos');
+                const info = weatherInfo(cur.weather_code, cur.is_day);
+                document.getElementById('weatherTemp').innerText = Math.round(cur.temperature_2m) + '°';
+                document.getElementById('weatherIcon').innerText = info.icon;
+                document.getElementById('weatherDesc').innerText = info.desc;
+            } catch (e) {
                 document.getElementById('weatherDesc').innerText = 'Sin conexión';
             }
         }
-        
+
+        // Pide la ubicación al navegador una sola vez (si el usuario dice que no, puede elegir la ciudad a mano)
+        function tryAutoLocation(fromButton) {
+            if (!navigator.geolocation) { if (fromButton) showToast('Tu dispositivo no permite ubicación'); return; }
+            if (!fromButton && localStorage.getItem('htGeoAsked')) return;
+            localStorage.setItem('htGeoAsked', '1');
+            navigator.geolocation.getCurrentPosition(async pos => {
+                const lat = +pos.coords.latitude.toFixed(3), lon = +pos.coords.longitude.toFixed(3);
+                let name = 'Mi ubicación';
+                try {
+                    const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`)).json();
+                    name = [g.city || g.locality, g.countryName].filter(Boolean).join(', ') || name;
+                } catch (e) {}
+                setWeatherLocation({ lat, lon, name });
+            }, () => { if (fromButton) showToast('No se pudo obtener tu ubicación. Buscá tu ciudad.'); }, { timeout: 10000, maximumAge: 3600000 });
+        }
+
+        function setWeatherLocation(loc) {
+            state.settings.weatherLoc = loc;
+            saveData();
+            closeGenericModal();
+            fetchWeather();
+        }
+
+        function openWeatherPicker() {
+            const cur = state.settings.weatherLoc;
+            openGenericModal('Clima', `
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">${cur ? 'Ahora: <b style="color:var(--text-main)">' + escapeHTML(cur.name) + '</b>' : 'Elegí de qué ciudad ver el clima.'}</p>
+                <button class="primary-btn" style="width:100%; margin-bottom:16px;" onclick="tryAutoLocation(true)">📍 Usar mi ubicación</button>
+                <div class="input-group" style="margin-bottom:10px;">
+                    <label class="input-label">O buscá tu ciudad</label>
+                    <input id="weatherSearchInput" class="modern-input" placeholder="Ej: Rosario" oninput="searchWeatherCity(this.value)">
+                </div>
+                <div id="weatherSearchResults" style="display:flex; flex-direction:column; gap:6px;"></div>
+            `);
+            setTimeout(() => { const i = document.getElementById('weatherSearchInput'); if (i) i.focus(); }, 100);
+        }
+
+        let weatherSearchTimer = null;
+        let weatherResults = [];
+        function searchWeatherCity(q) {
+            clearTimeout(weatherSearchTimer);
+            const box = document.getElementById('weatherSearchResults');
+            if (!q || q.trim().length < 2) { box.innerHTML = ''; return; }
+            weatherSearchTimer = setTimeout(async () => {
+                try {
+                    const d = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=6&language=es`)).json();
+                    weatherResults = d.results || [];
+                    box.innerHTML = weatherResults.length ? weatherResults.map((r, i) =>
+                        `<div class="mnu-row" style="border:0.5px solid var(--border-color); border-radius:12px; min-height:44px;" onclick="pickWeatherResult(${i})"><span>${escapeHTML(r.name)}<small style="color:var(--text-muted); font-weight:500;"> · ${escapeHTML([r.admin1, r.country].filter(Boolean).join(', '))}</small></span></div>`
+                    ).join('') : '<div style="color:var(--text-muted); font-size:0.85rem;">No se encontró esa ciudad.</div>';
+                } catch (e) { box.innerHTML = '<div style="color:var(--danger); font-size:0.85rem;">Sin conexión.</div>'; }
+            }, 350);
+        }
+        function pickWeatherResult(i) {
+            const r = weatherResults[i]; if (!r) return;
+            setWeatherLocation({ lat: +r.latitude.toFixed(3), lon: +r.longitude.toFixed(3), name: [r.name, r.country].filter(Boolean).join(', ') });
+        }
+
+        // ---------- TICKER (acciones, CEDEARs, cripto) ----------
+        var TICKER_API = 'https://vexor-ticker.vercel.app/api/ticker?symbol=';
+        var TICKER_PRESETS = [
+            ['SPY', 'S&P 500'], ['QQQ', 'Nasdaq'], ['SPY.BA', 'SPY CEDEAR'], ['AAPL.BA', 'Apple CEDEAR'], ['MELI.BA', 'MercadoLibre CEDEAR'],
+            ['KO.BA', 'Coca-Cola CEDEAR'], ['YPFD.BA', 'YPF'], ['GGAL.BA', 'Galicia'], ['BTC-USD', 'Bitcoin'], ['ETH-USD', 'Ethereum']
+        ];
+        // Convierte los símbolos viejos de TradingView (ej: AMEX:SPY, BCBA:YPFD) al formato nuevo
+        function normalizeTicker(sym) {
+            sym = String(sym || 'SPY').trim().toUpperCase();
+            if (sym.includes(':')) {
+                const [ex, s] = sym.split(':');
+                if (ex === 'BCBA') return s + '.BA';
+                if (ex === 'BINANCE' || ex === 'COINBASE') return s.replace(/USDT?$/, '') + '-USD';
+                return s;
+            }
+            return sym.replace(/[^A-Z0-9.^=-]/g, '').slice(0, 15) || 'SPY';
+        }
+        function fmtMoney(v, cur) {
+            const dec = Math.abs(v) >= 1000 ? 0 : 2;
+            return '$' + v.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (cur ? ' ' + cur : '');
+        }
+
+        async function loadFinanceWidget(symbol, isBoot) {
+            const sym = normalizeTicker(symbol);
+            const container = document.getElementById('tv_widget_container');
+            if (!container) return;
+            if (state.settings.financeSymbol !== sym) { state.settings.financeSymbol = sym; if (!isBoot) saveData(); }
+            if (!container.firstChild) container.innerHTML = '<div class="tk-loading">Cargando…</div>';
+            try {
+                const r = await fetch(TICKER_API + encodeURIComponent(sym));
+                if (!r.ok) throw new Error('no');
+                const res = ((await r.json()).chart || {}).result;
+                if (!res || !res[0]) throw new Error('no');
+                const meta = res[0].meta || {};
+                const closes = ((res[0].indicators || {}).quote || [{}])[0].close || [];
+                const pts = closes.filter(v => typeof v === 'number').slice(-22);
+                const price = meta.regularMarketPrice != null ? meta.regularMarketPrice : pts[pts.length - 1];
+                const prev = pts.length > 1 ? pts[pts.length - 2] : (meta.chartPreviousClose || price);
+                const chg = prev ? ((price - prev) / prev) * 100 : 0;
+                const up = chg >= 0;
+                const color = up ? '#30d158' : '#ff453a';
+                const min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1;
+                const line = pts.map((v, i) => `${(i / Math.max(pts.length - 1, 1) * 100).toFixed(1)},${(38 - (v - min) / span * 34).toFixed(1)}`).join(' ');
+                const label = (TICKER_PRESETS.find(p => p[0] === sym) || [sym, sym])[1];
+                container.innerHTML = `
+                    <div class="tk-top"><span class="tk-sym">${escapeHTML(sym)}</span><span class="tk-chg" style="color:${color}">${up ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)}%</span></div>
+                    <div class="tk-name">${escapeHTML(label)}</div>
+                    <div class="tk-price">${fmtMoney(price)}</div>
+                    <div class="tk-cur">${escapeHTML(meta.currency || '')} · 1 mes</div>
+                    <svg class="tk-spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+            } catch (e) {
+                container.innerHTML = `<div class="tk-top"><span class="tk-sym">${escapeHTML(sym)}</span></div><div class="tk-loading">No se encontró.<br>Tocá para cambiar</div>`;
+            }
+        }
+
+        function promptFinanceSymbol() {
+            const current = normalizeTicker(state.settings.financeSymbol);
+            const chips = TICKER_PRESETS.map(p => `<span class="chip" onclick="pickTicker('${p[0]}')">${escapeHTML(p[1])}</span>`).join('');
+            openGenericModal('Ticker', `
+                <div style="margin-bottom:18px;"><p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">Populares:</p><div style="display:flex; flex-wrap:wrap; gap:4px;">${chips}</div></div>
+                <div class="input-group" style="margin-bottom:8px;">
+                    <label class="input-label">O escribí el símbolo</label>
+                    <input id="newSymbolInput" value="${escapeHTML(current)}" class="modern-input" placeholder="Ej: MSFT o KO.BA" onkeydown="if(event.key==='Enter') saveNewFinanceSymbol()">
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:18px; line-height:1.4;">Para ver un <b>CEDEAR</b> agregá <b>.BA</b> al final (ej: <b>AAPL.BA</b>). Las acciones de EE.UU. van solas (ej: <b>AAPL</b>) y las cripto con <b>-USD</b> (ej: <b>BTC-USD</b>).</p>
+                <button onclick="saveNewFinanceSymbol()" class="primary-btn" style="width:100%;">Ver</button>
+            `);
+        }
+        function pickTicker(sym) { closeGenericModal(); loadFinanceWidget(sym); }
+        function saveNewFinanceSymbol() {
+            const sym = document.getElementById('newSymbolInput').value.trim();
+            if (sym) { closeGenericModal(); loadFinanceWidget(sym); }
+        }
+
         // --- LOGICA NUEVOS WIDGETS --- //
         
         function getTodayLocal() {
@@ -2424,8 +2632,9 @@
         }
         function downloadData() { const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(state)); a.download="habit_tracker_backup.json"; a.click(); closeGenericModal(); }
         function uploadData(i) { const r=new FileReader(); r.onload=e=>{ try{ const imp=JSON.parse(e.target.result); localStorage.removeItem('intentionalReset_' + getStorageKey()); const m=mergeStates(state, Object.assign({}, Array.isArray(imp)?{habits:imp}:imp, {_ts:Date.now()})); normalizeState(m); saveData(); renderAll(); closeGenericModal(); showToast('✅ Datos importados'); }catch(x){showToast('Error archivo');}}; r.readAsText(i.files[0]); }
-        function playSound() { try { const c=new(window.AudioContext||window.webkitAudioContext); const o=c.createOscillator();const g=c.createGain(); o.connect(g);g.connect(c.destination); o.frequency.value=800; g.gain.setValueAtTime(0.05,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.05); o.start();o.stop(c.currentTime+0.05); } catch(e){} }
-        function triggerConfetti() { const c=document.getElementById('confettiCanvas'); const x=c.getContext('2d'); c.width=window.innerWidth; c.height=window.innerHeight; const p=[]; for(let i=0;i<50;i++) p.push({x:Math.random()*c.width, y:-20, vx:(Math.random()-0.5)*5, vy:Math.random()*5+3, c:'#34c759', l:100}); function a(){x.clearRect(0,0,c.width,c.height); p.forEach(e=>{if(e.l>0){e.x+=e.vx;e.y+=e.vy;e.l--;x.fillStyle=e.c;x.fillRect(e.x,e.y,8,8);}}); requestAnimationFrame(a);} a(); }
+        var _audioCtx;
+        function playSound() { try { const c = _audioCtx || (_audioCtx = new (window.AudioContext||window.webkitAudioContext)()); if (c.state === 'suspended') c.resume(); const o=c.createOscillator();const g=c.createGain(); o.connect(g);g.connect(c.destination); o.frequency.value=800; g.gain.setValueAtTime(0.05,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.05); o.start();o.stop(c.currentTime+0.05); } catch(e){} }
+        function triggerConfetti() { const c=document.getElementById('confettiCanvas'); const x=c.getContext('2d'); c.width=window.innerWidth; c.height=window.innerHeight; const p=[]; for(let i=0;i<50;i++) p.push({x:Math.random()*c.width, y:-20, vx:(Math.random()-0.5)*5, vy:Math.random()*5+3, c:'#34c759', l:100}); function a(){x.clearRect(0,0,c.width,c.height); let alive=false; p.forEach(e=>{if(e.l>0){alive=true;e.x+=e.vx;e.y+=e.vy;e.l--;x.fillStyle=e.c;x.fillRect(e.x,e.y,8,8);}}); if(alive) requestAnimationFrame(a); else x.clearRect(0,0,c.width,c.height);} a(); }
 
         /* --- NOTAS & TOOLTIP LOGIC --- */
         let activeNoteHabit = null, activeNoteDate = null;
@@ -3629,6 +3838,13 @@
             `;
         }
 
+        function forceSync() {
+            const btn = document.querySelector('.mnu-sync-btn');
+            if (btn) { btn.classList.add('spin'); setTimeout(() => btn.classList.remove('spin'), 1200); }
+            if (!currentUser || !db) return;
+            db.collection('users').doc(currentUser.uid).get().then(handleCloudSnapshot).catch(() => setSyncStatus('error'));
+        }
+
         function updateMenuProfile() {
             const p = (state.settings && state.settings.profile) || {};
             const name = p.name || (currentUser && currentUser.displayName) || 'Usuario';
@@ -3636,6 +3852,7 @@
             refreshMenuAvatar(name, photo);
             const nEl = document.getElementById('menuUserName'); if (nEl) nEl.innerText = name;
             const eEl = document.getElementById('menuUserEmail'); if (eEl) eEl.innerText = currentUser ? (currentUser.email || '') : 'Modo local · sin cuenta';
+            const lv = document.getElementById('menuUserLevel'); if (lv) { const li = getLevelInfo(p.xp || 0); lv.innerText = 'Nivel ' + li.level + '  ·  🪙 ' + (p.coins || 0); }
             const act = document.getElementById('authMenuAction');
             if (act) act.innerHTML = currentUser
                 ? ''
@@ -3660,16 +3877,24 @@
         function handlePhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
+            // Se achica la foto (256px) para que se pueda guardar en la nube sin problemas
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const size = 256, c = document.createElement('canvas');
+                c.width = c.height = size;
+                const k = Math.max(size / img.width, size / img.height);
+                const w = img.width * k, h = img.height * k;
+                c.getContext('2d').drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+                URL.revokeObjectURL(url);
                 if(!state.settings.profile) state.settings.profile = { xp: 0, coins: 0 };
-                state.settings.profile.photoDataUrl = e.target.result;
+                state.settings.profile.photoDataUrl = c.toDataURL('image/jpeg', 0.85);
                 saveData();
                 renderPerfil();
-                const name = state.settings.profile.name || (currentUser && currentUser.displayName) || 'Usuario';
-                refreshMenuAvatar(name, e.target.result);
+                updateMenuProfile();
             };
-            reader.readAsDataURL(file);
+            img.onerror = () => showToast('No se pudo leer la imagen');
+            img.src = url;
         }
 
         function saveProfileName() {
@@ -3679,8 +3904,7 @@
             state.settings.profile.name = input.value.trim();
             saveData();
             showToast('Nombre guardado');
-            document.getElementById('menuUserName').innerText = state.settings.profile.name;
-            refreshMenuAvatar(state.settings.profile.name, state.settings.profile.photoDataUrl || '');
+            updateMenuProfile();
         }
 
         // ---- TIENDA ----
