@@ -698,15 +698,6 @@
             .sec-wrap.sec-tienda { max-width: 980px !important; }
             .store-list { display: grid !important; grid-template-columns: repeat(2, 1fr); }
             .theme-grid { grid-template-columns: repeat(3, 1fr) !important; }
-            /* PC: los widgets pasan a una columna a la derecha y los hábitos usan el resto */
-            #mainContent { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto auto minmax(0, 1fr); }
-            #todaysHubContainer { grid-column: 1; grid-row: 1; }
-            #calendarHeader { grid-column: 1; grid-row: 2; }
-            #habitsContainer { grid-column: 1; grid-row: 3; }
-            #widgetsAccordion { grid-column: 2; grid-row: 1 / 4; overflow-y: auto; border-top: none !important; border-left: 0.5px solid var(--border-color); }
-            #widgetsAccordion > div:first-child { display: none !important; }
-            #widgetsContainer { display: block !important; border-top: none !important; }
-            #bottomDashboard { flex-wrap: wrap; height: auto; overflow: visible; justify-content: center; align-content: flex-start; padding: 20px 16px; }
         }
         @media (min-width: 1400px) {
             .store-list { grid-template-columns: repeat(3, 1fr); }
@@ -1558,7 +1549,7 @@
             if (!bootDone) {
                 bootDone = true;
                 checkMonthlyBackup();
-                if (state.settings.widgetsOpen || window.matchMedia('(min-width: 900px)').matches) loadWidgetsOnce();
+                if (state.settings.widgetsOpen) loadWidgetsOnce();
                 document.getElementById('appYearTitle').innerText = new Date().getFullYear();
                 window.addEventListener('resize', syncHeaderWidth);
                 document.getElementById('btnConfirmAction').onclick = () => { if (confirmCallback) confirmCallback(); closeConfirm(); };
