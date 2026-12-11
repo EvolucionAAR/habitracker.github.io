@@ -1359,6 +1359,22 @@
             .wxd-dlabel { margin-top: 0 !important; }
             .wxd-d { padding: 6px 4px; }
         }
+
+        /* Tarjetas: año completo en 12 bloques de meses */
+        .hc-year { display: grid; grid-template-columns: repeat(var(--per), auto); justify-content: center; column-gap: var(--mg); row-gap: 6px; }
+        .hc-m { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .hc-mg { display: grid; grid-template-rows: repeat(11, var(--c)); grid-auto-columns: var(--c); grid-auto-flow: column; gap: var(--g); }
+        .hc-mg i { width: var(--c); height: var(--c); border-radius: 2px; background: color-mix(in srgb, var(--text-muted) 14%, transparent); }
+        .hc-mg i.hc-d { background: var(--hc); }
+        .hc-mg i.hc-x { background: color-mix(in srgb, var(--danger) 55%, transparent); }
+        .hc-mg i.hc-s { background: color-mix(in srgb, var(--text-muted) 40%, transparent); }
+        .hc-mg i.hc-f { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-muted) 10%, transparent); }
+        .hc-m span { font-size: 0.55rem; font-weight: 800; color: var(--text-muted); opacity: .7; line-height: 1; }
+        .hc-m.cur span { color: var(--hc); opacity: 1; }
+        /* Flechas del año */
+        .yr-nav { display: flex; align-items: center; gap: 6px; }
+        .yr-arrow { width: 28px; height: 28px; border-radius: 99px; color: var(--text-muted); font-size: 1.2rem; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+        .yr-arrow:hover { background: var(--bg-surface-hover); color: var(--text-main); }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -1440,7 +1456,7 @@
         <div class="hdr-left"><button onclick="window.toggleMenu(true)" class="btn-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button><div id="bannerChips"></div></div>
-        <h1 id="appYearTitle" class="app-year"></h1>
+        <div class="yr-nav"><button class="yr-arrow" onclick="changeYear(-1)" title="Año anterior" aria-label="Año anterior">‹</button><h1 id="appYearTitle" class="app-year"></h1><button class="yr-arrow" onclick="changeYear(1)" title="Año siguiente" aria-label="Año siguiente">›</button></div>
         <button onclick="window.toggleNewHabit(true)" class="btn-new"><span>+</span> <span>Nuevo</span></button>
     </header>
 
@@ -2490,30 +2506,35 @@
             if (!list.length) { box.innerHTML = '<div class="hc-empty">Todavía no tenés hábitos. Tocá "+ Nuevo" para crear el primero.</div>'; return; }
             const W = box.clientWidth || window.innerWidth;
             const cols = W >= 1250 ? 3 : W >= 800 ? 2 : 1; // en PC hasta 3 columnas de tarjetas
-            const pc = matchMedia('(min-width: 900px)').matches, cell = pc ? 7 : 15, gap = pc ? 2 : 4; // en PC tarjetas compactas
-            const inner = (W - 32 - (cols - 1) * 16) / cols - (pc ? 28 : 40);
-            const weeks = Math.max(8, Math.min(53, Math.floor((inner + gap) / (cell + gap))));
+            // Año completo en 12 bloques (uno por mes, 11 días por columna), así se entiende qué mes es cada parte
+            const pc = matchMedia('(min-width: 900px)').matches, gap = 2, mg = pc ? 5 : 7;
+            const inner = (W - 32 - (cols - 1) * 16) / cols - (pc ? 28 : 40) - 10;
+            let perRow = 12, cell = Math.floor((inner - perRow * 2 * gap - (perRow - 1) * mg) / (perRow * 3));
+            if (cell < 6) { perRow = 6; cell = Math.min(11, Math.floor((inner - perRow * 2 * gap - (perRow - 1) * mg) / (perRow * 3))); }
+            cell = Math.max(4, Math.min(pc ? 8 : 11, cell));
             const today = new Date(); today.setHours(12, 0, 0, 0);
             const todayISO = localISO(today);
-            const dow = (today.getDay() + 6) % 7; // lunes = 0
-            const start = new Date(today); start.setDate(start.getDate() - dow - (weeks - 1) * 7);
+            const Y = state.viewDate.getFullYear(), isCurY = Y === today.getFullYear();
+            const MES = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
             box.style.setProperty('--hc-cols', cols);
             box.innerHTML = list.map(h => {
                 const col = (h.category && h.category.color) || 'var(--primary)';
                 const streak = habitStreak(h);
                 const qty = isQty(h), goal = Math.max(1, +h.goal || 1);
-                let cells = '';
-                const d = new Date(start);
-                for (let i = 0; i < weeks * 7; i++) {
-                    const iso = localISO(d);
-                    if (iso > todayISO) cells += '<i class="hc-f"></i>';
-                    else {
+                let months = '', yDone = 0, yDays = 0;
+                for (let m = 0; m < 12; m++) {
+                    const dim = new Date(Y, m + 1, 0).getDate(); let cells = '';
+                    for (let dd = 1; dd <= dim; dd++) {
+                        const iso = `${Y}-${String(m + 1).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+                        const tip = `${String(dd).padStart(2, '0')}/${String(m + 1).padStart(2, '0')}/${Y}`;
+                        if (iso > todayISO) { cells += `<i class="hc-f" title="${tip}"></i>`; continue; }
+                        yDays++;
                         const st = h.history ? h.history[iso] : null;
-                        const tip = `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-                        if (qty) { const a = qtyGet(h, iso); cells += a ? `<i class="hc-d" title="${tip}: ${fmtNum(a)}" style="opacity:${Math.max(0.3, Math.min(1, a / goal)).toFixed(2)}"></i>` : `<i title="${tip}: sin anotar"></i>`; d.setDate(d.getDate() + 1); continue; }
+                        if (st === 'done' || st === 'skip') yDone++;
+                        if (qty) { const a = qtyGet(h, iso); cells += a ? `<i class="hc-d" title="${tip}: ${fmtNum(a)}" style="opacity:${Math.max(0.3, Math.min(1, a / goal)).toFixed(2)}"></i>` : st === 'fail' ? `<i class="hc-x" title="${tip}: fallado"></i>` : `<i title="${tip}: sin anotar"></i>`; continue; }
                         cells += st === 'done' ? `<i class="hc-d" title="${tip}: cumplido"></i>` : st === 'fail' ? `<i class="hc-x" title="${tip}: fallado"></i>` : st === 'skip' ? `<i class="hc-s" title="${tip}: salteado"></i>` : `<i title="${tip}: sin marcar"></i>`;
                     }
-                    d.setDate(d.getDate() + 1);
+                    months += `<div class="hc-m ${isCurY && m === today.getMonth() ? 'cur' : ''}"><div class="hc-mg">${cells}</div><span>${MES[m]}</span></div>`;
                 }
                 const todaySt = h.history ? h.history[todayISO] : null;
                 return `<div class="hc-card" style="--hc:${col}" onclick="openHabitDetail(${h.id})">
@@ -2523,8 +2544,8 @@
                         ${todaySt === 'done' ? '<span class="hc-today ok">✓ Hoy</span>' : ''}
                         ${qty ? `<div class="hc-badge"><b>${fmtNum(qtySum(h, ...qtyRanges().month))}</b> este mes</div>` : `<div class="hc-badge"><b>${streak}</b> ${streak === 1 ? 'día' : 'días'}</div>`}
                     </div>
-                    <div class="hc-grid" style="grid-template-columns: repeat(${weeks}, ${cell}px);">${cells}</div>
-                    ${(() => { const pr = monthProgress(h, today.getFullYear(), today.getMonth()); return `<div class="hc-prog"><span>${today.toLocaleDateString('es-ES', { month: 'long' })}</span><div class="hc-progbar"><div style="width:${pr}%"></div></div><b>${pr}%</b></div>`; })()}
+                    <div class="hc-year" style="--c:${cell}px; --g:${gap}px; --mg:${mg}px; --per:${perRow}">${months}</div>
+                    ${(() => { const pr = isCurY ? monthProgress(h, today.getFullYear(), today.getMonth()) : (yDays ? Math.round(yDone / yDays * 100) : 0); return `<div class="hc-prog"><span>${isCurY ? today.toLocaleDateString('es-ES', { month: 'long' }) : 'Año ' + Y}</span><div class="hc-progbar"><div style="width:${pr}%"></div></div><b>${pr}%</b></div>`; })()}
                 </div>`;
             }).join('');
         }
@@ -3097,6 +3118,7 @@
             saveData(); renderCalendar();
         }
 
+        function changeYear(d) { state.viewDate.setDate(1); state.viewDate.setFullYear(state.viewDate.getFullYear() + d); renderCalendar(); }
         function changeMonth(d) { state.viewDate.setMonth(state.viewDate.getMonth()+d); renderCalendar(); }
 
         /* --- NUEVO MANAGER DE CATEGORÍAS HORIZONTAL (CON SUB-CHIPS) --- */
