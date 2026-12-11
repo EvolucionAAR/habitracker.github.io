@@ -1578,6 +1578,13 @@
         .lg-card.is-meta .lg-badge { background: #ff9f0a; color: #1a1205; }
         .lg-card:not(.is-meta) .lg-badge { background: color-mix(in srgb, #30d158 22%, transparent); }
         .lg-meta { min-height: 2.9em; }
+
+        .pet-act { animation: petAct var(--pa, 1.8s) ease-out forwards !important; }
+        @keyframes petAct { 0% { opacity: 0; transform: translateY(8px); } 8% { opacity: 1; transform: none; } 88% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+        .fruit { cursor: pointer; }
+        .fr-in.drop { animation: fruitDrop .9s cubic-bezier(.5,0,.75,1.4) both; }
+        @keyframes fruitDrop { from { transform: translateY(-160px); opacity: 0; } 20% { opacity: 1; } }
+        .fruit.picked .fr-in { transition: opacity .4s, transform .4s; opacity: 0; transform: translateY(-20px); }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2940,7 +2947,7 @@
                 if (target === 'done') {
                     playSound(); celebrateIfComplete(h, iso);
                     if (!h.rewarded) h.rewarded = {};
-                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(); }
+                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
                 }
             }
             saveData(); renderCalendar(); renderHabitDetail();
@@ -2968,7 +2975,7 @@
                 if (prev !== 'done') {
                     playSound(); celebrateIfComplete(h, iso);
                     if (!h.rewarded) h.rewarded = {};
-                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(); }
+                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
                 }
             } else if (v > 0) h.history[iso] = 'fail';
             else delete h.history[iso];
@@ -3379,7 +3386,7 @@
                     playSound(); celebrateIfComplete(h, iso);
                     // Premio una sola vez por hábito y día (antes se podía repetir tocando varias veces)
                     if (!h.rewarded) h.rewarded = {};
-                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(); }
+                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
                 }
                 selectionAnchor = { id: id, date: iso, activeState: nextState, lastTarget: iso, snapshot: { ...h.history } };
             }
@@ -3392,9 +3399,19 @@
         // ======== La mascota cuida el jardín ========
         function treeKey(t) { return (t.type || '') + '_' + (t.x || 0) + '_' + (t.y || 0); }
         // Cada hábito cumplido: la mascota riega el árbol con más sed, o si todos tienen agua, abona al más chico
-        function petCare() {
-            const g = gardenData(); if (!g.trees.length) return;
+        function petActivityFor(h) {
+            const n = (h && (h.name || '') + ' ' + (h.unit || '')).toLowerCase();
+            if (/le[eé]r|libro|lectura|estudi/.test(n)) return 'leer';
+            if (/flexi|ejercicio|gym|gimnasio|entren|correr|abdominal|sentadilla|deporte|pesas|caminar/.test(n)) return 'ejercicio';
+            if (/medit|respir|yoga/.test(n)) return 'meditar';
+            return null;
+        }
+        function petCare(h) {
+            const g = gardenData();
             const today = localISO(new Date());
+            const act = petActivityFor(h);
+            if (act) g.petLog = (g.petLog || []).filter(e => e.d === today).concat({ d: today, k: 'act', a: act, shown: false }).slice(-40);
+            if (!g.trees.length) return;
             const w = t => (t.water === undefined ? 50 : t.water);
             let target = g.trees.slice().sort((a, b) => w(a) - w(b))[0], kind = 'agua';
             if (w(target) < 70) { target.water = Math.min(100, w(target) + 25); target.lastWaterCheck = target.lastWaterCheck || Date.now(); }
@@ -3405,6 +3422,46 @@
             }
             g.petLog = (g.petLog || []).filter(e => e.d === today).concat({ d: today, id: treeKey(target), k: kind, shown: false }).slice(-40);
         }
+        // ---- Objetos que se pueden ubicar donde quieras ----
+        var DECO_DEF = { rock: [0.16, 0.55, 80, 22], fountain: [0.84, 0.45, 75, 24], flowers: [0.62, 0.78, 70, 20], banco: [0.38, 0.86, 70, 10], casita: [0.06, 0.3, 66, 16] };
+        function decoPlace(id) { const g = gardenData(), p = (g.decoPlace || {})[id]; return p || { zone: 0, fx: DECO_DEF[id][0], fy: DECO_DEF[id][1] }; }
+        function placedDecos(zone) { return (gardenData().ownedDecos || []).filter(id => DECO_DEF[id]).map(id => Object.assign({ id }, decoPlace(id))).filter(p => p.zone === zone); }
+        function startPlaceDeco(id) {
+            window._placingDeco = id; window._plantSheet = false;
+            const p = decoPlace(id); window._gardenZone = gardenZone();
+            if (document.getElementById('customSectionOverlay').classList.contains('hidden') || !document.getElementById('zenSvg')) openSection('jardin'); else renderJardin();
+        }
+        function cancelPlaceDeco() { window._placingDeco = null; renderJardin(); }
+
+        // ---- Frutos: los árboles adultos dan frutos que caen solos; la mascota (o vos) los junta ----
+        var FRUIT = { cerezo: '🍒', roble: '🍎', pino: '🌰', bambu: '🎍', cactus: '🍐' };
+        function growFruits() {
+            const g = gardenData(); g.fruits = g.fruits || [];
+            const now = Date.now(), H8 = 8 * 3600000;
+            g.trees.forEach(t => {
+                if ((t.growth || 0) < 100) return;
+                if (!t.lastFruit) { t.lastFruit = now - Math.random() * H8; }
+                let n = Math.floor((now - t.lastFruit) / H8);
+                const mine = g.fruits.filter(f => f.tree === treeKey(t)).length;
+                n = Math.min(n, 3 - mine);
+                for (let i = 0; i < n; i++) {
+                    const fx = Math.max(0.03, Math.min(0.97, (t.x !== undefined ? t.x : 50) / 100 + (Math.random() - 0.5) * 0.1));
+                    const fy = Math.max(0, Math.min(1, (t.y !== undefined ? t.y : 0.55) + 0.03 + Math.random() * 0.12));
+                    g.fruits.push({ id: 'f' + now.toString(36) + i + Math.random().toString(36).slice(2, 5), tree: treeKey(t), type: t.type, zone: t.zone || 0, fx, fy, isNew: true });
+                }
+                if (n > 0 || (now - t.lastFruit) > H8 * 3) t.lastFruit = now;
+            });
+            if (g.fruits.length > 30) g.fruits = g.fruits.slice(-30);
+        }
+        function collectFruit(id, byPet) {
+            const g = gardenData(), f = (g.fruits || []).find(x => x.id === id); if (!f) return;
+            g.fruits = g.fruits.filter(x => x !== f);
+            awardCoins(2); saveData();
+            const el = document.getElementById('fr_' + id); if (el) { el.classList.add('picked'); setTimeout(() => el.remove(), 500); }
+            const chip = document.querySelector('.zen-hud .zen-chip'); if (chip) chip.textContent = '🪙 ' + ((state.settings.profile && state.settings.profile.coins) || 0);
+            if (!byPet) showToast(`${FRUIT[f.type] || '🍎'} +🪙 2`);
+        }
+
         var petWalkRAF = null;
         var SPOT_ACT = { lantern: ['✨', 'Mira la lámpara'], pond: ['🐟', 'Mira los peces'], fountain: ['💦', 'Toma agua'], rock: ['💤', 'Descansa'], flowers: ['🌸', 'Huele las flores'], incense: ['🙏', 'Medita'], bench: ['💤', 'Se sienta'], torii: ['⛩️', 'Visita el templo'], banco: ['😌', 'Se sienta en el banco'], pelota: ['⚽', 'Juega a la pelota'], casita: ['💤', 'Duerme la siesta'] };
         function callPet() {
@@ -3429,14 +3486,23 @@
             chipTxt();
             let exprT = null;
             const face = (ex, ms) => { body.innerHTML = petSVG(P, 70, ex).replace('<svg ', '<svg x="-35" y="-64" '); clearTimeout(exprT); if (ex) exprT = setTimeout(() => face(null), ms || 2500); };
-            const say = (txt, extra) => { bub.innerHTML = `<g class="pet-act"><text x="0" y="-78" font-size="30" text-anchor="middle">${txt}</text>${extra || ''}</g>`; setTimeout(() => { if (bub) bub.innerHTML = ''; }, 1800); };
-            const showCare = k => say(k === 'agua' ? '🚿' : '🧪', k === 'agua' ? [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${(pet.dir > 0 ? 34 : -34) + i * 5 * pet.dir}" cy="-50" r="3" fill="#4fb3ff" style="--dd:${i * 0.15}s"/>`).join('') : '<text x="0" y="-108" font-size="16" text-anchor="middle" class="pet-plus">+</text>');
+            let sayT = null;
+            const say = (txt, extra, ms) => { bub.innerHTML = `<g class="pet-act" style="--pa:${(ms || 1800) / 1000}s"><text x="0" y="-78" font-size="30" text-anchor="middle">${txt}</text>${extra || ''}</g>`; clearTimeout(sayT); sayT = setTimeout(() => { if (bub) bub.innerHTML = ''; }, ms || 1800); };
+            const showCare = k => say(k === 'agua' ? '🚿' : '🧪', k === 'agua' ? [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${(pet.dir > 0 ? 34 : -34) + i * 5 * pet.dir}" cy="-50" r="3" fill="#4fb3ff" style="--dd:${i * 0.15}s"/>`).join('') : '<text x="0" y="-108" font-size="16" text-anchor="middle" class="pet-plus">+</text>', 6000);
             const outside = t => { (window._gObs || []).forEach(o => { const ex = (t.x - o.x) / o.rx, ey = (t.y - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1.15) { const k = q > 0.001 ? q : 1, ux = q > 0.001 ? ex / k : 1, uy = q > 0.001 ? ey / k : 0.4; t.x = o.x + ux * o.rx * 1.25; t.y = o.y + Math.max(0.2, uy) * o.ry * 1.6; } }); t.y = Math.min(gy(1), Math.max(gy(0.02), t.y)); return t; };
-            const pick = () => { pick0(); if (pet.target && pet.target.leave === undefined && !['banco', 'casita'].includes(pet.target.act)) outside(pet.target); };
+            const pick = () => { pick0(); const t = pet.target; if (t && t.leave === undefined && !t.then && !t.activity && !['banco', 'casita'].includes(t.act)) outside(t); else if (t && t.then) outside(t); };
             const pick0 = () => {
                 const trees = treesIn(zone);
                 const pend = (g.petLog || []).find(e => e.d === today && !e.shown && trees.some(o => treeKey(o.t) === e.id));
                 if (pend) { const o = trees.find(o => treeKey(o.t) === pend.id); pet.target = Object.assign(spot(o), { ev: pend }); return; }
+                const actv = (g.petLog || []).find(e => e.d === today && e.k === 'act' && !e.shown && (e.a !== 'leer' || (window._gSpots || []).some(x => x.kind === 'banco')));
+                if (actv) {
+                    if (actv.a === 'leer') { const b = window._gSpots.find(x => x.kind === 'banco'); pet.target = { x: b.x, y: b.y + 60, then: { x: b.x, y: b.y + 20, activity: 'leer', ev2: actv, act: 'banco' } }; }
+                    else pet.target = outside({ x: W * (0.2 + Math.random() * 0.6), y: gy(0.6 + Math.random() * 0.35), activity: actv.a, ev2: actv });
+                    return;
+                }
+                const fr = (g.fruits || []).filter(f => f.zone === zone);
+                if (fr.length && Math.random() < 0.5) { const f = fr[Math.floor(Math.random() * fr.length)]; pet.target = { x: W * f.fx + (W * f.fx > pet.x ? -22 : 22), y: gy(f.fy) + 4, fruit: f.id }; return; }
                 pet.picks++;
                 // A veces se va a otra parte del jardín
                 if (pet.picks > 5 && Math.random() < 0.25) {
@@ -3447,8 +3513,8 @@
                 if (spots.length && r < 0.4) {
                     const night = new Date().getHours() >= 21 || new Date().getHours() < 7;
                     const sp = (night && spots.find(x => x.kind === 'casita')) || spots[Math.floor(Math.random() * spots.length)];
-                    if (sp.kind === 'banco') pet.target = { x: sp.x, y: sp.y + 20, act: 'banco' };
-                    else if (sp.kind === 'casita') pet.target = { x: sp.x, y: sp.y + 22, act: 'casita' };
+                    if (sp.kind === 'banco') pet.target = { x: sp.x, y: sp.y + 60, then: { x: sp.x, y: sp.y + 20, act: 'banco' } };
+                    else if (sp.kind === 'casita') pet.target = { x: sp.x, y: sp.y + 60, then: { x: sp.x, y: sp.y + 22, act: 'casita' } };
                     else if (sp.kind === 'pelota') pet.target = { x: sp.x + (sp.x > pet.x ? -30 : 30), y: sp.y + 4, act: 'pelota' };
                     else pet.target = { x: sp.x + (sp.x > W / 2 ? -60 : 60), y: Math.min(gy(1), sp.y + 14), act: sp.kind };
                 }
@@ -3463,7 +3529,9 @@
                 if (!here) {
                     el.style.display = 'none';
                     // De vez en cuando vuelve sola a la zona que estás mirando
-                    if (P.stage > 0 && ++pet.arrive > 600 && Math.random() < 0.004) { pet.fromRight = pet.zone > zone; pet.zone = zone; pet.x = pet.fromRight ? W + 60 : -60; pet.y = gy(0.7); pet.target = null; pet.wait = 0; pet.picks = 0; chipTxt(); }
+                    // Te sigue a la zona que mirás (rápido), salvo que se acabe de ir de acá
+                    const justLeft = pet.leftZone === zone && Date.now() - (pet.leftAt || 0) < 20000;
+                    if (P.stage > 0 && !justLeft && ++pet.arrive > 180 && Math.random() < 0.02) { pet.fromRight = pet.zone > zone; pet.zone = zone; pet.x = pet.fromRight ? W + 60 : -60; pet.y = gy(0.7); pet.target = null; pet.wait = 0; pet.picks = 0; chipTxt(); }
                     petWalkRAF = requestAnimationFrame(step); return;
                 }
                 el.style.display = '';
@@ -3477,10 +3545,19 @@
                             pet.x = t.x; pet.y = t.y;
                             if (t.leave !== undefined) {
                                 // Sale por un costado y entra a la zona vecina por el costado opuesto
+                                pet.leftZone = zone; pet.leftAt = Date.now();
                                 pet.fromRight = t.leave < zone; pet.zone = t.leave; pet.x = pet.fromRight ? W + 60 : -60; pet.y = gy(0.7);
                                 pet.arrive = 0; pet.picks = 0; pet.wait = 0; chipTxt();
                             }
-                            else if (t.ev) { pet.dir = t.x > W / 2 ? 1 : -1; showCare(t.ev.k); face(t.ev.k === 'agua' ? 'concentrado' : 'risa', 2000); t.ev.shown = true; saveData(); pet.wait = 120; }
+                            else if (t.ev) { pet.dir = t.x > W / 2 ? 1 : -1; showCare(t.ev.k); face(t.ev.k === 'agua' ? 'concentrado' : 'risa', 6000); t.ev.shown = true; saveData(); pet.wait = 380; }
+                            else if (t.then) { pet.target = t.then; }
+                            else if (t.fruit) { pet.dir = t.x > W / 2 ? 1 : -1; collectFruit(t.fruit, true); say('🪙', '<text x="0" y="-108" font-size="14" font-weight="900" text-anchor="middle" fill="#ffd43b">+2</text>'); face('risa', 1500); pet.wait = 70; }
+                            else if (t.activity) {
+                                const a = t.activity; t.ev2.shown = true; saveData();
+                                if (a === 'leer') { const sp = (window._gSpots || []).find(x => x.kind === 'banco'); pet.x = sp.x; pet.y = sp.y + 6; pet.sit = 26; pet.dir = 1; face('concentrado', 8000); say('📖', '<g transform="translate(14,-22)"><rect x="-14" y="-10" width="28" height="18" rx="2" fill="#2f6fb5"/><rect x="-12" y="-8" width="11" height="14" fill="#fff"/><rect x="1" y="-8" width="11" height="14" fill="#fff"/><path d="M-10,-4 h7 M-10,0 h7 M3,-4 h7 M3,0 h7" stroke="#999" stroke-width="1"/></g>', 8000); pet.wait = 500; setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 8300); }
+                                else if (a === 'ejercicio') { pet.workout = true; face('concentrado', 7000); say('💪', '', 7000); pet.wait = 430; setTimeout(() => { if (window._pet) window._pet.workout = false; }, 7000); }
+                                else { face('sereno', 7000); say('🧘', '', 7000); pet.wait = 430; }
+                            }
                             else if (t.act === 'banco') { const sp = (window._gSpots || []).find(x => x.kind === 'banco'); pet.x = sp.x; pet.y = sp.y + 6; pet.sit = 26; pet.dir = Math.random() < 0.5 ? 1 : -1; say('😌'); pet.wait = 360; face('sereno', 5000); setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 5900); }
                             else if (t.act === 'casita') { const sp = (window._gSpots || []).find(x => x.kind === 'casita'); pet.hidden = true; pet.wait = 420; const hb = document.getElementById('gBall'); setTimeout(() => { if (window._pet) window._pet.hidden = false; }, 7000); const z = document.createElementNS('http://www.w3.org/2000/svg', 'g'); z.innerHTML = `<text x="${sp.x + 30}" y="${sp.y - 110}" font-size="22" font-weight="900" fill="#fff" class="pet-zzz">z z z</text>`; el.parentNode.appendChild(z); setTimeout(() => z.remove(), 7000); }
                             else if (t.act === 'pelota') {
@@ -3498,10 +3575,10 @@
                             else if (t.act) {
                                 const a = SPOT_ACT[t.act] || ['👀']; pet.dir = t.x > W / 2 ? 1 : -1; say(a[0]);
                                 pet.wait = t.act === 'rock' || t.act === 'bench' || t.act === 'incense' ? 260 : 150;
-                                face({ lantern: 'curioso', pond: 'curioso', fountain: 'sereno', rock: 'dormido', bench: 'dormido', flowers: 'amor', incense: 'sereno', torii: 'sorpresa' }[t.act] || 'curioso', pet.wait * 16);
+                                face({ lantern: 'curioso', pond: 'curioso', fountain: 'sereno', rock: 'dormido', bench: 'dormido', flowers: 'amor', incense: 'sereno', torii: 'sereno' }[t.act] || 'curioso', pet.wait * 16);
                             }
-                            else { pet.wait = 70 + Math.random() * 150; if (Math.random() < 0.3) face(['guino', 'bostezo', 'risa', 'curioso', 'sorpresa'][Math.floor(Math.random() * 5)], 1800); }
-                            if (!(pet.target && pet.target.chase && pet.target !== t)) pet.target = null;
+                            else { pet.wait = 70 + Math.random() * 150; if (Math.random() < 0.12) face(['guino', 'bostezo', 'risa', 'curioso'][Math.floor(Math.random() * 4)], 1800); }
+                            if (!(pet.target && pet.target !== t && (pet.target.chase || t.then))) pet.target = null;
                             if (pet.target && pet.target.chase) { const sp = (window._gSpots || []).find(x => x.kind === 'pelota'); setTimeout(() => { if (window._pet && window._pet.target && window._pet.target.chase && sp) { const b = window._ballPos; window._pet.target = { x: W * b.fx + (W * b.fx > window._pet.x ? -30 : 30), y: gy(b.fy) + 4, act: 'pelota' }; } }, 1000); }
                         } else {
                             let nx = pet.x + dx / d * sp, ny = pet.y + dy / d * sp;
@@ -3521,7 +3598,7 @@
                 const sc = (0.62 + f * 0.55) * 1.35, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
                 el.style.opacity = pet.hidden ? '0' : '';
                 el.setAttribute('transform', `translate(${pet.x.toFixed(1)},${(pet.y - hop - (pet.sit || 0) * sc).toFixed(1)}) scale(${sc.toFixed(3)})`);
-                body.setAttribute('transform', `scale(${pet.dir},1)`);
+                body.setAttribute('transform', pet.workout ? `translate(0,${(Math.abs(Math.sin(frame / 9)) * 10).toFixed(1)}) scale(${pet.dir * 1.08},${(1 - Math.abs(Math.sin(frame / 9)) * 0.22).toFixed(3)})` : `scale(${pet.dir},1)`);
                 petWalkRAF = requestAnimationFrame(step);
             };
             step();
@@ -7002,20 +7079,25 @@
             // Lugares con los que la mascota puede interactuar en esta zona
             const sp = (fx, fy, kind) => ({ x: W * fx, y: groundTop + 20 + fy * (H - groundTop - 40), kind });
             window._gSpots = zone === 0 ? [sp(0.9, 0.14, 'lantern')] : zone === 1 ? [sp(0.3, 0.5, 'pond'), sp(0.08, 0.17, 'lantern')] : [sp(0.5, 0.46, 'incense'), sp(0.78, 0.62, 'bench'), sp(0.22, 0.22, 'lantern'), sp(0.5, 0.1, 'torii')];
-            if (zone === 0) { const dp = { rock: [0.16, 0.57, 'rock'], fountain: [0.84, 0.47, 'fountain'], flowers: [0.62, 0.8, 'flowers'], banco: [0.38, 0.88, 'banco'], casita: [0.06, 0.3, 'casita'] }; (g.ownedDecos || []).forEach(id => { if (dp[id]) window._gSpots.push(sp(dp[id][0], dp[id][1], dp[id][2])); }); }
+            placedDecos(zone).forEach(d => window._gSpots.push(sp(d.fx, d.fy + 0.02, d.id)));
             // Lo que la mascota no puede atravesar (la base de cada cosa, como una elipse)
             const ob = (fx, fy, rx, ry) => ({ x: W * fx, y: groundTop + 20 + fy * (H - groundTop - 40), rx, ry });
             window._gObs = zone === 0 ? [ob(0.9, 0.12, 30, 12)] : zone === 1 ? [ob(0.3, 0.45, 200, 58), ob(0.08, 0.15, 30, 12)] : [ob(0.43, 0.05, 22, 10), ob(0.57, 0.05, 22, 10), ob(0.5, 0.42, 48, 18), ob(0.78, 0.6, 80, 20), ob(0.22, 0.2, 30, 12), ob(0.78, 0.2, 30, 12)];
-            if (zone === 0) { const dz = { rock: [0.16, 0.55, 80, 22], fountain: [0.84, 0.45, 75, 24], flowers: [0.62, 0.78, 70, 20], banco: [0.38, 0.86, 70, 10], casita: [0.06, 0.28, 66, 16] }; (g.ownedDecos || []).forEach(id => { const d = dz[id]; if (d) { const sc = 0.75 + d[1] * 0.6; window._gObs.push(ob(d[0], d[1], d[2] * sc, d[3] * sc)); } }); }
+            placedDecos(zone).forEach(d => { const df = DECO_DEF[d.id], sc = 0.75 + d.fy * 0.6; window._gObs.push(Object.assign(ob(d.fx, d.fy - (d.id === 'banco' || d.id === 'casita' ? 0.02 : 0), df[2] * sc, df[3] * sc), { kind: d.id })); });
             const at = (fx, fy, sc, inner) => ({ y: fy, html: `<g transform="translate(${W * fx},${groundTop + 20 + fy * (H - groundTop - 40)}) scale(${sc})">${inner}</g>` });
             if (zone === 0) objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', lit)}</g>` });
             if (zone === 1) { objs.push(at(0.3, 0.45, 1.25, zonePond(sky.night))); objs.push(at(0.08, 0.15, 0.85, decoSVG('lantern', lit))); }
             if (zone === 2) { objs.push(at(0.5, 0.05, 1.4, zoneTorii())); objs.push(at(0.78, 0.6, 1.1, zoneBench())); objs.push(at(0.5, 0.42, 1.3, zoneIncense())); objs.push(at(0.22, 0.2, 0.85, decoSVG('lantern', lit))); objs.push(at(0.78, 0.2, 0.85, decoSVG('lantern', lit))); }
-            const decoPos = { rock: [0.16, 0.55], fountain: [0.84, 0.45], flowers: [0.62, 0.78], banco: [0.38, 0.88], casita: [0.06, 0.3] };
-            if (zone === 0) (g.ownedDecos || []).forEach(id => {
-                const p = decoPos[id]; if (!p) return;
-                const sc = 0.75 + p[1] * 0.6;
-                objs.push({ y: p[1], html: `<g transform="translate(${W * p[0]},${groundTop + 20 + p[1] * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(id, sky.night)}</g>` });
+            placedDecos(zone).forEach(d => {
+                if (window._placingDeco === d.id) return;
+                const sc = 0.75 + d.fy * 0.6;
+                objs.push({ y: d.fy, html: `<g class="deco-obj" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
+            });
+            growFruits();
+            (g.fruits || []).filter(f => f.zone === zone).forEach(f => {
+                const fxp = W * f.fx, fyp = groundTop + 20 + f.fy * (H - groundTop - 40), sc = 0.62 + f.fy * 0.55;
+                objs.push({ y: f.fy, html: `<g id="fr_${f.id}" class="fruit" transform="translate(${fxp.toFixed(1)},${fyp.toFixed(1)}) scale(${sc.toFixed(2)})" onclick="event.stopPropagation(); collectFruit('${f.id}')"><g class="fr-in ${f.isNew ? 'drop' : ''}"><ellipse cx="0" cy="2" rx="10" ry="3" fill="rgba(0,0,0,.2)"/><text x="0" y="0" font-size="22" text-anchor="middle">${FRUIT[f.type] || '🍎'}</text></g></g>` });
+                f.isNew = false;
             });
             g.trees.forEach((t, idx) => {
                 if ((t.zone || 0) !== zone) return;
@@ -7057,7 +7139,7 @@
             const plantName = isPlanting ? (TREE_TYPES[window._plantingType] || { name: '' }).name : '';
             container.innerHTML = `
                 <div class="zen-wrap">
-                    <svg id="zenSvg" class="zen-svg ${isPlanting ? 'planting' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" onclick="zenClick(event, ${W}, ${H}, ${groundTop})">${s}</svg>
+                    <svg id="zenSvg" class="zen-svg ${isPlanting || window._placingDeco ? 'planting' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" onclick="zenClick(event, ${W}, ${H}, ${groundTop})">${s}</svg>
                     <div class="zen-hud">
                         <span class="zen-chip">🪙 ${coins}</span>
                         <span class="zen-chip">${ZONE_NAMES[zone]} · ${zoneCount(zone)} / ${MAX_TREES}</span>
@@ -7067,7 +7149,9 @@
                     <button class="zen-arrow left" ${zone === 0 ? 'disabled' : ''} onclick="changeGardenZone(-1)" aria-label="Zona anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
                     <button class="zen-arrow right" ${zone === ZONE_NAMES.length - 1 ? 'disabled' : ''} onclick="changeGardenZone(1)" aria-label="Zona siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
                     <div class="zen-dots">${ZONE_NAMES.map((_, i) => `<span class="${i === zone ? 'on' : ''}"></span>`).join('')}</div>
-                    ${isPlanting
+                    ${window._placingDeco
+                        ? `<div class="zen-banner">Tocá el suelo donde quieras poner: ${(STORE_ITEMS.decoraciones.find(x => x.id === window._placingDeco) || {}).name || ''} <button onclick="cancelPlaceDeco()">Cancelar</button></div>`
+                        : isPlanting
                         ? `<div class="zen-banner">Tocá la arena para plantar tu ${plantName} <button onclick="cancelPlanting()">Cancelar</button></div>`
                         : (window._plantSheet ? '' : `<button class="zen-plant-btn" onclick="togglePlantSheet(true)">🌱 Plantar</button>`)}
                     ${(!zoneCount(zone) && !isPlanting && !window._plantSheet) ? `<div class="zen-empty">${zone === 0 ? 'Tu jardín está vacío.' : 'Esta parte del jardín está vacía.'}<br>Tocá "Plantar" para sembrar con las monedas que ganás cumpliendo hábitos.</div>` : ''}
@@ -7232,6 +7316,15 @@
         window.addEventListener('resize', () => { clearTimeout(_zenResizeT); _zenResizeT = setTimeout(renderJardinIfOpen, 200); });
 
         function zenClick(e, W, H, groundTop) {
+            if (window._placingDeco) {
+                const svg = document.getElementById('zenSvg'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+                const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+                if (p.y < groundTop + 10) { showToast('Ponelo sobre el suelo'); return; }
+                const g = gardenData(); g.decoPlace = g.decoPlace || {};
+                g.decoPlace[window._placingDeco] = { zone: gardenZone(), fx: Math.max(0.04, Math.min(0.96, p.x / W)), fy: Math.max(0, Math.min(1, (p.y - groundTop - 20) / (H - groundTop - 40))) };
+                window._placingDeco = null; saveData(); renderJardin(); showToast('✓ Listo, quedó ahí');
+                return;
+            }
             if (!window._plantingType) { gardenSelected = -1; return; }
             const svg = document.getElementById('zenSvg');
             const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
@@ -7401,7 +7494,7 @@
                 else {
                     const owned = tab === 'decoraciones' ? g.ownedDecos.includes(item.id) : g.ownedBgs.includes(item.id);
                     const active = tab === 'fondos' && g.activeBg === item.id;
-                    if (owned) btn = tab === 'fondos' ? (active ? pill('✓ En uso', 'ok') : pill('Usar', 'alt', `activateStoreItem('fondos','${item.id}')`)) : pill('✓ En el jardín', 'ok');
+                    if (owned) btn = tab === 'fondos' ? (active ? pill('✓ En uso', 'ok') : pill('Usar', 'alt', `activateStoreItem('fondos','${item.id}')`)) : (DECO_DEF[item.id] ? pill('📍 Mover', 'alt', `startPlaceDeco('${item.id}')`) : pill('✓ En el jardín', 'ok'));
                     else btn = coins >= item.price ? pill('🪙 ' + item.price, 'buy', `buyStoreItem('${tab}','${item.id}',${item.price})`) : pill('🪙 ' + item.price, 'off');
                 }
                 itemsHTML += `<div class="store-item"><div class="store-ico">${storeItemIcon(tab, item)}</div><div style="flex:1;min-width:0;"><div class="store-name">${item.name}</div><div class="store-desc">${item.desc}</div></div>${btn}</div>`;
@@ -7422,7 +7515,9 @@
             state.settings.profile.coins -= price;
             if (category === 'fondos') { if (!g.ownedBgs.includes(itemId)) g.ownedBgs.push(itemId); g.activeBg = itemId; }
             else if (category === 'decoraciones') { if (!g.ownedDecos.includes(itemId)) g.ownedDecos.push(itemId); }
-            saveData(); showToast('¡Comprado!'); renderTienda();
+            saveData(); showToast('¡Comprado!');
+            if (category === 'decoraciones' && DECO_DEF[itemId]) { startPlaceDeco(itemId); return; }
+            renderTienda();
         }
         function activateStoreItem(category, itemId) {
             if (category === 'fondos') gardenData().activeBg = itemId;
