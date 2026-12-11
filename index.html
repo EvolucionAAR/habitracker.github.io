@@ -1596,13 +1596,34 @@
         .tumble-in { animation: tumbleSpin 1.2s linear infinite; }
         @keyframes tumble { from { transform: translateX(-60px); } to { transform: translateX(var(--tw)); } }
         @keyframes tumbleSpin { to { transform: rotate(360deg); } }
-        .cr-tail { animation: crTail .5s ease-in-out infinite alternate; transform-origin: right bottom; }
-        @keyframes crTail { to { transform: rotate(14deg); } }
         .pet-bigwrap { position: relative; display: flex; align-items: flex-end; justify-content: center; }
         .pet-comp { position: absolute; right: -40px; bottom: 6px; }
 
         .pet-shine { animation: petShine 1.2s ease-in-out infinite; }
         @keyframes petShine { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+
+        /* Animaciones de caminar */
+        #gPet .pf { transition: none; }
+        .cr-leg, .cr-tail, .cr-ear, .cr-wing, .cr-head, .cr-body { transform-box: fill-box; }
+        .cr-leg { transform-origin: 50% 0%; }
+        #gCrit.walking .cr-leg.a { animation: crLegA .36s ease-in-out infinite; }
+        #gCrit.walking .cr-leg.b { animation: crLegB .36s ease-in-out infinite; }
+        @keyframes crLegA { 0%,100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
+        @keyframes crLegB { 0%,100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+        .crit-conejo.walking .cr-leg { animation: none !important; }
+        .crit-tortuga.walking .cr-leg.a, .crit-tortuga.walking .cr-leg.b { animation-duration: .7s; }
+        .cr-tail { transform-origin: 100% 100%; animation: crTail 1.4s ease-in-out infinite alternate; }
+        #gCrit.walking .cr-tail, .crit-perrito .cr-tail { animation-duration: .28s; }
+        @keyframes crTail { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+        .cr-ear { transform-origin: 50% 100%; animation: crEar 2.6s ease-in-out infinite; }
+        @keyframes crEar { 0%,85%,100% { transform: rotate(0); } 90% { transform: rotate(-14deg); } 95% { transform: rotate(8deg); } }
+        .cr-wing { transform-origin: 100% 0%; }
+        #gCrit.walking .cr-wing { animation: crWing .3s ease-in-out infinite alternate; }
+        @keyframes crWing { to { transform: rotate(-30deg); } }
+        .cr-head { transform-origin: 0% 50%; animation: crHead 3s ease-in-out infinite; }
+        @keyframes crHead { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
+        #gCrit:not(.walking) .cr-body { animation: crBreath 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+        @keyframes crBreath { 50% { transform: scale(1.03, .97); } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -3461,13 +3482,13 @@
         }
 
         // ======== Compañeros de los Chulis ========
-        function critterSVG(id, walk) {
-            const L = walk ? '<g class="cr-legs">' : '<g>';
-            if (id === 'pollito') return `<ellipse cx="0" cy="2" rx="12" ry="3" fill="rgba(0,0,0,.2)"/>${L}<path d="M-4,0 v-5 M4,0 v-5" stroke="#f39c12" stroke-width="2"/></g><circle cx="0" cy="-14" r="11" fill="#ffd93b"/><circle cx="4" cy="-17" r="1.8" fill="#222"/><path d="M10,-15 l6,2 l-6,2z" fill="#f39c12"/><path d="M-8,-14 q-6,-2 -6,4" stroke="#f1c40f" stroke-width="3" fill="none"/>`;
-            if (id === 'tortuga') return `<ellipse cx="0" cy="2" rx="18" ry="3.5" fill="rgba(0,0,0,.2)"/>${L}<ellipse cx="-10" cy="-2" rx="4" ry="3" fill="#7cb860"/><ellipse cx="9" cy="-2" rx="4" ry="3" fill="#7cb860"/></g><circle cx="18" cy="-8" r="6" fill="#7cb860"/><circle cx="20" cy="-9" r="1.4" fill="#222"/><path d="M-16,-4 Q-14,-22 0,-22 Q14,-22 16,-4 Z" fill="#5e8c3a"/><path d="M-8,-8 l4,-8 l8,0 l4,8 Z" fill="#79a94e"/>`;
-            if (id === 'conejo') return `<ellipse cx="0" cy="2" rx="13" ry="3" fill="rgba(0,0,0,.2)"/><ellipse cx="0" cy="-10" rx="11" ry="10" fill="#f4f1ec"/><circle cx="7" cy="-18" r="7" fill="#f4f1ec"/><ellipse cx="5" cy="-32" rx="2.6" ry="9" fill="#f4f1ec"/><ellipse cx="10" cy="-31" rx="2.6" ry="9" fill="#f4f1ec"/><ellipse cx="10" cy="-31" rx="1.2" ry="6" fill="#ffb3c6"/><circle cx="9" cy="-19" r="1.4" fill="#222"/><circle cx="-11" cy="-8" r="3.5" fill="#fff"/>`;
-            if (id === 'gatito') return `<ellipse cx="0" cy="2" rx="14" ry="3" fill="rgba(0,0,0,.2)"/>${L}<path d="M-8,0 v-6 M6,0 v-6" stroke="#f0a050" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="-1" cy="-9" rx="12" ry="7" fill="#f0a050"/><circle cx="10" cy="-16" r="7" fill="#f0a050"/><path d="M5,-21 l1,-7 l4,5 Z M12,-21 l3,-6 l2,6 Z" fill="#f0a050"/><circle cx="12" cy="-17" r="1.3" fill="#222"/><path d="M-13,-10 q-8,-4 -6,-14" stroke="#f0a050" stroke-width="3" fill="none" stroke-linecap="round" class="cr-tail"/>`;
-            if (id === 'perrito') return `<ellipse cx="0" cy="2" rx="15" ry="3" fill="rgba(0,0,0,.2)"/>${L}<path d="M-9,0 v-6 M7,0 v-6" stroke="#b07a4a" stroke-width="3.4" stroke-linecap="round"/></g><ellipse cx="-1" cy="-10" rx="13" ry="7.5" fill="#c98e5a"/><circle cx="11" cy="-17" r="7.5" fill="#c98e5a"/><ellipse cx="7" cy="-15" rx="3" ry="6" fill="#8a5a32"/><circle cx="14" cy="-18" r="1.4" fill="#222"/><circle cx="18" cy="-15" r="1.8" fill="#222"/><path d="M-14,-12 q-6,-6 -3,-12" stroke="#c98e5a" stroke-width="3.4" fill="none" stroke-linecap="round" class="cr-tail"/>`;
+        function critterSVG(id) {
+            const leg = (cls, x, y, len, w, col) => `<g class="cr-leg ${cls}"><path d="M${x},${y} v${len}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/></g>`;
+            if (id === 'pollito') return `<ellipse cx="0" cy="2" rx="12" ry="3" fill="rgba(0,0,0,.2)"/>${leg('a', -4, -6, 6, 2.2, '#f39c12')}${leg('b', 4, -6, 6, 2.2, '#f39c12')}<g class="cr-body"><circle cx="0" cy="-14" r="11" fill="#ffd93b"/><circle cx="4" cy="-17" r="1.8" fill="#222"/><path d="M10,-15 l6,2 l-6,2z" fill="#f39c12"/><g class="cr-wing"><path d="M-8,-14 q-7,-1 -6,6 q4,-1 6,-6" fill="#f1c40f"/></g></g>`;
+            if (id === 'tortuga') return `<ellipse cx="0" cy="2" rx="18" ry="3.5" fill="rgba(0,0,0,.2)"/>${leg('a', -10, -4, 4, 6, '#7cb860')}${leg('b', 9, -4, 4, 6, '#7cb860')}<g class="cr-body"><g class="cr-head"><circle cx="18" cy="-8" r="6" fill="#7cb860"/><circle cx="20" cy="-9" r="1.4" fill="#222"/></g><path d="M-16,-4 Q-14,-22 0,-22 Q14,-22 16,-4 Z" fill="#5e8c3a"/><path d="M-8,-8 l4,-8 l8,0 l4,8 Z" fill="#79a94e"/></g>`;
+            if (id === 'conejo') return `<ellipse cx="0" cy="2" rx="13" ry="3" fill="rgba(0,0,0,.2)"/>${leg('a', -6, -4, 4, 5, '#e8e3db')}${leg('b', 6, -4, 4, 5, '#e8e3db')}<g class="cr-body"><ellipse cx="0" cy="-10" rx="11" ry="10" fill="#f4f1ec"/><circle cx="7" cy="-18" r="7" fill="#f4f1ec"/><g class="cr-ear"><ellipse cx="5" cy="-32" rx="2.6" ry="9" fill="#f4f1ec"/><ellipse cx="10" cy="-31" rx="2.6" ry="9" fill="#f4f1ec"/><ellipse cx="10" cy="-31" rx="1.2" ry="6" fill="#ffb3c6"/></g><circle cx="9" cy="-19" r="1.4" fill="#222"/><circle cx="-11" cy="-8" r="3.5" fill="#fff"/></g>`;
+            if (id === 'gatito') return `<ellipse cx="0" cy="2" rx="14" ry="3" fill="rgba(0,0,0,.2)"/>${leg('b', -9, -7, 7, 3.2, '#d98a3c')}${leg('a', 5, -7, 7, 3.2, '#d98a3c')}<g class="cr-body"><g class="cr-tail"><path d="M-12,-10 q-9,-3 -8,-14" stroke="#f0a050" stroke-width="3.4" fill="none" stroke-linecap="round"/></g><ellipse cx="-1" cy="-9" rx="12" ry="7" fill="#f0a050"/>${leg('a', -6, -6, 6, 3.2, '#f0a050')}${leg('b', 8, -6, 6, 3.2, '#f0a050')}<circle cx="10" cy="-16" r="7" fill="#f0a050"/><path d="M5,-21 l1,-7 l4,5 Z M12,-21 l3,-6 l2,6 Z" fill="#f0a050"/><circle cx="12" cy="-17" r="1.3" fill="#222"/><path d="M15,-14 l5,-1 M15,-13 l5,1" stroke="#7a4a1a" stroke-width=".8"/></g>`;
+            if (id === 'perrito') return `<ellipse cx="0" cy="2" rx="15" ry="3" fill="rgba(0,0,0,.2)"/>${leg('b', -10, -7, 7, 3.6, '#a8703f')}${leg('a', 6, -7, 7, 3.6, '#a8703f')}<g class="cr-body"><g class="cr-tail"><path d="M-13,-13 q-7,-5 -4,-12" stroke="#c98e5a" stroke-width="3.6" fill="none" stroke-linecap="round"/></g><ellipse cx="-1" cy="-10" rx="13" ry="7.5" fill="#c98e5a"/>${leg('a', -7, -6, 6, 3.6, '#c98e5a')}${leg('b', 9, -6, 6, 3.6, '#c98e5a')}<circle cx="11" cy="-17" r="7.5" fill="#c98e5a"/><g class="cr-ear"><ellipse cx="7" cy="-15" rx="3" ry="6" fill="#8a5a32"/></g><circle cx="14" cy="-18" r="1.4" fill="#222"/><circle cx="18" cy="-15" r="1.8" fill="#222"/></g>`;
             return '';
         }
         function buyCompanion(id, price) {
@@ -3487,6 +3508,8 @@
             if (document.getElementById('customSectionOverlay').classList.contains('hidden') || !document.getElementById('zenSvg')) openSection('jardin'); else renderJardin();
         }
         function cancelPlaceDeco() { window._placingDeco = null; renderJardin(); }
+        function startMoveTree(idx) { window._movingTree = idx; window._placingDeco = null; window._plantingType = null; closeGenericModal(); gardenSelected = -1; renderJardin(); }
+        function cancelMoveTree() { window._movingTree = null; renderJardin(); }
 
         // ---- Frutos: los árboles adultos dan frutos que caen solos; la mascota (o vos) los junta ----
         var FRUIT = { cerezo: '🍒', roble: '🍎', pino: '🌰', bambu: '🎍', cactus: '🍐' };
@@ -3661,16 +3684,17 @@
                 // Se dibuja detrás de lo que está más adelante y delante de lo que está atrás
                 if (frame % 8 === 0) { const svg = el.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > f) { before = o; break; } if (before ? el.nextSibling !== before : el !== svg.lastElementChild) svg.insertBefore(el, before); }
                 const big = pet.bigUntil && Date.now() < pet.bigUntil ? 1.75 : 1; pet.bigS = (pet.bigS || 1) + (big - (pet.bigS || 1)) * 0.12;
-                const sc = (0.62 + f * 0.55) * 1.35 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
+                const sc = (0.62 + f * 0.55) * 1.7 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
                 el.style.opacity = pet.hidden ? '0' : '';
                 // El compañero sigue al Chuli de cerca
                 const ce = document.getElementById('gCrit');
                 if (ce) {
                     const cr = pet.crit || (pet.crit = { x: pet.x - 50, y: pet.y + 6, dir: 1 });
-                    const gx = pet.x - pet.dir * 48, gy2 = pet.y + 8, cdx = gx - cr.x, cdy = gy2 - cr.y, cd = Math.hypot(cdx, cdy);
+                    const gx = pet.x - pet.dir * 60, gy2 = pet.y + 8, cdx = gx - cr.x, cdy = gy2 - cr.y, cd = Math.hypot(cdx, cdy);
                     if (cd > 6) { const v = Math.min(1.9, cd * 0.05); cr.x += cdx / cd * v; cr.y += cdy / cd * v; if (Math.abs(cdx) > 1) cr.dir = cdx < 0 ? -1 : 1; }
-                    const cf = Math.max(0, Math.min(1, (cr.y - groundTop - 20) / (H - groundTop - 40))), csc = (0.62 + cf * 0.55) * 1.2;
-                    const hopC = cd > 6 && gardenData().companion === 'conejo' ? Math.abs(Math.sin(frame / 5)) * 8 : 0;
+                    const cf = Math.max(0, Math.min(1, (cr.y - groundTop - 20) / (H - groundTop - 40))), csc = (0.62 + cf * 0.55) * 1.6;
+                    const cw = cd > 6; ce.classList.toggle('walking', cw);
+                    const hopC = cw ? (gardenData().companion === 'conejo' ? Math.abs(Math.sin(frame / 5)) * 9 : Math.abs(Math.sin(frame / 4)) * 1.6) : 0;
                     ce.setAttribute('transform', `translate(${cr.x.toFixed(1)},${(cr.y - hopC).toFixed(1)}) scale(${csc.toFixed(3)})`);
                     const cb = document.getElementById('gCritBody'); if (cb) cb.setAttribute('transform', `scale(${cr.dir},1)`);
                     if (frame % 8 === 4) { const svg = ce.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > cf) { before = o; break; } if (before ? ce.nextSibling !== before : ce !== svg.lastElementChild) svg.insertBefore(ce, before); }
@@ -3726,7 +3750,13 @@
                     document.getElementById('muscBi').setAttribute('transform', `rotate(${bang.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)})`);
                     const hand = document.getElementById('muscHand'); hand.setAttribute('cx', hx); hand.setAttribute('cy', hy + 1);
                 }
-                body.setAttribute('transform', `scale(${pet.dir},1)`);
+                const moving = P.stage > 0 && pet.wait <= 0 && pet.target && !pet.workout && !pet.sit;
+                el.classList.toggle('walking', !!moving);
+                const feet = document.getElementById('gPetFeet'); if (feet) feet.style.display = (P.stage === 0 || pet.workout || pet.sit || pet.hidden) ? 'none' : '';
+                const wad = moving ? Math.sin(frame / 5) * 7 : 0;
+                body.setAttribute('transform', `scale(${pet.dir},1) rotate(${wad.toFixed(1)} 0 -4)`);
+                if (feet && moving) { const st = Math.sin(frame / 5); feet.children[0].setAttribute('transform', `translate(${(st * 4).toFixed(1)},${(Math.min(0, st) * 4).toFixed(1)})`); feet.children[1].setAttribute('transform', `translate(${(-st * 4).toFixed(1)},${(Math.min(0, -st) * 4).toFixed(1)})`); }
+                else if (feet) { feet.children[0].removeAttribute('transform'); feet.children[1].removeAttribute('transform'); }
                 petWalkRAF = requestAnimationFrame(step);
             };
             step();
@@ -5656,7 +5686,7 @@
                 renderTienda();
             } else if (type === 'jardin') {
                 title.innerText = 'Jardín';
-                window._pet = null; // al entrar, la mascota sale a saludarte
+                window._pet = null; window._movingTree = null; // al entrar, la mascota sale a saludarte
                 renderJardin();
             } else if (type === 'logros') {
                 title.innerText = 'Logros';
@@ -7262,8 +7292,9 @@
                 if ((t.zone || 0) !== zone) return;
                 const tx = (t.x !== undefined ? t.x : 10 + (idx / Math.max(g.trees.length - 1, 1)) * 80) / 100 * W;
                 const ty = t.y !== undefined ? t.y : 0.55;
-                const sc = 0.62 + ty * 0.55;
+                const sc = (0.62 + ty * 0.55) * 1.3;
                 const py = groundTop + 20 + ty * (H - groundTop - 40);
+                if (window._movingTree === idx) return;
                 const thirsty = (t.water === undefined ? 50 : t.water) < 25;
                 const sel = idx === gardenSelected;
                 window._gObs.push({ x: tx, y: py, rx: 42 * sc, ry: 16 * sc });
@@ -7279,8 +7310,9 @@
                 s += `<g id="gBall" class="ball-tap" onclick="event.stopPropagation(); playBall()" transform="translate(${(W * bp.fx).toFixed(1)},${(groundTop + 20 + bp.fy * (H - groundTop - 40)).toFixed(1)}) scale(${(0.62 + bp.fy * 0.55).toFixed(2)})">${decoSVG('pelota')}</g>`;
                 window._gSpots.push({ x: W * bp.fx, y: groundTop + 20 + bp.fy * (H - groundTop - 40), kind: 'pelota' });
             }
-            if (g.companion) s += `<g id="gCrit" pointer-events="none"><g id="gCritBody">${critterSVG(g.companion, true)}</g></g>`;
-            s += `<g id="gPet" pointer-events="none"><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetBub"></g></g>`;
+            if (g.companion) s += `<g id="gCrit" class="crit-${g.companion}" pointer-events="none"><g id="gCritBody">${critterSVG(g.companion)}</g></g>`;
+            const pcol = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][petState().stage], pfoot = hexMix(pcol, '#000000', 0.18);
+            s += `<g id="gPet" pointer-events="none"><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
             // Pájaros de día / luciérnagas de noche
             if (!sky.night && wx.dark < 0.5) s += `<g pointer-events="none">${[0, 1, 2].map(i => `<g class="bird" style="--by:${70 + i * 28}px; --bd:${22 + i * 7}s; --bdl:${-i * 6}s"><path d="M-9,0 Q-4,-6 0,0 Q4,-6 9,0" stroke="#2b3340" stroke-width="2" fill="none" class="wing"/></g>`).join('')}</g>`;
@@ -7299,7 +7331,7 @@
             const plantName = isPlanting ? (TREE_TYPES[window._plantingType] || { name: '' }).name : '';
             container.innerHTML = `
                 <div class="zen-wrap">
-                    <svg id="zenSvg" class="zen-svg ${isPlanting || window._placingDeco ? 'planting' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" onclick="zenClick(event, ${W}, ${H}, ${groundTop})">${s}</svg>
+                    <svg id="zenSvg" class="zen-svg ${isPlanting || window._placingDeco || (window._movingTree !== null && window._movingTree !== undefined) ? 'planting' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" onclick="zenClick(event, ${W}, ${H}, ${groundTop})">${s}</svg>
                     <div class="zen-hud">
                         <span class="zen-chip">🪙 ${coins}</span>
                         <span class="zen-chip">${ZONE_NAMES[zone]} · ${zoneCount(zone)} / ${MAX_TREES}</span>
@@ -7309,7 +7341,7 @@
                     <button class="zen-arrow right" ${zone === ZONE_NAMES.length - 1 ? 'disabled' : ''} onclick="changeGardenZone(1)" aria-label="Zona siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
                     <div class="zen-dots">${ZONE_NAMES.map((_, i) => `<span class="${i === zone ? 'on' : ''}"></span>`).join('')}</div>
                     ${!zoneOwned(zone) ? `<div class="zen-lock"><div class="zen-lock-in"><div class="zl-ico">${ZONE_BIOME[zone] === 'desierto' ? '🏜️' : '🌳'}</div><b>${ZONE_NAMES[zone]}</b><p>${ZONE_BIOME[zone] === 'desierto' ? 'Arena dorada, mesetas y un oasis. El único lugar donde crecen los cactus.' : 'Pasto, hongos y un tronco para descansar. Ideal para robles, pinos y cerezos.'}</p><button class="primary-btn" onclick="buyZone(${zone})">🔓 Desbloquear · 🪙 ${ZONE_PRICE[zone]}</button></div></div>` : ''}
-                    ${!zoneOwned(zone) ? '' : window._placingDeco
+                    ${!zoneOwned(zone) ? '' : (window._movingTree !== null && window._movingTree !== undefined) ? `<div class="zen-banner">Tocá dónde querés poner el árbol <button onclick="cancelMoveTree()">Cancelar</button></div>` : window._placingDeco
                         ? `<div class="zen-banner">Tocá el suelo donde quieras poner: ${(STORE_ITEMS.decoraciones.find(x => x.id === window._placingDeco) || {}).name || ''} <button onclick="cancelPlaceDeco()">Cancelar</button></div>`
                         : isPlanting
                         ? `<div class="zen-banner">Tocá la arena para plantar tu ${plantName} <button onclick="cancelPlanting()">Cancelar</button></div>`
@@ -7339,7 +7371,7 @@
         function zoneCount(z) { return gardenData().trees.filter(t => (t.zone || 0) === z).length; }
         function changeGardenZone(d) {
             window._gardenZone = Math.max(0, Math.min(ZONE_NAMES.length - 1, gardenZone() + d));
-            gardenSelected = -1; window._plantSheet = false;
+            gardenSelected = -1; window._plantSheet = false; window._movingTree = null;
             const wrap = document.querySelector('.zen-wrap');
             if (wrap) { wrap.classList.add(d > 0 ? 'slide-l' : 'slide-r'); setTimeout(renderJardin, 180); } else renderJardin();
         }
@@ -7489,6 +7521,15 @@
         window.addEventListener('resize', () => { clearTimeout(_zenResizeT); _zenResizeT = setTimeout(renderJardinIfOpen, 200); });
 
         function zenClick(e, W, H, groundTop) {
+            if (window._movingTree !== null && window._movingTree !== undefined) {
+                const svg = document.getElementById('zenSvg'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+                const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+                if (p.y < groundTop + 10) { showToast('Ponelo sobre el suelo'); return; }
+                const g = gardenData(), t = g.trees[window._movingTree];
+                if (t) { t.x = Math.max(4, Math.min(96, p.x / W * 100)); t.y = Math.max(0, Math.min(1, (p.y - groundTop - 20) / (H - groundTop - 40))); }
+                window._movingTree = null; saveData(); renderJardin(); showToast('✓ Árbol movido');
+                return;
+            }
             if (window._placingDeco) {
                 const svg = document.getElementById('zenSvg'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
                 const p = pt.matrixTransform(svg.getScreenCTM().inverse());
@@ -7562,7 +7603,10 @@
                     <button class="primary-btn" onclick="waterTree(${idx})">💧 Regar</button>
                     <button class="secondary-btn" style="border:0.5px solid var(--border-color); background:var(--bg-surface);" ${coins < 80 || (t.growth || 0) >= GROW_MAX ? 'disabled' : ''} onclick="applyFertilizante(${idx}, 20, 80); openTreePanel(${idx})">🧪 Abonar · 🪙 80</button>
                 </div>
-                <button class="option-btn" style="color:var(--danger); justify-content:center; width:100%;" onclick="askRemoveTree(${idx})">Quitar árbol</button>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button class="option-btn" style="justify-content:center; width:100%;" onclick="startMoveTree(${idx})">📍 Mover</button>
+                    <button class="option-btn" style="color:var(--danger); justify-content:center; width:100%;" onclick="askRemoveTree(${idx})">Quitar árbol</button>
+                </div>
             `);
             renderJardinIfOpen();
         }
