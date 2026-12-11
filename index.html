@@ -2998,14 +2998,22 @@
             saveData(); renderCalendar();
         }
         // La mascota hace la misma cantidad que anotás hoy (ej. 20 flexiones)
-        function petRepsSync(h, iso, v) {
-            if (iso !== localISO(new Date()) || petActivityFor(h) !== 'ejercicio') return;
-            const g = gardenData(); g.petReps = (g.petReps && g.petReps.d === iso) ? g.petReps : { d: iso };
-            const done = g.petReps[h.id] || 0;
-            if (v < done) { g.petReps[h.id] = v; g.petLog = (g.petLog || []).filter(e => !(e.hid === h.id && !e.shown)); return; } // si borrás, se reinicia
-            if (v === done) return;
-            g.petLog = (g.petLog || []).filter(e => e.d === iso).concat({ d: iso, k: 'act', a: 'ejercicio', hid: h.id, n: v - done, unit: h.unit || '', shown: false }).slice(-40);
-            g.petReps[h.id] = v;
+        function petRepsSync(h, iso, v) { if (iso === localISO(new Date())) syncPetExercise(); }
+        // Compara lo que anotaste hoy con lo que el Chuli ya hizo, y le deja pendiente la diferencia
+        // (funciona sin importar desde dónde cambies la cantidad: panel, tabla, otro dispositivo)
+        function syncPetExercise() {
+            const g = gardenData(), today = localISO(new Date());
+            if (!g.petReps || g.petReps.d !== today) g.petReps = { d: today };
+            g.petLog = (g.petLog || []).filter(e => e.d === today);
+            (state.habits || []).filter(h => !h.archived && isQty(h) && petActivityFor(h) === 'ejercicio').forEach(h => {
+                const A = qtyGet(h, today), done = Math.min(g.petReps[h.id] || 0, A);
+                g.petReps[h.id] = done;
+                const pend = g.petLog.filter(e => e.hid === h.id && !e.shown);
+                const P = pend.reduce((t, e) => t + (e.n || 0), 0);
+                if (done + P === A) return;
+                g.petLog = g.petLog.filter(e => !(e.hid === h.id && !e.shown));
+                if (A > done) g.petLog.push({ d: today, k: 'act', a: 'ejercicio', hid: h.id, n: A - done, unit: h.unit || '', shown: false });
+            });
         }
         var hdSel = null;
         function hdQtySet(v) { const h = hdHabit(); if (!h) return; qtySet(h, hdSel, v); renderHabitDetail(); }
@@ -3528,7 +3536,7 @@
             const gy = f => groundTop + 20 + f * (H - groundTop - 40);
             // Estado que sobrevive a los redibujos (tocar un árbol ya no la resetea)
             let pet = window._pet;
-            if (!pet) pet = window._pet = { zone, x: W * 0.12, y: gy(0.78), dir: 1, wait: 30, target: null, picks: 0, arrive: 0 };
+            if (!pet) pet = window._pet = { zone, x: W * 0.3, y: gy(0.7), dir: 1, wait: 10, target: null, picks: 0, arrive: 0 };
             pet.W = W; pet.H = H;
             // El Chuli siempre está en la pantalla que mirás: si cambiás, entra caminando por el costado correspondiente
             if (pet.zone !== zone) { pet.fromRight = pet.zone > zone; pet.zone = zone; pet.x = pet.fromRight ? W + 50 : -50; pet.target = null; pet.wait = 0; pet.sit = 0; pet.hidden = false; pet.workout = null; }
@@ -3546,6 +3554,9 @@
             const pick0 = () => {
                 const trees = treesIn(zone);
                 const pend = (g.petLog || []).find(e => e.d === today && !e.shown && trees.some(o => treeKey(o.t) === e.id));
+                syncPetExercise();
+                const ex = (g.petLog || []).find(e => e.d === today && e.k === 'act' && e.a === 'ejercicio' && !e.shown);
+                if (ex) { pet.target = outside({ x: pet.x + (pet.x < W / 2 ? 30 : -30), y: Math.max(gy(0.3), pet.y), activity: 'ejercicio', ev2: ex }); return; }
                 if (pend) { const o = trees.find(o => treeKey(o.t) === pend.id); pet.target = Object.assign(spot(o), { ev: pend }); return; }
                 const actv = (g.petLog || []).find(e => e.d === today && e.k === 'act' && !e.shown && (e.a !== 'leer' || (window._gSpots || []).some(x => x.kind === 'banco')));
                 if (actv) {
@@ -3604,9 +3615,9 @@
                             else if (t.then) { pet.target = t.then; }
                             else if (t.fruit) { pet.dir = t.x > W / 2 ? 1 : -1; collectFruit(t.fruit, true); say('🪙', '<text x="0" y="-108" font-size="14" font-weight="900" text-anchor="middle" fill="#ffd43b">+2</text>'); face('risa', 1500); pet.wait = 70; }
                             else if (t.activity) {
-                                const a = t.activity; t.ev2.shown = true; saveData();
+                                const a = t.activity; if (a !== 'ejercicio') { t.ev2.shown = true; saveData(); }
                                 if (a === 'leer') { const sp = (window._gSpots || []).find(x => x.kind === 'banco'); pet.x = sp.x; pet.y = sp.y + 6; pet.sit = 26; pet.dir = 1; face('concentrado', 8000); say('📖', '<g transform="translate(14,-22)"><rect x="-14" y="-10" width="28" height="18" rx="2" fill="#2f6fb5"/><rect x="-12" y="-8" width="11" height="14" fill="#fff"/><rect x="1" y="-8" width="11" height="14" fill="#fff"/><path d="M-10,-4 h7 M-10,0 h7 M3,-4 h7 M3,0 h7" stroke="#999" stroke-width="1"/></g>', 8000); pet.wait = 500; setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 8300); }
-                                else if (a === 'ejercicio') { const n = Math.min(200, t.ev2.n || 10); pet.workout = { n, start: frame, rep: -1, unit: t.ev2.unit || '' }; face('concentrado', n * 28 * 17 + 500); pet.wait = n * 28 + 60; }
+                                else if (a === 'ejercicio') { const n = Math.min(200, t.ev2.n || 10); pet.workout = { n, start: frame, rep: -1, unit: t.ev2.unit || '', ev: t.ev2 }; face('concentrado', n * 28 * 17 + 500); pet.wait = n * 28 + 60; }
                                 else { face('sereno', 7000); say('🧘', '', 7000); pet.wait = 430; }
                             }
                             else if (t.act === 'banco' || t.act === 'tronco') { const sp = (window._gSpots || []).find(x => x.kind === t.act); pet.x = sp.x; pet.y = sp.y + 6; pet.sit = t.act === 'tronco' ? 20 : 26; pet.dir = Math.random() < 0.5 ? 1 : -1; say('😌'); pet.wait = 360; face('sereno', 5000); setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 5900); }
@@ -3664,7 +3675,9 @@
                 if (pet.workout) {
                     const W_ = pet.workout, k = frame - W_.start, r = Math.min(W_.n, Math.floor(k / 28));
                     if (r !== W_.rep) { W_.rep = r; bub.innerHTML = `<g><rect x="-34" y="-104" width="68" height="26" rx="13" fill="rgba(0,0,0,.55)"/><text x="0" y="-86" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">💪 ${r}/${W_.n}</text></g>`; }
-                    if (k >= W_.n * 28) { pet.workout = null; say('🎉', `<text x="0" y="-108" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">${W_.n}${W_.unit ? ' ' + escapeHTML(W_.unit) : ''}</text>`, 2200); face('risa', 2000); }
+                    if (k >= W_.n * 28) {
+                        pet.workout = null;
+                        if (W_.ev) { W_.ev.shown = true; const gg = gardenData(); if (W_.ev.hid) { gg.petReps = gg.petReps || { d: today }; gg.petReps[W_.ev.hid] = (gg.petReps[W_.ev.hid] || 0) + W_.n; } saveData(); } say('🎉', `<text x="0" y="-108" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">${W_.n}${W_.unit ? ' ' + escapeHTML(W_.unit) : ''}</text>`, 2200); face('risa', 2000); }
                 }
                 const ph = pet.workout ? Math.abs(Math.sin((frame - pet.workout.start) * Math.PI / 28)) : 0;
                 body.setAttribute('transform', pet.workout ? `translate(0,${(ph * 10).toFixed(1)}) scale(${pet.dir * 1.08},${(1 - ph * 0.22).toFixed(3)})` : `scale(${pet.dir},1)`);
