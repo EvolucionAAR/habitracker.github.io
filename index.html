@@ -1179,6 +1179,46 @@
             .hc-prog span, .hc-prog b { font-size: 0.68rem; }
             .hc-progbar { height: 6px; }
         }
+
+        /* Widget Salud: tarjetas fijas o que van pasando */
+        .w-health { position: relative; overflow: hidden; padding: 0 !important; background: #1e3c72; cursor: pointer; }
+        .hl-slide { position: absolute; inset: 0; padding: 16px; display: flex; flex-direction: column; background: var(--hlbg); color: #fff; opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+        .hl-slide.on { opacity: 1; transform: none; z-index: 2; }
+        .hl-slide.out { opacity: 0; transform: translateY(-18px); z-index: 1; }
+        .hl-top { display: flex; justify-content: space-between; align-items: flex-start; font-size: 0.8rem; font-weight: 700; }
+        .hl-top i { font-style: normal; font-size: 1.2rem; }
+        .hl-txt { margin-top: auto; padding-bottom: 6px; }
+        .hl-txt b { display: block; font-size: 1.15rem; font-weight: 800; line-height: 1.15; }
+        .hl-txt small { display: block; font-size: 0.72rem; opacity: .88; margin-top: 4px; font-weight: 500; line-height: 1.2; }
+        .hl-dots { position: absolute; z-index: 3; left: 0; right: 0; bottom: 7px; display: flex; justify-content: center; gap: 4px; }
+        .hl-dots i { width: 5px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.4); transition: width .3s, background .3s; }
+        .hl-dots i.on { width: 14px; background: #fff; }
+        .hl-help { font-size: 0.78rem; color: var(--text-muted); margin: 0 0 10px; text-align: center; }
+        .hl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .hl-opt { position: relative; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--hlbg); color: #fff; border: 2px solid transparent; opacity: .55; transition: opacity .2s, border-color .2s; min-height: 78px; display: flex; flex-direction: column; }
+        .hl-opt.on { opacity: 1; border-color: #fff; }
+        .hl-opt:hover { opacity: .9; }
+        .hl-opt .hl-ico { font-size: 1.15rem; }
+        .hl-opt b { font-size: 0.85rem; margin-top: 4px; }
+        .hl-opt small { font-size: 0.68rem; opacity: .9; line-height: 1.2; }
+        .hl-opt em { position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; border-radius: 99px; background: #fff; color: #111; font-style: normal; font-weight: 900; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; }
+
+        /* PC: barra de Widgets y Tareas de Hoy más finas, para dejar lugar a los hábitos */
+        @media (min-width: 900px) {
+            #widgetsAccordion > div:first-child { flex-direction: row !important; padding: 6px !important; gap: 10px !important; }
+            #widgetsAccordion > div:first-child > span { font-size: 0.78rem !important; }
+            #widgetsAccordion > div:first-child svg { width: 14px; height: 14px; }
+            #widgetsToggleIcon { font-size: 0.7rem !important; }
+            #todaysHubContainer { padding: 8px 16px 4px !important; }
+            #todaysHubContainer h2 { font-size: 0.85rem !important; margin-bottom: 6px !important; }
+            #hubDateDisplay { font-size: 0.68rem !important; }
+            #hubTasksList { gap: 8px !important; padding-bottom: 4px !important; }
+            .hub-card { width: 168px; padding: 5px 10px; gap: 1px; border-radius: 10px; }
+            .hub-name { font-size: 0.8rem; }
+            .hub-icon { font-size: 0.8rem; }
+            .hub-dot { width: 7px; height: 7px; }
+            .hub-cat { font-size: 0.56rem; padding-left: 15px; }
+        }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -1482,6 +1522,17 @@
     <div id="toast-container"></div>
 
     <script>
+        var HEALTH_TIPS = [
+            { k: 'water',   ico: '💧', t: 'Tomá agua',          d: 'Mantenete hidratado hoy.',            bg: '#1e3c72, #2a5298' },
+            { k: 'eyes',    ico: '👀', t: 'Descansá la vista',  d: 'Mirá algo lejano 20 segundos.',       bg: '#0f5257, #1f8a70' },
+            { k: 'stretch', ico: '🧘', t: 'Estirate',           d: 'Levantate y movete un minuto.',       bg: '#5b2a86, #9b5de5' },
+            { k: 'posture', ico: '🧍', t: 'Postura',            d: 'Espalda recta, hombros relajados.',   bg: '#7a3e00, #c96f12' },
+            { k: 'breathe', ico: '🌬️', t: 'Respirá',            d: 'Tres respiraciones profundas.',       bg: '#22577a, #38a3a5' },
+            { k: 'walk',    ico: '🚶', t: 'Caminá',             d: 'Salí a caminar 10 minutos.',          bg: '#2d6a4f, #52b788' },
+            { k: 'fruit',   ico: '🍎', t: 'Comé sano',          d: 'Sumá una fruta o verdura hoy.',       bg: '#8e1b2e, #d1495b' },
+            { k: 'sleep',   ico: '🌙', t: 'A descansar',        d: 'Dejá las pantallas antes de dormir.', bg: '#141e46, #3a4a8c' }
+        ];
+
         window.onerror = function(msg, url, line, col, error) {
             console.error("JS Error: " + msg + "\nLine: " + line + ":" + col);
             return false;
@@ -3273,7 +3324,7 @@
             note:     { name: 'Nota',           icon: '📝', multi: true },
             stats:    { name: 'Progreso diario', icon: '⭕', multi: false },
             pomodoro: { name: 'Pomodoro',       icon: '🍅', multi: false },
-            water:    { name: 'Salud',          icon: '💧', multi: false }
+            water:    { name: 'Salud',          icon: '💧', multi: true }
         };
         var widgetsLoaded, tickerTimer;
 
@@ -3336,17 +3387,7 @@
                         <div id="pomoTime" style="margin-top: auto; font-size: 2.8rem; font-weight: 800; line-height: 1; text-align: center; font-variant-numeric: tabular-nums;">25:00</div>
                         <div id="pomoStatus" style="font-size: 0.65rem; text-align: center; opacity: 0.8; font-weight: 600; margin-top: 4px; text-transform: uppercase;">${isPomoRunning ? 'Enfoque...' : 'Listo'}</div>
                     </div>`;
-                case 'water': return `
-                    <div class="ios-widget-card w-water" data-wid="${id}" title="Recordatorio de hidratación">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                            <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Salud</div>
-                            <div style="font-size: 1.2rem;">💧</div>
-                        </div>
-                        <div style="margin-top: auto;">
-                            <div style="font-size: 1.2rem; font-weight: 800; line-height: 1.2;">Toma agua</div>
-                            <div style="font-size: 0.75rem; opacity: 0.85; margin-top: 4px; font-weight: 500; line-height: 1.2;">Mantenete hidratado hoy.</div>
-                        </div>
-                    </div>`;
+                case 'water': return healthWidgetHTML(w);
             }
             return '';
         }
@@ -3375,6 +3416,7 @@
                 if (w.type === 'ticker') extra = (w.cfg && w.cfg.sym) || '';
                 if (w.type === 'weather') extra = (w.cfg && w.cfg.loc && w.cfg.loc.name) || '';
                 if (w.type === 'note') extra = ((w.cfg && w.cfg.text) || '').slice(0, 24);
+                if (w.type === 'water') { const c = healthCfg(w); extra = c.mode === 'rotate' ? c.tips.length + ' tarjetas pasando' : (HEALTH_TIPS.find(x => x.k === c.tip) || {}).t || ''; }
                 return `<div class="wm-row"><span class="wm-ico">${T.icon}</span><span class="wm-name">${T.name}${extra ? ' <small>· ' + escapeHTML(extra) + '</small>' : ''}</span>
                     <button class="wm-btn" ${i === 0 ? 'disabled' : ''} onclick="moveWidget('${w.id}',-1)" title="Mover antes">◀</button>
                     <button class="wm-btn" ${i === list.length - 1 ? 'disabled' : ''} onclick="moveWidget('${w.id}',1)" title="Mover después">▶</button>
@@ -3619,6 +3661,74 @@
         function saveNewFinanceSymbol() {
             const sym = document.getElementById('newSymbolInput').value.trim();
             if (sym) pickTicker(sym);
+        }
+
+        // ---------- SALUD (tarjetas de recordatorios) ----------
+        function healthCfg(w) {
+            w.cfg = w.cfg || {};
+            const ok = k => HEALTH_TIPS.some(x => x.k === k);
+            if (!ok(w.cfg.tip)) w.cfg.tip = 'water';
+            if (!Array.isArray(w.cfg.tips)) w.cfg.tips = ['water', 'eyes', 'stretch'];
+            w.cfg.tips = w.cfg.tips.filter(ok);
+            if (w.cfg.mode !== 'rotate') w.cfg.mode = 'one';
+            return w.cfg;
+        }
+        function healthWidgetHTML(w) {
+            const c = healthCfg(w), list = c.mode === 'rotate' && c.tips.length > 1 ? c.tips : [c.mode === 'rotate' ? (c.tips[0] || c.tip) : c.tip];
+            const tips = list.map(k => HEALTH_TIPS.find(x => x.k === k));
+            return `<div class="ios-widget-card w-water w-health" data-wid="${w.id}" onclick="openHealthPicker('${w.id}')" title="Tocá para elegir las tarjetas">
+                ${tips.map((t, i) => `<div class="hl-slide ${i ? '' : 'on'}" style="--hlbg: linear-gradient(135deg, ${t.bg})">
+                    <div class="hl-top"><span>Salud</span><i>${t.ico}</i></div>
+                    <div class="hl-txt"><b>${t.t}</b><small>${t.d}</small></div>
+                </div>`).join('')}
+                ${tips.length > 1 ? `<div class="hl-dots">${tips.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
+            </div>`;
+        }
+        // Rota las tarjetas cada 6 segundos (solo cambia clases, no redibuja nada)
+        setInterval(() => {
+            if (document.hidden) return;
+            document.querySelectorAll('.w-health').forEach(card => {
+                const sl = card.querySelectorAll('.hl-slide'); if (sl.length < 2) return;
+                const dots = card.querySelectorAll('.hl-dots i');
+                let i = [...sl].findIndex(x => x.classList.contains('on'));
+                sl[i].classList.remove('on'); sl[i].classList.add('out'); if (dots[i]) dots[i].classList.remove('on');
+                const prev = sl[i]; setTimeout(() => prev.classList.remove('out'), 700);
+                i = (i + 1) % sl.length; sl[i].classList.add('on'); if (dots[i]) dots[i].classList.add('on');
+            });
+        }, 6000);
+        var healthPickingId = null;
+        function openHealthPicker(wid) {
+            const w = findWidget(wid); if (!w) return;
+            healthPickingId = wid;
+            const c = healthCfg(w), rot = c.mode === 'rotate';
+            openGenericModal('Salud', `
+                <div class="hd-seg" style="margin-bottom:10px;">
+                    <button class="${rot ? '' : 'on'}" onclick="healthSetMode('one')">📌 Una fija</button>
+                    <button class="${rot ? 'on' : ''}" onclick="healthSetMode('rotate')">🔄 Que vayan pasando</button>
+                </div>
+                <p class="hl-help">${rot ? 'Elegí las tarjetas que van a ir pasando solas (mínimo 2).' : 'Elegí la tarjeta que querés ver siempre.'}</p>
+                <div class="hl-grid">${HEALTH_TIPS.map(t => {
+                    const on = rot ? c.tips.includes(t.k) : c.tip === t.k;
+                    return `<button class="hl-opt ${on ? 'on' : ''}" style="--hlbg: linear-gradient(135deg, ${t.bg})" onclick="healthPick('${t.k}')">
+                        <span class="hl-ico">${t.ico}</span><b>${t.t}</b><small>${t.d}</small>${on ? '<em>✓</em>' : ''}</button>`;
+                }).join('')}</div>`);
+        }
+        function healthSetMode(m) {
+            const w = findWidget(healthPickingId); if (!w) return;
+            const c = healthCfg(w); c.mode = m;
+            if (m === 'rotate' && c.tips.length < 2) c.tips = [...new Set([c.tip, ...c.tips, 'water', 'eyes'])].slice(0, Math.max(2, c.tips.length));
+            saveData(); renderWidgets(); openHealthPicker(healthPickingId);
+        }
+        function healthPick(k) {
+            const w = findWidget(healthPickingId); if (!w) return;
+            const c = healthCfg(w);
+            if (c.mode === 'rotate') {
+                if (c.tips.includes(k)) {
+                    if (c.tips.length <= 2) return showToast('Dejá al menos 2 tarjetas para que vayan pasando');
+                    c.tips = c.tips.filter(x => x !== k);
+                } else c.tips = HEALTH_TIPS.map(x => x.k).filter(x => x === k || c.tips.includes(x));
+            } else c.tip = k;
+            saveData(); renderWidgets(); openHealthPicker(healthPickingId);
         }
 
         // ---------- NOTAS ----------
