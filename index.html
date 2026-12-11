@@ -2979,7 +2979,17 @@
                 }
             } else if (v > 0) h.history[iso] = 'fail';
             else delete h.history[iso];
+            petRepsSync(h, iso, v);
             saveData(); renderCalendar();
+        }
+        // La mascota hace la misma cantidad que anotás hoy (ej. 20 flexiones)
+        function petRepsSync(h, iso, v) {
+            if (iso !== localISO(new Date()) || petActivityFor(h) !== 'ejercicio') return;
+            const g = gardenData(); g.petReps = (g.petReps && g.petReps.d === iso) ? g.petReps : { d: iso };
+            const done = g.petReps[h.id] || 0;
+            if (v <= done) return;
+            g.petLog = (g.petLog || []).filter(e => e.d === iso).concat({ d: iso, k: 'act', a: 'ejercicio', n: v - done, unit: h.unit || '', shown: false }).slice(-40);
+            g.petReps[h.id] = v;
         }
         var hdSel = null;
         function hdQtySet(v) { const h = hdHabit(); if (!h) return; qtySet(h, hdSel, v); renderHabitDetail(); }
@@ -3409,7 +3419,7 @@
         function petCare(h) {
             const g = gardenData();
             const today = localISO(new Date());
-            const act = petActivityFor(h);
+            const act = isQty(h) && petActivityFor(h) === 'ejercicio' ? null : petActivityFor(h); // las cantidades las maneja petRepsSync
             if (act) g.petLog = (g.petLog || []).filter(e => e.d === today).concat({ d: today, k: 'act', a: act, shown: false }).slice(-40);
             if (!g.trees.length) return;
             const w = t => (t.water === undefined ? 50 : t.water);
@@ -3555,7 +3565,7 @@
                             else if (t.activity) {
                                 const a = t.activity; t.ev2.shown = true; saveData();
                                 if (a === 'leer') { const sp = (window._gSpots || []).find(x => x.kind === 'banco'); pet.x = sp.x; pet.y = sp.y + 6; pet.sit = 26; pet.dir = 1; face('concentrado', 8000); say('📖', '<g transform="translate(14,-22)"><rect x="-14" y="-10" width="28" height="18" rx="2" fill="#2f6fb5"/><rect x="-12" y="-8" width="11" height="14" fill="#fff"/><rect x="1" y="-8" width="11" height="14" fill="#fff"/><path d="M-10,-4 h7 M-10,0 h7 M3,-4 h7 M3,0 h7" stroke="#999" stroke-width="1"/></g>', 8000); pet.wait = 500; setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 8300); }
-                                else if (a === 'ejercicio') { pet.workout = true; face('concentrado', 7000); say('💪', '', 7000); pet.wait = 430; setTimeout(() => { if (window._pet) window._pet.workout = false; }, 7000); }
+                                else if (a === 'ejercicio') { const n = Math.min(200, t.ev2.n || 10); pet.workout = { n, start: frame, rep: -1, unit: t.ev2.unit || '' }; face('concentrado', n * 28 * 17 + 500); pet.wait = n * 28 + 60; }
                                 else { face('sereno', 7000); say('🧘', '', 7000); pet.wait = 430; }
                             }
                             else if (t.act === 'banco') { const sp = (window._gSpots || []).find(x => x.kind === 'banco'); pet.x = sp.x; pet.y = sp.y + 6; pet.sit = 26; pet.dir = Math.random() < 0.5 ? 1 : -1; say('😌'); pet.wait = 360; face('sereno', 5000); setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 5900); }
@@ -3598,7 +3608,13 @@
                 const sc = (0.62 + f * 0.55) * 1.35, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
                 el.style.opacity = pet.hidden ? '0' : '';
                 el.setAttribute('transform', `translate(${pet.x.toFixed(1)},${(pet.y - hop - (pet.sit || 0) * sc).toFixed(1)}) scale(${sc.toFixed(3)})`);
-                body.setAttribute('transform', pet.workout ? `translate(0,${(Math.abs(Math.sin(frame / 9)) * 10).toFixed(1)}) scale(${pet.dir * 1.08},${(1 - Math.abs(Math.sin(frame / 9)) * 0.22).toFixed(3)})` : `scale(${pet.dir},1)`);
+                if (pet.workout) {
+                    const W_ = pet.workout, k = frame - W_.start, r = Math.min(W_.n, Math.floor(k / 28));
+                    if (r !== W_.rep) { W_.rep = r; bub.innerHTML = `<g><rect x="-34" y="-104" width="68" height="26" rx="13" fill="rgba(0,0,0,.55)"/><text x="0" y="-86" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">💪 ${r}/${W_.n}</text></g>`; }
+                    if (k >= W_.n * 28) { pet.workout = null; say('🎉', `<text x="0" y="-108" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">${W_.n}${W_.unit ? ' ' + escapeHTML(W_.unit) : ''}</text>`, 2200); face('risa', 2000); }
+                }
+                const ph = pet.workout ? Math.abs(Math.sin((frame - pet.workout.start) * Math.PI / 28)) : 0;
+                body.setAttribute('transform', pet.workout ? `translate(0,${(ph * 10).toFixed(1)}) scale(${pet.dir * 1.08},${(1 - ph * 0.22).toFixed(3)})` : `scale(${pet.dir},1)`);
                 petWalkRAF = requestAnimationFrame(step);
             };
             step();
