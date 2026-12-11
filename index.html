@@ -1053,6 +1053,72 @@
             .hd-wrap { grid-template-columns: 1fr 1.15fr 0.95fr; grid-template-areas: "a r b"; grid-template-rows: auto; column-gap: 22px; }
             .hd-setwrap .hd-label:first-child { margin-top: 0; }
         }
+
+        .hd-notes { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .hd-ntabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); }
+        .hd-ntabs button { padding: 9px; border-radius: 9px; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+        .hd-ntabs button.on { background: var(--primary); color: var(--on-primary); }
+        .hd-desc { min-height: 220px; flex: 1; resize: vertical; font-size: 0.92rem !important; line-height: 1.5; }
+        .hd-ben { list-style: none; margin: 0; padding: 4px 2px; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+        .hd-ben li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.92rem; color: var(--text-main); line-height: 1.4; }
+        .hd-ben li i { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; margin-top: 7px; }
+        .hd-ben li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .hd-ben li button { width: 22px; height: 22px; border-radius: 6px; color: var(--text-muted); font-size: 0.7rem; flex-shrink: 0; opacity: .5; }
+        .hd-ben li:hover button { opacity: 1; color: var(--danger); background: var(--bg-surface-hover); }
+        .hd-ben li.empty { color: var(--text-muted); font-size: 0.85rem; padding: 8px 0; }
+        .hd-benadd { display: grid; grid-template-columns: 1fr 44px; gap: 8px; }
+        .hd-benadd input { padding: 10px 12px !important; font-size: 0.9rem !important; }
+        .hd-benadd button { border-radius: 12px; background: var(--primary); color: var(--on-primary); font-size: 1.4rem; font-weight: 700; }
+        @media (min-width: 900px) {
+            .hd-wrap { grid-template-areas: "a r" "b n"; grid-template-rows: auto auto; }
+            .hd-notes { grid-area: n; margin-top: 16px; }
+        }
+        @media (min-width: 1150px) {
+            #gModalContent.modal-wide { max-width: 1120px; }
+            .hd-wrap { grid-template-columns: 1fr 1.1fr 1.05fr; grid-template-areas: "a r n" "b r n"; grid-template-rows: auto 1fr; }
+            .hd-notes { margin-top: 0; align-self: stretch; }
+            .hd-setwrap { margin-top: 14px; }
+            .hd-desc { min-height: 300px; }
+            .hd-ben { max-height: 300px; }
+        }
+
+        /* Panel del hábito: filas parejas y espacios uniformes */
+        .hd-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .hd-set { gap: 8px; }
+        .hd-toggle { height: 42px; padding: 0 10px 0 12px; font-size: 0.82rem; }
+        .hd-toggle .switch-toggle { transform: scale(.85); transform-origin: right center; }
+        .hd-seg { height: 42px; }
+        .hd-seg button { padding: 0; }
+        .hd-actions button { height: 42px; padding: 0; }
+        .hd-field { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 10px 0 12px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); }
+        .hd-field span { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+        .hd-field input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--text-main); font-weight: 700; font-size: 0.9rem; text-align: right; -moz-appearance: textfield; }
+        .hd-field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+        .hd-field:focus-within { border-color: var(--primary); }
+        .hd-label { margin-top: 2px; }
+        .hd-today button, .hd-qtyquick button { height: 40px; padding: 0; }
+        .hd-qty button, .hd-qty input { height: 44px; }
+        .hd-qtyquick { margin-bottom: 4px; }
+        .hd-help { font-size: 0.72rem; line-height: 1.5; }
+        .hd-stats div { padding: 9px 6px; }
+
+        .hd-headbtns { display: flex; gap: 8px; flex-shrink: 0; margin-right: 8px; }
+        .hd-headbtns button { height: 36px; padding: 0 12px; border-radius: 10px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+        .hd-headbtns button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border-color)); }
+        .hd-headbtns button:hover { border-color: var(--primary); }
+        .hd-headbtns button.danger:hover { border-color: var(--danger); }
+        @media (max-width: 520px) { .hd-head { flex-wrap: wrap; } .hd-headbtns { width: 100%; margin: 4px 0 0; } .hd-headbtns button { flex: 1; } }
+        .hd-toggle span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hd-row2, .hd-qtyquick, .hd-stats, .hd-today, .hd-bulk { grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
+        .hd-qtyquick { --n: 4; } .hd-stats, .hd-today { --n: 3; }
+        .hd-qty { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+        .hd-qty input { min-width: 0; }
+        .hd-left, .hd-right, .hd-notes, .hd-setwrap { min-width: 0; }
+        @media (min-width: 900px) { .hd-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+        @media (min-width: 1150px) { .hd-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.05fr); } }
+
+        .hd-toggle { padding: 0 4px 0 10px; gap: 4px; font-size: 0.8rem; }
+        .hd-toggle .switch-toggle { transform: scale(.72); }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2175,7 +2241,7 @@
         var hdMonth = null, hdId = null;
         function openHabitDetail(id, keepMonth) {
             const h = state.habits.find(x => x.id === id); if (!h) return;
-            if (!keepMonth || hdId !== id) { hdMonth = new Date(); hdMonth.setDate(1); hdSel = localISO(new Date()); }
+            if (!keepMonth || hdId !== id) { hdMonth = new Date(); hdMonth.setDate(1); hdSel = localISO(new Date()); hdNotesTab = null; }
             if (typeof keepMonth === 'string') { hdSel = keepMonth; hdMonth = new Date(keepMonth + 'T12:00:00'); hdMonth.setDate(1); }
             hdId = id;
             openGenericModal('', '<div id="habitDetailBody"></div>');
@@ -2215,6 +2281,10 @@
                     <div class="hd-titlebox">
                         <div class="hd-title" id="hdTitleRow"><span>${escapeHTML(habitLabel(h))}</span><button onclick="hdEditTitle()" title="Editar nombre">✏️</button></div>
                         <button class="hd-cat" onclick="hdPickCategory()" title="Cambiar categoría"><i style="background:${cat.color || 'var(--text-muted)'}"></i>${escapeHTML(catTxt)} <b>›</b></button>
+                    </div>
+                    <div class="hd-headbtns">
+                        <button onclick="hdArchive()" title="${h.archived ? 'Volver a mostrarlo' : 'Ocultarlo sin borrar su historial'}">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
+                        <button class="danger" onclick="hdDelete()" title="Borrar el hábito y su historial">🗑️ Eliminar</button>
                     </div>
                 </div>
                 <div class="hd-wrap"><div class="hd-left">
@@ -2258,20 +2328,18 @@
                 <div class="hd-cal">${cal}</div>
                 <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div>
                 ${qty ? `<div class="hd-monthtotal">Total del mes: <b>${fmtNum(qtySum(h, `${y}-${String(m + 1).padStart(2, '0')}-01`, `${y}-${String(m + 1).padStart(2, '0')}-31`))}</b> ${unit}</div>` : hdMonthButton(h)}
-                <p class="hd-help">${qty ? 'Tocá un día para elegirlo y anotá cuánto hiciste. Verde = llegaste a la meta; rojo = hiciste menos.' : 'Tocá un día para cambiarlo (cumplido → fallado → salteado → vacío).<br>Con <b>Shift + clic</b> marcás varios días seguidos.'}</p>
-                </div><div class="hd-setwrap">
+                <p class="hd-help">${qty ? 'Tocá un día para anotar cuánto hiciste.<br>Verde: llegaste a la meta · Rojo: hiciste menos.' : 'Tocá un día para cambiar su estado.<br><b>Shift + clic</b> marca varios días seguidos.'}</p>
+                </div><div class="hd-notes">${hdNotesHTML(h)}</div><div class="hd-setwrap">
                 <div class="hd-label">Ajustes</div>
                 <div class="hd-set">
-                    <input class="modern-input hd-in" value="${escapeHTML(h.description || '')}" placeholder="Descripción o beneficios (opcional)" onchange="hdSetField('description', this.value)">
-                    <div class="hd-toggle"><span>🔥 Mostrar racha</span><div class="switch-toggle ${h.showStreak !== false ? 'active' : ''}" onclick="hdSetField('showStreak', ${h.showStreak === false})"></div></div>
                     <div class="hd-seg"><button class="${qty ? '' : 'on'}" onclick="hdSetType('check')">✓ Sí / No</button><button class="${qty ? 'on' : ''}" onclick="hdSetType('qty')">🔢 Por cantidad</button></div>
-                    ${qty ? `<div class="hd-qtyset">
-                        <label>Meta diaria<input class="modern-input hd-in" type="number" min="1" value="${+h.goal || 1}" onchange="hdSetField('goal', Math.max(1, Math.round(+this.value || 1)))"></label>
-                        <label>Unidad<input class="modern-input hd-in" value="${unit}" placeholder="Ej: flexiones" onchange="hdSetField('unit', this.value.trim())"></label>
-                    </div>` : `<div class="hd-toggle"><span>🔁 Contador automático</span><div class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="hdSetAuto(${!h.autoDone})"></div></div>`}
-                    <div class="hd-actions">
-                        <button onclick="hdArchive()">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
-                        <button class="danger" onclick="hdDelete()">🗑️ Eliminar</button>
+                    ${qty ? `<div class="hd-row2">
+                        <label class="hd-field"><span>Meta diaria</span><input type="number" min="1" value="${+h.goal || 1}" onchange="hdSetField('goal', Math.max(1, Math.round(+this.value || 1)))"></label>
+                        <label class="hd-field"><span>Unidad</span><input value="${unit}" placeholder="Ej: flexiones" onchange="hdSetField('unit', this.value.trim())"></label>
+                    </div>` : ''}
+                    <div class="hd-row2">
+                        <div class="hd-toggle" title="Mostrar la racha 🔥 en la tabla"><span>🔥 Racha</span><div class="switch-toggle ${h.showStreak !== false ? 'active' : ''}" onclick="hdSetField('showStreak', ${h.showStreak === false})"></div></div>
+                        ${qty ? '<div></div>' : `<div class="hd-toggle" title="Contador automático: se marca cumplido solo cada día"><span>🔁 Auto</span><div class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="hdSetAuto(${!h.autoDone})"></div></div>`}
                     </div>
                 </div>
                 </div></div>`;
@@ -2338,6 +2406,38 @@
             } else delete h.type;
             saveData(); renderCalendar(); renderHabitDetail();
         }
+
+        // ---- Descripción y Beneficios ----
+        var hdNotesTab = null;
+        function hdMigrateBenefits(h) {
+            if (Array.isArray(h.benefits)) return;
+            h.benefits = [];
+            const desc = String(h.description || '');
+            const keep = [];
+            desc.split(/\n/).forEach(line => {
+                const m = line.match(/^\s*[\*\-•]\s*(.+)$/);
+                if (m && m[1].trim()) h.benefits.push(m[1].trim()); else if (line.trim()) keep.push(line);
+            });
+            if (h.benefits.length) { h.description = keep.join('\n'); saveData(); }
+        }
+        function hdNotesHTML(h) {
+            hdMigrateBenefits(h);
+            const tab = hdNotesTab || (h.benefits.length || !h.description ? 'ben' : 'desc');
+            const list = h.benefits.map((b, i) => `<li><i></i><span>${escapeHTML(b)}</span><button onclick="hdDelBenefit(${i})" title="Quitar">✕</button></li>`).join('');
+            return `<div class="hd-ntabs"><button class="${tab === 'desc' ? 'on' : ''}" onclick="hdNotesTab='desc'; renderHabitDetail()">📝 Descripción</button><button class="${tab === 'ben' ? 'on' : ''}" onclick="hdNotesTab='ben'; renderHabitDetail()">⭐ Beneficios${h.benefits.length ? ' (' + h.benefits.length + ')' : ''}</button></div>
+                ${tab === 'desc'
+                    ? `<textarea class="modern-input hd-desc" placeholder="¿De qué se trata este hábito? ¿Por qué lo hacés?" onchange="hdSetDesc(this.value)">${escapeHTML(h.description || '')}</textarea>`
+                    : `<ul class="hd-ben">${list || '<li class="empty">Todavía no agregaste beneficios.</li>'}</ul>
+                       <div class="hd-benadd"><input id="hdBenInput" class="modern-input" placeholder="Agregar un beneficio…" onkeydown="if(event.key==='Enter') hdAddBenefit()"><button onclick="hdAddBenefit()" aria-label="Agregar">+</button></div>`}`;
+        }
+        function hdSetDesc(v) { const h = hdHabit(); if (!h) return; h.description = v; saveData(); showToast('Descripción guardada'); }
+        function hdAddBenefit() {
+            const h = hdHabit(), i = document.getElementById('hdBenInput'); if (!h || !i) return;
+            const v = i.value.trim(); if (!v) return;
+            hdMigrateBenefits(h); h.benefits.push(v); saveData(); hdNotesTab = 'ben'; renderHabitDetail();
+            setTimeout(() => { const n = document.getElementById('hdBenInput'); if (n) n.focus(); }, 0);
+        }
+        function hdDelBenefit(idx) { const h = hdHabit(); if (!h || !h.benefits) return; h.benefits.splice(idx, 1); saveData(); renderHabitDetail(); }
 
         // ---- Ajustes rápidos dentro del mismo panel ----
         function hdHabit() { return state.habits.find(x => x.id === hdId); }
