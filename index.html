@@ -2888,7 +2888,7 @@
                 <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div></div>
                 ${(() => { const pr = monthProgress(h, y, m); return `<div class="hd-progress" title="(Cumplidos + salteados) ÷ días del mes"><span>Progreso del mes</span><div class="hd-progbar"><div style="width:${pr}%"></div></div>${(() => { const nw = new Date(); if (y !== nw.getFullYear() || m !== nw.getMonth()) return ''; let c = 0; for (let d = 1; d <= nw.getDate(); d++) { const st = (h.history || {})[`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`]; if (st === 'done' || st === 'skip') c++; } return `<small class="hd-sofar" title="Días cumplidos hasta hoy. El % es sobre los ${new Date(y, m + 1, 0).getDate()} días del mes.">${c}/${nw.getDate()} días</small>`; })()}<b>${pr}%</b></div>`; })()}
                 ${hdCompareHTML(h, y, m, qty, unit)}
-                ${qty ? `<div class="hd-monthtotal">Total del mes: <b>${fmtNum(qtySum(h, `${y}-${String(m + 1).padStart(2, '0')}-01`, `${y}-${String(m + 1).padStart(2, '0')}-31`))}</b> ${unit}</div>` : hdMonthButton(h)}
+                ${hdMonthButton(h)}
                 <p class="hd-help">${qty ? 'Tocá un día para anotar · Verde: meta cumplida · Rojo: fallado o por debajo' : 'Tocá un día para cambiar su estado · <b>Shift + clic</b> marca varios'}</p>
                 </div><div class="hd-notes">${hdNotesHTML(h)}</div><div class="hd-setwrap">
                 <div class="hd-label">Ajustes</div>
@@ -3179,13 +3179,13 @@
             return days.every(d => ((h.history || {})[d] || '') === first) ? (first || 'empty') : 'mixed';
         }
         function hdMonthButton(h) {
-            if (isQty(h)) return '';
+            const qty = isQty(h);
             const btn = (scope) => {
                 const st = hdMonthState(h, scope);
                 if (st === 'none') return '';
                 const next = { mixed: 'done', empty: 'done', done: 'fail', fail: 'skip', skip: 'clear' }[st];
                 const what = scope === 'year' ? 'el año' : 'el mes';
-                const label = { done: '✓ Cumplido', fail: '✗ Fallado', skip: '– Salteado', clear: '○ Vaciar' }[next];
+                const label = { done: qty ? `✓ Meta (${fmtNum(Math.max(1, +h.goal || 1))})` : '✓ Cumplido', fail: '✗ Fallado', skip: '– Salteado', clear: '○ Vaciar' }[next];
                 return `<button class="hd-monthall n-${next}" onclick="hdMonthAll('${next}', '${scope}')" title="Cada toque cambia: cumplido → fallado → salteado → vaciar"><small>Marcar todo ${what}</small>${label}</button>`;
             };
             return `<div class="hd-bulk">${btn('month')}${btn('year')}</div>`;
@@ -3194,7 +3194,15 @@
             const h = hdHabit(); if (!h) return;
             const apply = () => {
                 if (!h.history) h.history = {};
-                hdMonthDays(scope).forEach(iso => { if (next === 'clear') delete h.history[iso]; else h.history[iso] = next; });
+                const qty = isQty(h), goal = Math.max(1, +h.goal || 1);
+                if (qty && !h.amounts) h.amounts = {};
+                hdMonthDays(scope).forEach(iso => {
+                    if (next === 'clear') { delete h.history[iso]; if (qty) delete h.amounts[iso]; }
+                    else {
+                        h.history[iso] = next;
+                        if (qty && next === 'done' && qtyGet(h, iso) < goal) h.amounts[iso] = goal; // cumplido = llegar a la meta
+                    }
+                });
                 saveData(); renderCalendar(); renderHabitDetail();
                 if (next === 'done') { const days = hdMonthDays(scope); celebrateIfComplete(h, days[days.length - 1]); }
             };
