@@ -3691,12 +3691,13 @@
                                 <linearGradient id="skinG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hexMix(col, '#ffffff', 0.35)}"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${hexMix(col, '#000000', 0.32)}"/></linearGradient>
                                 <radialGradient id="muscG" cx=".4" cy=".3" r=".7"><stop offset="0" stop-color="${hexMix(col, '#ffffff', 0.45)}"/><stop offset=".6" stop-color="${col}"/><stop offset="1" stop-color="${hexMix(col, '#000000', 0.35)}"/></radialGradient>
                             </defs>
-                            <ellipse cx="-14" cy="1" rx="66" ry="4" fill="rgba(0,0,0,.25)"/>
+                            <ellipse cx="-30" cy="1" rx="66" ry="4" fill="rgba(0,0,0,.25)"/>
                             <g id="muscB">
-                                <g transform="translate(5,-1)" opacity=".75"><path d="M-71,0 L-68,-5 L-70,-13 L-80,-17 Q-84,-15 -83,-11 L-75,0 Z" fill="#d8d8d8"/><path d="M-83,-11 L-74,1" stroke="#999" stroke-width="2.6" stroke-linecap="round"/></g>
-                                <path d="M-71,0 L-68,-5 L-70,-13 L-80,-17 Q-84,-15 -83,-11 L-75,0 Z" fill="#fff"/><path d="M-83,-11 L-74,1" stroke="#bbb" stroke-width="2.8" stroke-linecap="round"/><path d="M-78,-12 l5,3 M-77,-8 l5,3" stroke="#e53935" stroke-width="1.5" stroke-linecap="round"/>
-                                <path d="M-72,-15 Q-50,-17 -30,-15 L-29,-3 Q-50,-5 -70,-9 Z" fill="url(#skinG)"/>
-                                <path d="M-58,-11 q8,-4 16,-2 M-52,-6 q8,2 16,0" stroke="${hexMix(col, '#000000', 0.4)}" stroke-width="1.4" fill="none" opacity=".7"/>
+                                ${[1, 0].map(k => `<g transform="translate(${k ? 6 : 0},${k ? -1 : 0})"${k ? ' opacity=".7"' : ''}>
+                                        <path d="M-30,-16 Q-52,-21 -70,-16 Q-82,-14 -90,-14 L-90,-7 Q-78,-6 -62,-5 Q-46,-3 -29,-3 Z" fill="url(#skinG)"/>
+                                        <path d="M-74,-14 Q-66,-18 -58,-14" stroke="${hexMix(col, '#ffffff', 0.5)}" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                        <g transform="translate(-86,0) rotate(-118)"><rect x="-1" y="-5" width="19" height="10" rx="5" fill="#fff"/><rect x="-1" y="2.5" width="19" height="3" rx="1.5" fill="#c9c9c9"/><path d="M5,-3 l3,5 M9,-3 l3,5" stroke="#e53935" stroke-width="1.5" stroke-linecap="round"/></g>
+                                    </g>`).join('')}
                                 <path d="M-36,-17 L-22,-19 L-20,-2 L-34,-2 Z" fill="#1d1d1d"/><path d="M-34,-6 h14" stroke="#e53935" stroke-width="2"/>
                                 <path d="M-22,-20 Q-4,-30 16,-31 Q26,-30 28,-22 Q26,-10 18,-6 Q0,-2 -20,-3 Z" fill="url(#skinG)"/>
                                 <path d="M-14,-24 Q-2,-30 12,-29" stroke="${hexMix(col, '#ffffff', 0.55)}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
@@ -3714,9 +3715,9 @@
                             <ellipse id="muscHand" rx="6" ry="3.5" fill="${hexMix(col, '#000000', 0.12)}"/>`;
                     }
                     const ph = Math.abs(Math.sin((frame - pet.workout.start) * Math.PI / 28)), deg = 4 + ph * 13, ang = deg * Math.PI / 180;
-                    document.getElementById('muscB').setAttribute('transform', `rotate(${(-deg).toFixed(1)} -70 -2)`);
+                    document.getElementById('muscB').setAttribute('transform', `rotate(${(-deg).toFixed(1)} -86 0)`);
                     // hombro (gira con el cuerpo) → codo → mano fija en el piso
-                    const sx = -70 + (20 + 70) * Math.cos(ang) - (-27 + 2) * Math.sin(-ang) * -1, sy = -2 + (20 + 70) * Math.sin(-ang) + (-27 + 2) * Math.cos(ang);
+                    const sx = -86 + (20 + 86) * Math.cos(ang) + (-27) * Math.sin(ang), sy = 0 - (20 + 86) * Math.sin(ang) + (-27) * Math.cos(ang);
                     const hx = 24, hy = -3, L = 17, dx = hx - sx, dy = hy - sy, d = Math.min(2 * L - 0.1, Math.hypot(dx, dy));
                     const mx = (sx + hx) / 2, my = (sy + hy) / 2, off = Math.sqrt(Math.max(0, L * L - (d / 2) * (d / 2))), ex = mx + (dy / Math.hypot(dx, dy)) * off * -1 - 0, ey = my + (-dx / Math.hypot(dx, dy)) * off * -1;
                     document.getElementById('muscArm').setAttribute('d', `M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${hx},${hy}`);
@@ -4003,7 +4004,7 @@
             curioso: ['<circle cx="39" cy="47" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="61" cy="47" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="41.5" cy="48.5" r="2.6" fill="#222"/><circle cx="63.5" cy="48.5" r="2.6" fill="#222"/>', '<circle cx="52" cy="62" r="2.6" fill="#7a2a2a"/>', '<text x="74" y="30" font-size="14" font-weight="900" fill="#fff">?</text>'],
             sereno: ['<path d="M34 48 q5 4 10 0 M56 48 q5 4 10 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '<path d="M42 60 q8 5 16 0" stroke="#222" stroke-width="2.8" fill="none" stroke-linecap="round"/>', ''],
             bostezo: ['<path d="M34 48 q5 3 10 0 M56 48 q5 3 10 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '<ellipse cx="50" cy="63" rx="6" ry="8" fill="#7a2a2a" stroke="#222" stroke-width="2"/>', ''],
-            facha: ['<path d="M27 38 L45 42 M55 42 L73 38" stroke="#222" stroke-width="5.5" stroke-linecap="round"/><path d="M30 49 Q39 44 47 49 Q39 52 30 49 Z M53 49 Q61 44 70 49 Q61 52 53 49 Z" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="42" cy="49" r="2.6" fill="#222"/><circle cx="65" cy="49" r="2.6" fill="#222"/><path d="M29 47 Q39 42 48 47 M52 47 Q61 42 71 47" stroke="#222" stroke-width="3.4" fill="none" stroke-linecap="round"/>', '<path d="M38 61 Q52 67 64 56" stroke="#222" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M50 62 l6 -1.5 l0 4 l-5 1 z" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M33 72 Q50 82 67 72" stroke="rgba(0,0,0,.35)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 76 v5" stroke="rgba(0,0,0,.3)" stroke-width="2.4" stroke-linecap="round"/><path d="M50 51 l-3 6 h5" stroke="rgba(0,0,0,.35)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', '<g class="pet-shine"><path d="M84 20 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z" fill="#fff"/><path d="M14 28 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#fff"/></g>'],
+            facha: ['<path d="M28 44 Q30 40 38 40 L47 40 Q49 40 49 43 Q48 52 39 52 Q30 51 28 44 Z M72 44 Q70 40 62 40 L53 40 Q51 40 51 43 Q52 52 61 52 Q70 51 72 44 Z" fill="#1c1c1e"/><path d="M47 43 Q50 41 53 43" stroke="#1c1c1e" stroke-width="3" fill="none"/><path d="M27 42 l-5 -2 M73 42 l5 -2" stroke="#1c1c1e" stroke-width="3" stroke-linecap="round"/><path d="M32 43 l6 5 M56 43 l6 5" stroke="rgba(255,255,255,.55)" stroke-width="2.4" stroke-linecap="round"/>', '<path d="M42 61 Q52 65 60 58" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>', '<g class="pet-shine"><path d="M84 20 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z" fill="#fff"/><path d="M14 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#fff"/></g>'],
             enojado: ['<circle cx="39" cy="48" r="4" fill="#222"/><circle cx="61" cy="48" r="4" fill="#222"/><path d="M32 40 l13 5 M68 40 l-13 5" stroke="#222" stroke-width="3" stroke-linecap="round"/>', '<path d="M41 64 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '']
         };
         function petSVG(P, size, expr) {
