@@ -1600,6 +1600,9 @@
         @keyframes crTail { to { transform: rotate(14deg); } }
         .pet-bigwrap { position: relative; display: flex; align-items: flex-end; justify-content: center; }
         .pet-comp { position: absolute; right: -40px; bottom: 6px; }
+
+        .pet-shine { animation: petShine 1.2s ease-in-out infinite; }
+        @keyframes petShine { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -3677,23 +3680,48 @@
                     if (r !== W_.rep) { W_.rep = r; bub.innerHTML = `<g><rect x="-34" y="-104" width="68" height="26" rx="13" fill="rgba(0,0,0,.55)"/><text x="0" y="-86" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">💪 ${r}/${W_.n}</text></g>`; }
                     if (k >= W_.n * 28) {
                         pet.workout = null;
-                        if (W_.ev) { W_.ev.shown = true; const gg = gardenData(); if (W_.ev.hid) { gg.petReps = gg.petReps || { d: today }; gg.petReps[W_.ev.hid] = (gg.petReps[W_.ev.hid] || 0) + W_.n; } saveData(); } say('🎉', `<text x="0" y="-108" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">${W_.n}${W_.unit ? ' ' + escapeHTML(W_.unit) : ''}</text>`, 2200); face('risa', 2000); }
+                        if (W_.ev) { W_.ev.shown = true; const gg = gardenData(); if (W_.ev.hid) { gg.petReps = gg.petReps || { d: today }; gg.petReps[W_.ev.hid] = (gg.petReps[W_.ev.hid] || 0) + W_.n; } saveData(); } say('✨', `<text x="0" y="-108" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">${W_.n}${W_.unit ? ' ' + escapeHTML(W_.unit) : ''}</text>`, 4000); face('facha', 4500); }
                 }
                 if (pet.workout) {
-                    // Flexiones de brazos: en plancha, sube y baja apoyado en los brazos (los pies quedan en el piso)
-                    if (!document.getElementById('puB')) {
-                        const col = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage];
-                        body.innerHTML = `<ellipse cx="0" cy="1" rx="34" ry="4" fill="rgba(0,0,0,.22)"/><ellipse cx="-30" cy="-2" rx="6" ry="3" fill="${col}"/>
-                            <g id="puA"></g>
-                            <g id="puB"><ellipse cx="0" cy="-19" rx="31" ry="17" fill="${col}"/><ellipse cx="-3" cy="-10" rx="19" ry="6" fill="rgba(255,255,255,.35)"/>
-                            <path d="M16,-34 q-2,-10 6,-14" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="-48" r="3.5" fill="#ff6b9a"/>
-                            <path d="M17,-23 h7 M17,-27 l6,2" stroke="#222" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="-16" r="3.5" fill="#ff8fab" opacity=".6"/>
-                            <path d="M25,-13 h4" stroke="#222" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="-26" r="2.2" fill="#9fd8ff" class="pu-sweat"/></g>`;
+                    // Flexiones: el Chuli se pone un cuerpo de fisicoculturista (con su cara de siempre) y hace flexiones de brazos
+                    const col = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage];
+                    if (!document.getElementById('muscB')) {
+                        body.innerHTML = `<defs>
+                                <linearGradient id="skinG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b98d"/><stop offset=".55" stop-color="#d9915f"/><stop offset="1" stop-color="#a8653a"/></linearGradient>
+                                <radialGradient id="muscG" cx=".4" cy=".3" r=".7"><stop offset="0" stop-color="#f7c9a0"/><stop offset=".6" stop-color="#d48a56"/><stop offset="1" stop-color="#9c5a30"/></radialGradient>
+                            </defs>
+                            <ellipse cx="-14" cy="1" rx="66" ry="4" fill="rgba(0,0,0,.25)"/>
+                            <g id="muscB">
+                                <path d="M-74,-1 Q-76,-7 -68,-8 L-60,-6 Q-62,-1 -74,-1 Z" fill="#fff"/><path d="M-74,-1 h14" stroke="#ccc" stroke-width="1.5"/>
+                                <path d="M-66,-8 Q-48,-15 -30,-14 L-29,-3 Q-48,-4 -64,-2 Z" fill="url(#skinG)"/>
+                                <path d="M-58,-11 q8,-4 16,-2 M-52,-6 q8,2 16,0" stroke="#a8653a" stroke-width="1.4" fill="none" opacity=".7"/>
+                                <path d="M-36,-17 L-22,-19 L-20,-2 L-34,-2 Z" fill="#1d1d1d"/><path d="M-34,-6 h14" stroke="#e53935" stroke-width="2"/>
+                                <path d="M-22,-20 Q-4,-30 16,-31 Q26,-30 28,-22 Q26,-10 18,-6 Q0,-2 -20,-3 Z" fill="url(#skinG)"/>
+                                <path d="M-14,-24 Q-2,-30 12,-29" stroke="#f7d0ad" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+                                <path d="M-12,-6 q3,3 6,0 q3,3 6,0 q3,3 6,0 M-10,-10 q3,2 6,0 q3,2 6,0" stroke="#8f5530" stroke-width="1.3" fill="none"/>
+                                <path d="M10,-7 q6,-2 10,-8" stroke="#8f5530" stroke-width="1.6" fill="none"/>
+                                <circle cx="20" cy="-27" r="9" fill="url(#muscG)"/>
+                                <g transform="translate(36,-32)"><circle r="15" fill="${col}"/><ellipse cx="-2" cy="6" rx="9" ry="5" fill="rgba(255,255,255,.35)"/>
+                                    <path d="M-2,-6 h6 M-3,-10 l6,2" stroke="#222" stroke-width="2.2" stroke-linecap="round"/><path d="M7,-6 h5 M6,-10 l6,2" stroke="#222" stroke-width="2.2" stroke-linecap="round"/>
+                                    <path d="M2,4 h7" stroke="#222" stroke-width="2.2" stroke-linecap="round"/><circle cx="-6" cy="2" r="3" fill="#ff8fab" opacity=".6"/>
+                                    <path d="M-2,-15 q-2,-8 5,-11" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="4" cy="-27" r="3" fill="#ff6b9a"/>
+                                    <circle cx="14" cy="-4" r="2" fill="#9fd8ff" class="pu-sweat"/></g>
+                            </g>
+                            <path id="muscArm" fill="none" stroke="url(#skinG)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path id="muscBi" fill="url(#muscG)"/>
+                            <ellipse id="muscHand" rx="6" ry="3.5" fill="#d9915f"/>`;
                     }
-                    const ph = Math.abs(Math.sin((frame - pet.workout.start) * Math.PI / 28)), ang = (3 + ph * 15) * Math.PI / 180;
-                    document.getElementById('puB').setAttribute('transform', `rotate(${(-(3 + ph * 15)).toFixed(1)} -28 -2)`);
-                    const yb = -2 - (16 + 28) * Math.sin(ang), col = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage];
-                    document.getElementById('puA').innerHTML = `<rect x="10" y="${yb.toFixed(1)}" width="6" height="${(-yb + 1).toFixed(1)}" rx="3" fill="${col}" opacity=".85"/><rect x="18" y="${(yb + 1).toFixed(1)}" width="6" height="${(-yb).toFixed(1)}" rx="3" fill="${col}"/>`;
+                    const ph = Math.abs(Math.sin((frame - pet.workout.start) * Math.PI / 28)), deg = 4 + ph * 13, ang = deg * Math.PI / 180;
+                    document.getElementById('muscB').setAttribute('transform', `rotate(${(-deg).toFixed(1)} -70 -2)`);
+                    // hombro (gira con el cuerpo) → codo → mano fija en el piso
+                    const sx = -70 + (20 + 70) * Math.cos(ang) - (-27 + 2) * Math.sin(-ang) * -1, sy = -2 + (20 + 70) * Math.sin(-ang) + (-27 + 2) * Math.cos(ang);
+                    const hx = 24, hy = -3, L = 17, dx = hx - sx, dy = hy - sy, d = Math.min(2 * L - 0.1, Math.hypot(dx, dy));
+                    const mx = (sx + hx) / 2, my = (sy + hy) / 2, off = Math.sqrt(Math.max(0, L * L - (d / 2) * (d / 2))), ex = mx + (dy / Math.hypot(dx, dy)) * off * -1 - 0, ey = my + (-dx / Math.hypot(dx, dy)) * off * -1;
+                    document.getElementById('muscArm').setAttribute('d', `M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)} L${hx},${hy}`);
+                    const bx = (sx + ex) / 2, by = (sy + ey) / 2, bang = Math.atan2(ey - sy, ex - sx) * 180 / Math.PI;
+                    document.getElementById('muscBi').setAttribute('d', `M${(bx - 8).toFixed(1)},${by.toFixed(1)} a8,${(6 + ph * 2).toFixed(1)} 0 1,0 16,0 a8,4 0 1,0 -16,0`);
+                    document.getElementById('muscBi').setAttribute('transform', `rotate(${bang.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)})`);
+                    const hand = document.getElementById('muscHand'); hand.setAttribute('cx', hx); hand.setAttribute('cy', hy + 1);
                 }
                 body.setAttribute('transform', `scale(${pet.dir},1)`);
                 petWalkRAF = requestAnimationFrame(step);
@@ -3973,6 +4001,7 @@
             curioso: ['<circle cx="39" cy="47" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="61" cy="47" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="41.5" cy="48.5" r="2.6" fill="#222"/><circle cx="63.5" cy="48.5" r="2.6" fill="#222"/>', '<circle cx="52" cy="62" r="2.6" fill="#7a2a2a"/>', '<text x="74" y="30" font-size="14" font-weight="900" fill="#fff">?</text>'],
             sereno: ['<path d="M34 48 q5 4 10 0 M56 48 q5 4 10 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '<path d="M42 60 q8 5 16 0" stroke="#222" stroke-width="2.8" fill="none" stroke-linecap="round"/>', ''],
             bostezo: ['<path d="M34 48 q5 3 10 0 M56 48 q5 3 10 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '<ellipse cx="50" cy="63" rx="6" ry="8" fill="#7a2a2a" stroke="#222" stroke-width="2"/>', ''],
+            facha: ['<path d="M31 43 l12 2 M57 45 l12 -2" stroke="#222" stroke-width="3.4" stroke-linecap="round"/><path d="M33 49 q6 -3 11 0 M57 49 q6 -3 11 0" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="40" cy="50" r="1.6" fill="#222"/><circle cx="63" cy="50" r="1.6" fill="#222"/>', '<path d="M44 61 q8 4 15 -3" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M36 70 q14 8 28 0" stroke="rgba(0,0,0,.25)" stroke-width="2" fill="none"/><path d="M48 54 l-2 5 h4" stroke="rgba(0,0,0,.3)" stroke-width="1.6" fill="none" stroke-linecap="round"/>', '<g class="pet-shine"><path d="M80 22 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" fill="#fff"/><path d="M20 30 l1.4 4 l4 1.4 l-4 1.4 l-1.4 4 l-1.4 -4 l-4 -1.4 l4 -1.4 z" fill="#fff"/></g>'],
             enojado: ['<circle cx="39" cy="48" r="4" fill="#222"/><circle cx="61" cy="48" r="4" fill="#222"/><path d="M32 40 l13 5 M68 40 l-13 5" stroke="#222" stroke-width="3" stroke-linecap="round"/>', '<path d="M41 64 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '']
         };
         function petSVG(P, size, expr) {
