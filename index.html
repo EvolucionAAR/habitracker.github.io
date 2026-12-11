@@ -1245,6 +1245,17 @@
         .hd-motiv.soft { color: var(--text-muted); background: var(--bg-body); }
         @keyframes hdMotivIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
         @media (max-width: 899px) { .hd-head { flex-wrap: wrap; } .hd-motiv { order: 9; flex-basis: 100%; margin: 2px 0 0; white-space: normal; } }
+
+        /* Barra de widgets: sin barra vertical y con barra horizontal finita propia */
+        #bottomDashboard { overflow-y: hidden !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent; }
+        #bottomDashboard::-webkit-scrollbar { height: 6px; width: 0; }
+        #bottomDashboard::-webkit-scrollbar-track { background: transparent; }
+        #bottomDashboard::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-muted) 45%, transparent); border-radius: 99px; }
+        #bottomDashboard::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+        .hd-motiv span { display: inline-block; transition: opacity .35s, transform .35s; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+        .hd-motiv span.out { opacity: 0; transform: translateY(-6px); }
+        @media (min-width: 900px) { #bottomDashboard { scroll-snap-type: none; } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2458,7 +2469,7 @@
                         <div class="hd-title" id="hdTitleRow"><span>${escapeHTML(habitLabel(h))}</span><button onclick="hdEditTitle()" title="Editar nombre">✏️</button></div>
                         <button class="hd-cat" onclick="hdPickCategory()" title="Cambiar categoría"><i style="background:${cat.color || 'var(--text-muted)'}"></i>${escapeHTML(catTxt)} <b>›</b></button>
                     </div>
-                    ${(() => { const t = hdMotivation(h); return t ? `<div class="hd-motiv ${t[1]}">${t[0]}</div>` : ''; })()}
+                    ${hdMotivHTML(h)}
                     <div class="hd-headbtns">
                         <button onclick="hdArchive()" title="${h.archived ? 'Volver a mostrarlo' : 'Ocultarlo sin borrar su historial'}">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
                         <button class="danger" onclick="hdDelete()" title="Borrar el hábito y su historial">🗑️ Eliminar</button>
@@ -2701,23 +2712,53 @@
             h.autoDone = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
             showToast(on ? '🔁 Contador automático activado' : 'Contador automático desactivado');
         }
-        // Cartelito para motivar según cómo vas hoy
+        // Cartelito para motivar según cómo vas hoy: va pasando frases cada 5 segundos
         function hdMotivation(h) {
             if (h.archived) return null;
-            const today = localISO(new Date()), streak = habitStreak(h), st = (h.history || {})[today];
-            if (isQty(h)) {
-                const v = qtyGet(h, today), g = Math.max(1, +h.goal || 1), u = h.unit ? ' ' + escapeHTML(h.unit) : '';
-                if (st === 'fail') return ['🌱 Un mal día no borra tu progreso. Mañana se sigue', 'soft'];
-                if (st === 'skip') return ['😌 Día de descanso. Mañana seguimos', 'soft'];
-                if (v >= g) return [v > g ? `🏆 ¡Superaste la meta por ${fmtNum(v - g)}${u}!` : '🏆 ¡Meta de hoy cumplida! Seguí así', 'ok'];
-                if (v > 0) return [`💪 Te faltan ${fmtNum(g - v)}${u} para la meta de hoy`, 'go'];
-                return [streak > 0 ? `🔥 Llevás ${streak} ${streak === 1 ? 'día' : 'días'} seguidos: ¡no cortes la racha hoy!` : `🚀 Hoy tocan ${fmtNum(g)}${u}. ¡Arrancá!`, 'go'];
+            const now = new Date(), today = localISO(now), streak = habitStreak(h), st = (h.history || {})[today];
+            const y = now.getFullYear(), m = now.getMonth(), dim = new Date(y, m + 1, 0).getDate();
+            const pr = monthProgress(h, y, m), prNext = Math.min(100, Math.round((pr / 100 * dim + 1) / dim * 100));
+            const next = streak + 1, goals = [7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000];
+            const mile = goals.find(g => g > streak);
+            const plural = n => n === 1 ? 'día' : 'días';
+            const qty = isQty(h), v = qty ? qtyGet(h, today) : 0, g = Math.max(1, +h.goal || 1), u = h.unit ? ' ' + escapeHTML(h.unit) : '';
+            if (st === 'fail') return [['🌱 Un mal día no borra tu progreso', '💪 Mañana se sigue, sin culpa', '🧠 La clave: no fallar dos días seguidos', `📈 Este mes vas ${pr}%: todavía podés subirlo`], 'soft'];
+            if (st === 'skip') return [['😌 Día de descanso. Mañana seguimos', '🔋 Descansar también es parte del proceso'], 'soft'];
+            const doneToday = qty ? v >= g : st === 'done';
+            if (doneToday) {
+                const L = [streak >= 2 ? `🔥 ¡${streak} días seguidos! Sos imparable` : '✅ ¡Bien! Hoy ya cumpliste', `📈 Ya llevás ${pr}% del mes`, '⭐ Hoy sumaste un día más a tu mejor versión'];
+                if (mile) L.push(`🏁 Te faltan ${mile - streak} ${plural(mile - streak)} para llegar a ${mile}`);
+                if (qty && v > g) L.unshift(`🏆 ¡Superaste la meta por ${fmtNum(v - g)}${u}!`);
+                return [L, 'ok'];
             }
-            if (st === 'done') return [streak >= 7 ? `🏆 ¡${streak} días seguidos! Sos imparable` : '✅ ¡Bien! Hoy ya cumpliste', 'ok'];
-            if (st === 'fail') return ['🌱 Un mal día no borra tu progreso. Mañana se sigue', 'soft'];
-            if (st === 'skip') return ['😌 Día de descanso. Mañana seguimos', 'soft'];
-            return [streak > 0 ? `🔥 Racha de ${streak} ${streak === 1 ? 'día' : 'días'}: ¡marcá hoy y no la cortes!` : '🚀 Cada racha empieza con un día. ¡Empezá hoy!', 'go'];
+            const L = [];
+            if (qty && v > 0) L.push(`💪 Te faltan ${fmtNum(g - v)}${u} para la meta de hoy`);
+            else if (qty) L.push(`🎯 Hoy tocan ${fmtNum(g)}${u}. ¡Arrancá!`);
+            L.push(streak > 0 ? `🔥 Si cumplís hoy, llegás a ${next} ${plural(next)} seguidos` : '🚀 Cada racha empieza con un día. ¡Empezá hoy!');
+            if (mile && streak > 0) L.push(mile === next ? `🏆 ¡Si cumplís hoy, llegás a los ${mile} días!` : `🏁 Si cumplís hoy, quedás a ${mile - next} ${plural(mile - next)} de los ${mile}`);
+            if (!qty && pr < 100) L.push(`📈 Si cumplís hoy, el mes sube a ${prNext}%`);
+            if (qty) { const R = qtyRanges(), mo = qtySum(h, ...R.month); L.push(`📊 Con ${fmtNum(g)} hoy, el mes llega a ${fmtNum(mo - v + g)}${u}`); }
+            L.push('💪 No te rindas, seguí avanzando', '🌱 Un día más es un día ganado', '🧠 Lo que hacés hoy es lo que sos mañana');
+            return [L, 'go'];
         }
+        var hdMotivList = [], hdMotivIdx = 0;
+        function hdMotivHTML(h) {
+            const t = hdMotivation(h); if (!t) return '';
+            const same = hdMotivList.join('|') === t[0].join('|');
+            hdMotivList = t[0]; if (!same) hdMotivIdx = 0;
+            return `<div class="hd-motiv ${t[1]}"><span>${hdMotivList[hdMotivIdx % hdMotivList.length]}</span></div>`;
+        }
+        setInterval(() => {
+            const el = document.querySelector('.hd-motiv span'); if (!el || hdMotivList.length < 2 || document.hidden) return;
+            el.classList.add('out');
+            setTimeout(() => { hdMotivIdx = (hdMotivIdx + 1) % hdMotivList.length; el.innerHTML = hdMotivList[hdMotivIdx]; el.classList.remove('out'); }, 350);
+        }, 5000);
+        // Rueda del mouse sobre los widgets: se mueven de costado
+        document.addEventListener('wheel', e => {
+            const b = e.target.closest && e.target.closest('#bottomDashboard');
+            if (!b || Math.abs(e.deltaX) > Math.abs(e.deltaY) || b.scrollWidth <= b.clientWidth) return;
+            e.preventDefault(); b.scrollLeft += e.deltaY;
+        }, { passive: false });
         // Tecla ESC: cierra lo que esté abierto arriba de todo
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return;
