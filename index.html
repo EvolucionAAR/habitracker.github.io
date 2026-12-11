@@ -1141,6 +1141,15 @@
         .hc-prog b { font-size: 0.8rem; font-weight: 800; color: var(--text-main); min-width: 36px; text-align: right; }
         .hc-progbar div { height: 100%; border-radius: 99px; background: var(--hc); }
         .hd-legend { margin-top: 6px; }
+
+        .hd-ben li span { cursor: text; border-radius: 6px; }
+        .hd-ben li span:hover { background: var(--bg-surface-hover); }
+        .hd-ben li button.del:hover { color: var(--danger); }
+        .hd-ben li:hover button { color: var(--text-main); }
+        .hd-ben li:hover button.del { color: var(--danger); }
+        .hd-ben li.editing { align-items: center; }
+        .hd-ben li.editing textarea { flex: 1; min-width: 0; padding: 8px 10px !important; font-size: 0.9rem !important; resize: none; }
+        .hd-ben li.editing button.ok { width: 34px; height: 34px; opacity: 1; background: var(--primary); color: var(--on-primary); border-radius: 10px; font-size: 0.95rem; }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2468,7 +2477,7 @@
         function hdNotesHTML(h) {
             hdMigrateBenefits(h);
             const tab = hdNotesTab || (h.benefits.length || !h.description ? 'ben' : 'desc');
-            const list = h.benefits.map((b, i) => `<li><i></i><span>${escapeHTML(b)}</span><button onclick="hdDelBenefit(${i})" title="Quitar">✕</button></li>`).join('');
+            const list = h.benefits.map((b, i) => `<li id="hdBen_${i}"><i></i><span onclick="hdEditBenefit(${i})" title="Tocá para editar">${escapeHTML(b)}</span><button onclick="hdEditBenefit(${i})" title="Editar">✏️</button><button class="del" onclick="hdDelBenefit(${i})" title="Quitar">✕</button></li>`).join('');
             return `<div class="hd-ntabs"><button class="${tab === 'desc' ? 'on' : ''}" onclick="hdNotesTab='desc'; renderHabitDetail()">📝 Descripción</button><button class="${tab === 'ben' ? 'on' : ''}" onclick="hdNotesTab='ben'; renderHabitDetail()">⭐ Beneficios${h.benefits.length ? ' (' + h.benefits.length + ')' : ''}</button></div>
                 ${tab === 'desc'
                     ? `<textarea class="modern-input hd-desc" placeholder="¿De qué se trata este hábito? ¿Por qué lo hacés?" onchange="hdSetDesc(this.value)">${escapeHTML(h.description || '')}</textarea>`
@@ -2481,6 +2490,18 @@
             const v = i.value.trim(); if (!v) return;
             hdMigrateBenefits(h); h.benefits.push(v); saveData(); hdNotesTab = 'ben'; renderHabitDetail();
             setTimeout(() => { const n = document.getElementById('hdBenInput'); if (n) n.focus(); }, 0);
+        }
+        function hdEditBenefit(idx) {
+            const h = hdHabit(); const li = document.getElementById('hdBen_' + idx); if (!h || !li) return;
+            li.classList.add('editing');
+            li.innerHTML = `<i></i><textarea id="hdBenEdit" class="modern-input" rows="2" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); hdSaveBenefit(${idx}); } if(event.key==='Escape') renderHabitDetail();">${escapeHTML(h.benefits[idx])}</textarea><button class="ok" onclick="hdSaveBenefit(${idx})" title="Guardar">✓</button>`;
+            const t = document.getElementById('hdBenEdit'); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+        }
+        function hdSaveBenefit(idx) {
+            const h = hdHabit(), t = document.getElementById('hdBenEdit'); if (!h || !t) return;
+            const v = t.value.trim();
+            if (v) h.benefits[idx] = v; else h.benefits.splice(idx, 1);
+            saveData(); renderHabitDetail(); showToast('Beneficio guardado');
         }
         function hdDelBenefit(idx) { const h = hdHabit(); if (!h || !h.benefits) return; h.benefits.splice(idx, 1); saveData(); renderHabitDetail(); }
 
