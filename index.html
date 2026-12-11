@@ -872,7 +872,7 @@
 
         /* Año y mes perfectamente centrados */
         header { display: grid !important; grid-template-columns: 1fr auto 1fr; align-items: center; }
-        header > .btn-icon { justify-self: start; }
+        header > .btn-icon, header > .hdr-left { justify-self: start; }
         header > .btn-new { justify-self: end; }
         .app-year { text-align: center; padding-left: 0.22em; }
         #currentMonthDisplay { padding-left: 0.1em; }
@@ -1263,6 +1263,31 @@
         .hd-motiv span { display: inline-block; transition: opacity .35s, transform .35s; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
         .hd-motiv span.out { opacity: 0; transform: translateY(-6px); }
         @media (min-width: 900px) { #bottomDashboard { scroll-snap-type: none; } }
+
+        /* Widgets mini en el banner */
+        .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        #bannerChips { display: none; }
+        @media (min-width: 900px) { #bannerChips { display: flex; gap: 8px; min-width: 0; overflow: hidden; } }
+        .bchip { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 99px; background: var(--bg-surface-hover); border: 0.5px solid var(--border-color); color: var(--text-main); font-size: 0.78rem; white-space: nowrap; flex-shrink: 1; min-width: 0; transition: border-color .15s, background .15s; }
+        .bchip:hover { border-color: var(--primary); }
+        .bchip.on { background: color-mix(in srgb, #ef4444 22%, var(--bg-surface-hover)); border-color: #ef4444; }
+        .bchip-in { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+        .bchip i { font-style: normal; font-size: 0.95rem; }
+        .bchip b { font-weight: 800; }
+        .bchip small { color: var(--text-muted); font-weight: 600; font-size: 0.74rem; overflow: hidden; text-overflow: ellipsis; }
+        .bchip em { font-style: normal; font-weight: 800; font-size: 0.72rem; }
+        .w-pin { position: absolute; top: 7px; right: 34px; z-index: 6; width: 22px; height: 22px; border-radius: 99px; background: rgba(0,0,0,.45); font-size: 0.68rem; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s; border: 0.5px solid rgba(255,255,255,.25); filter: grayscale(1); }
+        .w-pin.on { filter: none; background: rgba(0,0,0,.6); opacity: 1; }
+        @media (min-width: 900px) { .w-pin { display: flex; } .ios-widget-card:hover .w-pin { opacity: 1; } }
+
+        /* PC: banner de arriba más fino */
+        @media (min-width: 900px) {
+            header { padding: 5px 16px !important; }
+            header .btn-icon { padding: 6px; }
+            header .btn-new { padding-top: 6px !important; padding-bottom: 6px !important; }
+            .date-bar { padding: 5px 12px; }
+            .view-toggle { padding: 4px 10px; }
+        }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -1341,9 +1366,9 @@
     <canvas id="confettiCanvas"></canvas>
     
     <header>
-        <button onclick="window.toggleMenu(true)" class="btn-icon">
+        <div class="hdr-left"><button onclick="window.toggleMenu(true)" class="btn-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-        </button>
+        </button><div id="bannerChips"></div></div>
         <h1 id="appYearTitle" class="app-year"></h1>
         <button onclick="window.toggleNewHabit(true)" class="btn-new"><span>+</span> <span>Nuevo</span></button>
     </header>
@@ -1571,6 +1596,7 @@
         var pomoTimeLeft = 25 * 60; // 25 mins
         var pomoOriginalTime = 25 * 60;
         var isPomoRunning = false;
+        var BANNER_TYPES = ['weather', 'ticker', 'pomodoro', 'stats', 'water'];
         var HEALTH_TIPS = [
             { k: 'water',   ico: '💧', t: 'Tomá agua',          d: 'Mantenete hidratado hoy.',            bg: '#1e3c72, #2a5298' },
             { k: 'eyes',    ico: '👀', t: 'Descansá la vista',  d: 'Mirá algo lejano 20 segundos.',       bg: '#0f5257, #1f8a70' },
@@ -3516,7 +3542,12 @@
             if (!box) return;
             box.innerHTML = getWidgets().map(widgetHTML).join('') +
                 `<div class="ios-widget-card w-add" onclick="openWidgetManager()" title="Agregar un widget"><div class="w-add-plus">+</div><div class="w-add-txt">Agregar</div></div>`;
-            box.querySelectorAll('.ios-widget-card[data-wid]').forEach(c => c.insertAdjacentHTML('beforeend', `<button class="w-x" onclick="widgetX(event, this, '${c.dataset.wid}')" title="Quitar widget" aria-label="Quitar widget">✕</button>`));
+            box.querySelectorAll('.ios-widget-card[data-wid]').forEach(c => {
+                c.insertAdjacentHTML('beforeend', `<button class="w-x" onclick="widgetX(event, this, '${c.dataset.wid}')" title="Quitar widget" aria-label="Quitar widget">✕</button>`);
+                const w = findWidget(c.dataset.wid);
+                if (w && BANNER_TYPES.includes(w.type)) c.insertAdjacentHTML('beforeend', `<button class="w-pin ${w.cfg && w.cfg.banner ? 'on' : ''}" onclick="widgetPin(event, '${w.id}')" title="${w.cfg && w.cfg.banner ? 'Quitar del banner' : 'Mostrar en el banner (arriba)'}" aria-label="Mostrar en el banner">📌</button>`);
+            });
+            renderBannerChips();
             if (typeof updatePomoDisplay === 'function' && document.getElementById('pomoTime')) updatePomoDisplay();
             if (typeof updateStatsCard === 'function') updateStatsCard();
             if (widgetsLoaded) refreshWidgets();
@@ -3555,6 +3586,45 @@
             if (list[i].type === 'pomodoro' && isPomoRunning) { clearInterval(pomoInterval); isPomoRunning = false; }
             list.splice(i, 1); saveData(); renderWidgets();
         }
+        // ---- Widgets mini en el banner (solo PC, máximo 3) ----
+        function widgetPin(e, wid) {
+            e.stopPropagation();
+            const w = findWidget(wid); if (!w) return; w.cfg = w.cfg || {};
+            if (!w.cfg.banner && getWidgets().filter(x => x.cfg && x.cfg.banner).length >= 3) return showToast('Máximo 3 widgets en el banner');
+            w.cfg.banner = !w.cfg.banner;
+            saveData(); renderWidgets(); loadWidgetsOnce();
+            showToast(w.cfg.banner ? '📌 Ahora se ve en el banner' : 'Quitado del banner');
+        }
+        function renderBannerChips() {
+            const box = document.getElementById('bannerChips'); if (!box) return;
+            const list = getWidgets().filter(w => w.cfg && w.cfg.banner && BANNER_TYPES.includes(w.type)).slice(0, 3);
+            box.innerHTML = list.map(w => `<button class="bchip bchip-${w.type}" data-wid="${w.id}" onclick="bannerChipClick('${w.id}')"><span class="bchip-in">…</span></button>`).join('');
+            if (list.length) { loadWidgetsOnce(); bannerSync(); }
+        }
+        function bannerChipClick(wid) {
+            const c = document.querySelector(`#bottomDashboard .ios-widget-card[data-wid="${wid}"]`);
+            if (c) c.click();
+        }
+        // Copia lo que muestra cada widget a su versión mini
+        function bannerSync() {
+            const chips = document.querySelectorAll('#bannerChips .bchip'); if (!chips.length) return;
+            chips.forEach(ch => {
+                const c = document.querySelector(`#bottomDashboard .ios-widget-card[data-wid="${ch.dataset.wid}"]`); if (!c) return;
+                const q = sel => { const el = c.querySelector(sel); return el ? el.innerText.trim() : ''; };
+                const w = findWidget(ch.dataset.wid) || {}; let h = '';
+                if (w.type === 'weather') h = `<i>${escapeHTML(q('.wx-icon'))}</i><b>${escapeHTML(q('.wx-temp'))}</b><small>${escapeHTML(q('.wx-loc').split(',')[0])}</small>`;
+                else if (w.type === 'ticker') {
+                    const chg = c.querySelector('.tk-chg');
+                    h = `<i>📈</i><b>${escapeHTML(q('.tk-sym'))}</b>${q('.tk-price') ? `<small>${escapeHTML(q('.tk-price'))}</small>` : ''}${chg ? `<em style="color:${chg.style.color}">${escapeHTML(chg.innerText)}</em>` : ''}`;
+                }
+                else if (w.type === 'pomodoro') { h = `<i>🍅</i><b>${escapeHTML(q('#pomoTime'))}</b>`; ch.classList.toggle('on', isPomoRunning); }
+                else if (w.type === 'stats') h = `<i>⭕</i><b>${escapeHTML(q('#statsPct'))}</b><small>hoy</small>`;
+                else if (w.type === 'water') { const s2 = c.querySelector('.hl-slide.on'); h = s2 ? `<i>${escapeHTML(s2.querySelector('.hl-top i').innerText)}</i><b>${escapeHTML(s2.querySelector('.hl-txt b').innerText)}</b>` : ''; }
+                const inn = ch.querySelector('.bchip-in');
+                if (h && inn.innerHTML !== h) inn.innerHTML = h;
+            });
+        }
+        setInterval(() => { if (!document.hidden) bannerSync(); }, 1000);
         // ✕ de la esquina: el primer toque pregunta, el segundo quita (así no se borra por accidente)
         function widgetX(e, btn, wid) {
             e.stopPropagation();
@@ -3642,7 +3712,7 @@
             tickerTimer = setInterval(() => {
                 if (document.hidden) return;
                 const box = document.getElementById('widgetsContainer');
-                if (box && box.style.display !== 'none') refreshWidgets();
+                if ((box && box.style.display !== 'none') || document.querySelector('#bannerChips .bchip')) refreshWidgets();
             }, 5 * 60 * 1000);
         }
 
@@ -3667,7 +3737,7 @@
             const row = WEATHER_CODES.find(r => code <= r[0]) || WEATHER_CODES[WEATHER_CODES.length - 1];
             return { icon: isDay === 0 ? row[2] : row[1], desc: row[3] };
         }
-        function wCard(wid) { return document.querySelector(`[data-wid="${wid}"]`); }
+        function wCard(wid) { return document.querySelector(`#bottomDashboard [data-wid="${wid}"]`); }
 
         async function fetchWeatherFor(w) {
             const card = wCard(w.id); if (!card) return;
