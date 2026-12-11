@@ -960,6 +960,67 @@
             .hd-day { height: 34px; }
             .hd-help { margin-bottom: 0; }
         }
+
+        .hd-set { display: flex; flex-direction: column; gap: 8px; }
+        .hd-in { padding: 10px 12px !important; font-size: 0.88rem !important; }
+        .hd-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-body); border: 0.5px solid var(--border-color); border-radius: 12px; padding: 7px 12px; font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+        .hd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .hd-actions button { padding: 10px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.82rem; }
+        .hd-actions button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border-color)); }
+        .hd-today { margin-bottom: 14px; }
+        .hd-monthall { width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-main); }
+        .hd-monthall.n-done { border-color: var(--success); color: var(--success); }
+        .hd-monthall.n-fail { border-color: var(--danger); color: var(--danger); }
+        .hd-monthall.n-clear { color: var(--text-muted); }
+        .hd-legend { margin-top: 8px; }
+        .hd-help { margin: 8px 0 0 !important; line-height: 1.5; }
+        @media (min-width: 900px) { .hd-day { height: 30px; } .hd-stats { margin-bottom: 12px; } .hd-stats b { font-size: 1.25rem; } }
+        /* Festejo de mes completo */
+        #celebrateOverlay { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: celFade .3s ease-out; overflow: hidden; }
+        #celebrateOverlay.out { opacity: 0; transition: opacity .4s; }
+        @keyframes celFade { from { opacity: 0; } }
+        .cel-rays { position: absolute; width: 900px; height: 900px; background: repeating-conic-gradient(from 0deg, rgba(255,214,10,.18) 0deg 10deg, transparent 10deg 20deg); border-radius: 50%; animation: celSpin 14s linear infinite; mask-image: radial-gradient(circle, #000 20%, transparent 65%); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%); }
+        @keyframes celSpin { to { transform: rotate(360deg); } }
+        .cel-card { position: relative; text-align: center; background: var(--bg-surface); border: 1.5px solid #ffd60a; border-radius: 28px; padding: 28px 34px 24px; box-shadow: 0 0 60px rgba(255,214,10,.35); animation: celPop .6s cubic-bezier(.2,1.6,.4,1); max-width: 88vw; }
+        @keyframes celPop { from { transform: scale(.4); opacity: 0; } }
+        .cel-trophy { font-size: 4.5rem; line-height: 1; animation: celBounce 1.2s ease-in-out infinite; filter: drop-shadow(0 6px 16px rgba(255,214,10,.6)); }
+        @keyframes celBounce { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(4deg); } }
+        .cel-title { font-size: 1.8rem; font-weight: 900; color: #ffd60a; margin-top: 10px; letter-spacing: -0.02em; }
+        .cel-sub { font-size: 0.95rem; color: var(--text-main); margin-top: 6px; }
+        .cel-bonus { display: inline-block; margin-top: 12px; font-weight: 800; color: #f59e0b; background: rgba(245,158,11,.15); border-radius: 99px; padding: 4px 14px; }
+        .cel-card button { display: block; width: 100%; margin-top: 16px; padding: 12px; border-radius: 14px; background: #ffd60a; color: #1a1300; font-weight: 800; }
+        #confettiCanvas { z-index: 9999 !important; }
+
+        .hd-setwrap { margin-top: 16px; }
+        @media (min-width: 900px) {
+            .hd-wrap { grid-template-areas: "a r" "b r"; grid-template-rows: auto 1fr; row-gap: 0; }
+            .hd-left { grid-area: a; } .hd-right { grid-area: r; } .hd-setwrap { grid-area: b; margin-top: 0; }
+        }
+
+        .hd-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding-right: 30px; }
+        .hd-icon { position: relative; width: 56px; height: 56px; border-radius: 16px; background: var(--bg-body); border: 1px solid var(--border-color); font-size: 1.8rem; font-weight: 800; color: var(--text-main); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .hd-icon span { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 0.7rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-surface); }
+        .hd-icon:hover { border-color: var(--primary); }
+        .hd-titlebox { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .hd-title { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+        .hd-title span { font-size: 1.3rem; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hd-title button { width: 30px; height: 30px; border-radius: 9px; background: var(--bg-body); border: 0.5px solid var(--border-color); flex-shrink: 0; font-size: 0.85rem; color: var(--text-main); }
+        .hd-title input { flex: 1; padding: 8px 12px !important; font-size: 1rem !important; font-weight: 700; }
+        .hd-cat { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 99px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 700; max-width: 100%; }
+        .hd-cat i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .hd-cat b { color: var(--text-muted); font-weight: 400; }
+        .hd-cat:hover { border-color: var(--primary); color: var(--text-main); }
+        .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+        .emoji-grid button { aspect-ratio: 1; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); font-size: 1.5rem; }
+        .emoji-grid button.on, .emoji-grid button:hover { border-color: var(--primary); background: var(--bg-surface-hover); }
+        .hd-catlist { display: flex; flex-direction: column; gap: 6px; }
+        .hd-catrow { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); cursor: pointer; font-weight: 700; color: var(--text-main); }
+        .hd-catrow i { width: 12px; height: 12px; border-radius: 50%; }
+        .hd-catrow.on, .hd-catrow:hover { border-color: var(--primary); }
+        .hd-subs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 4px 24px; }
+        .hd-subchip { padding: 6px 12px; border-radius: 99px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.8rem; font-weight: 600; }
+        .hd-subchip.on { border-color: var(--primary); color: var(--primary); }
+        @media (min-width: 900px) { .hd-head { margin-bottom: 12px; } .hd-icon { width: 50px; height: 50px; } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2081,8 +2142,8 @@
             const h = state.habits.find(x => x.id === id); if (!h) return;
             if (!keepMonth || hdId !== id) { hdMonth = new Date(); hdMonth.setDate(1); }
             hdId = id;
-            const ic = habitIcon(h), hasEmoji = !!h.icon || /\p{Extended_Pictographic}/u.test(h.name || '');
-            openGenericModal((hasEmoji ? escapeHTML(ic) + ' ' : '') + escapeHTML(habitLabel(h)), '<div id="habitDetailBody"></div>');
+            openGenericModal('', '<div id="habitDetailBody"></div>');
+            document.getElementById('gModalTitle').style.display = 'none';
             document.getElementById('gModalContent').classList.add('modal-wide');
             renderHabitDetail();
         }
@@ -2106,7 +2167,16 @@
             }
             let monthName = hdMonth.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }); monthName = monthName.charAt(0).toUpperCase() + monthName.slice(1);
             const isCurMonth = y === new Date().getFullYear() && m === new Date().getMonth();
-            body.innerHTML = `<div class="hd-wrap"><div class="hd-left">
+            const cat = h.category || {};
+            const catTxt = (cat.name || 'Sin categoría') + (h.subcategory ? ' · ' + h.subcategory : '');
+            body.innerHTML = `<div class="hd-head">
+                    <button class="hd-icon" onclick="hdPickIcon()" title="Cambiar ícono">${escapeHTML(habitIcon(h))}<span>✎</span></button>
+                    <div class="hd-titlebox">
+                        <div class="hd-title" id="hdTitleRow"><span>${escapeHTML(habitLabel(h))}</span><button onclick="hdEditTitle()" title="Editar nombre">✏️</button></div>
+                        <button class="hd-cat" onclick="hdPickCategory()" title="Cambiar categoría"><i style="background:${cat.color || 'var(--text-muted)'}"></i>${escapeHTML(catTxt)} <b>›</b></button>
+                    </div>
+                </div>
+                <div class="hd-wrap"><div class="hd-left">
                 <div class="hd-stats">
                     <div><b>${habitStreak(h)}</b><span>Racha actual</span></div>
                     <div><b>${habitBestStreak(h)}</b><span>Mejor racha</span></div>
@@ -2118,7 +2188,6 @@
                     <button class="${st === 'fail' ? 'on fail' : ''}" onclick="hdSetToday('fail', event)">✗ Fallé</button>
                     <button class="${st === 'skip' ? 'on skip' : ''}" onclick="hdSetToday('skip', event)">– Saltear</button>
                 </div>
-                <button class="secondary-btn hd-opts hd-opts-pc" onclick="openHabitOptions(${h.id})">⋮ Opciones del hábito</button>
                 </div><div class="hd-right">
                 <div class="hd-monthbar">
                     <button onclick="hdMonthMove(-1)" aria-label="Mes anterior">‹</button>
@@ -2127,11 +2196,22 @@
                 </div>
                 <div class="hd-cal">${cal}</div>
                 <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div>
-                <p class="hd-help">Tocá un día para cambiarlo: cumplido → fallado → salteado → vacío.</p>
-                <button class="secondary-btn hd-opts hd-opts-mob" onclick="openHabitOptions(${h.id})">⋮ Opciones del hábito</button>
+                ${hdMonthButton(h)}
+                <p class="hd-help">Tocá un día para cambiarlo (cumplido → fallado → salteado → vacío).<br>Con <b>Shift + clic</b> marcás varios días seguidos.</p>
+                </div><div class="hd-setwrap">
+                <div class="hd-label">Ajustes</div>
+                <div class="hd-set">
+                    <input class="modern-input hd-in" value="${escapeHTML(h.description || '')}" placeholder="Descripción o beneficios (opcional)" onchange="hdSetField('description', this.value)">
+                    <div class="hd-toggle"><span>🔥 Mostrar racha</span><div class="switch-toggle ${h.showStreak !== false ? 'active' : ''}" onclick="hdSetField('showStreak', ${h.showStreak === false})"></div></div>
+                    <div class="hd-toggle"><span>🔁 Contador automático</span><div class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="hdSetAuto(${!h.autoDone})"></div></div>
+                    <div class="hd-actions">
+                        <button onclick="hdArchive()">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
+                        <button class="danger" onclick="hdDelete()">🗑️ Eliminar</button>
+                    </div>
+                </div>
                 </div></div>`;
         }
-        function hdToggle(iso, e) { toggleDay(hdId, iso, e && e.shiftKey ? null : e); renderHabitDetail(); }
+        function hdToggle(iso, e) { toggleDay(hdId, iso, e); renderHabitDetail(); }
         function hdSetToday(target, e) {
             const h = state.habits.find(x => x.id === hdId); if (!h) return;
             const iso = localISO(new Date());
@@ -2140,13 +2220,158 @@
             else {
                 h.history[iso] = target;
                 if (target === 'done') {
-                    playSound(); triggerConfetti();
+                    playSound(); celebrateIfComplete(h, iso);
                     if (!h.rewarded) h.rewarded = {};
                     if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); growTrees(); }
                 }
             }
             saveData(); renderCalendar(); renderHabitDetail();
         }
+        // ---- Ajustes rápidos dentro del mismo panel ----
+        function hdHabit() { return state.habits.find(x => x.id === hdId); }
+        function hdRename(v) {
+            const h = hdHabit(); v = (v || '').trim(); if (!h || !v) return;
+            h.name = v; saveData(); renderCalendar(); renderHabitDetail();
+            showToast('Nombre guardado');
+        }
+        function hdEditTitle() {
+            const h = hdHabit(); const row = document.getElementById('hdTitleRow'); if (!h || !row) return;
+            row.innerHTML = `<input id="hdTitleInput" class="modern-input" value="${escapeHTML(h.name)}" onkeydown="if(event.key==='Enter') hdRename(this.value); if(event.key==='Escape') renderHabitDetail();">
+                <button onclick="hdRename(document.getElementById('hdTitleInput').value)" title="Guardar">✓</button>`;
+            const i = document.getElementById('hdTitleInput'); i.focus(); i.select();
+        }
+        var HABIT_EMOJIS = ['🚭','🍺','🌱','💧','🏃','🏋️','🧘','📚','📖','✍️','🧠','💊','🦷','🛏️','😴','🥗','🍎','🚫','☕','🚶','🚴','🏊','⚽','🎸','🎨','💻','📝','🗣️','🙏','❤️','💰','💵','📈','🏦','🧹','🧺','🍳','🌞','🌙','⏰','📵','🎮','🚿','🧴','🐶','🌿','🎯','🔥','⭐','✅'];
+        function hdPickIcon() {
+            const h = hdHabit(); if (!h) return;
+            const cur = h.icon || '';
+            openGenericModal('Elegí un ícono', `<div class="emoji-grid">${HABIT_EMOJIS.map(e => `<button class="${cur === e ? 'on' : ''}" onclick="hdSetIcon('${e}')">${e}</button>`).join('')}</div>
+                <button class="secondary-btn" style="width:100%; margin-top:14px; border:0.5px solid var(--border-color); background:var(--bg-surface);" onclick="hdSetIcon('')">Sin ícono (usar la primera letra)</button>`, `openHabitDetail(${h.id}, true)`);
+        }
+        function hdSetIcon(e) {
+            const h = hdHabit(); if (!h) return;
+            if (e) h.icon = e; else delete h.icon;
+            saveData(); renderCalendar(); openHabitDetail(h.id, true);
+        }
+        function hdPickCategory() {
+            const h = hdHabit(); if (!h) return;
+            const curId = h.category && h.category.id, curSub = h.subcategory || '';
+            const rows = (state.categories || []).map(c => {
+                const subs = (c.subcategories || []).map(sc => `<button class="hd-subchip ${String(curId) === String(c.id) && curSub === sc ? 'on' : ''}" onclick="hdSetCategory('${c.id}', '${escapeHTML(sc).replace(/'/g, "\\'")}')">${escapeHTML(sc)}</button>`).join('');
+                return `<div class="hd-catrow ${String(curId) === String(c.id) && !curSub ? 'on' : ''}" onclick="hdSetCategory('${c.id}', '')"><i style="background:${c.color}"></i><span>${escapeHTML(c.name)}</span></div>${subs ? `<div class="hd-subs">${subs}</div>` : ''}`;
+            }).join('');
+            openGenericModal('Categoría', `<div class="hd-catlist">${rows}</div>`, `openHabitDetail(${h.id}, true)`);
+        }
+        function hdSetCategory(catId, sub) {
+            const h = hdHabit(); if (!h) return;
+            const c = (state.categories || []).find(x => String(x.id) === String(catId)); if (!c) return;
+            h.category = { id: c.id, name: c.name, color: c.color };
+            if (sub) h.subcategory = sub; else delete h.subcategory;
+            saveData(); renderCalendar(); openHabitDetail(h.id, true);
+            showToast('Categoría: ' + c.name + (sub ? ' · ' + sub : ''));
+        }
+        function hdSetField(f, v) { const h = hdHabit(); if (!h) return; h[f] = v; saveData(); renderCalendar(); renderHabitDetail(); }
+        function hdSetAuto(on) {
+            const h = hdHabit(); if (!h) return;
+            if (on && !h.autoDone) h.autoSince = localISO(new Date());
+            h.autoDone = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
+            showToast(on ? '🔁 Contador automático activado' : 'Contador automático desactivado');
+        }
+        function hdArchive() {
+            const h = hdHabit(); if (!h) return;
+            h.archived = !h.archived; saveData(); renderCalendar(); closeGenericModal();
+            showToast(h.archived ? 'Hábito archivado' : 'Hábito restaurado');
+        }
+        function hdDelete() {
+            const h = hdHabit(); if (!h) return;
+            const id = h.id; closeGenericModal();
+            setTimeout(() => showConfirm('¿Eliminar "' + habitLabel(h) + '" y todo su historial? No se puede deshacer.', () => deleteHabit(id)), 220);
+        }
+
+        // ---- Marcar todo el mes (cada toque cambia: cumplido → fallado → salteado → vacío) ----
+        function hdMonthDays() {
+            const todayISO = localISO(new Date());
+            const y = hdMonth.getFullYear(), m = hdMonth.getMonth(), n = new Date(y, m + 1, 0).getDate();
+            const out = [];
+            for (let d = 1; d <= n; d++) { const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; if (iso <= todayISO) out.push(iso); }
+            return out;
+        }
+        function hdMonthState(h) {
+            const days = hdMonthDays(); if (!days.length) return 'none';
+            const first = (h.history || {})[days[0]] || '';
+            return days.every(d => ((h.history || {})[d] || '') === first) ? (first || 'empty') : 'mixed';
+        }
+        function hdMonthButton(h) {
+            const st = hdMonthState(h);
+            if (st === 'none') return '';
+            const next = { mixed: 'done', empty: 'done', done: 'fail', fail: 'skip', skip: 'clear' }[st];
+            const label = { done: '✓ Marcar todo el mes como cumplido', fail: '✗ Marcar todo el mes como fallado', skip: '– Marcar todo el mes como salteado', clear: '○ Vaciar el mes' }[next];
+            return `<button class="hd-monthall n-${next}" onclick="hdMonthAll('${next}')">${label}</button>`;
+        }
+        function hdMonthAll(next) {
+            const h = hdHabit(); if (!h) return;
+            const apply = () => {
+                if (!h.history) h.history = {};
+                hdMonthDays().forEach(iso => { if (next === 'clear') delete h.history[iso]; else h.history[iso] = next; });
+                saveData(); renderCalendar(); renderHabitDetail();
+                if (next === 'done') { const days = hdMonthDays(); celebrateIfComplete(h, days[days.length - 1]); }
+            };
+            if (next === 'clear') showConfirm('¿Vaciar todos los días de este mes para este hábito?', apply);
+            else apply();
+        }
+
+        // ---- Festejos: papelitos al completar una semana y animación especial al completar un mes ----
+        function celebrateIfComplete(h, iso) {
+            if (!h || !h.history || h.history[iso] !== 'done') return;
+            const d = new Date(iso + 'T12:00:00');
+            const y = d.getFullYear(), m = d.getMonth(), n = new Date(y, m + 1, 0).getDate();
+            const key = (yy, mm, dd) => `${yy}-${String(mm + 1).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+            if (!h.celebrated) h.celebrated = {};
+            let month = true;
+            for (let dd = 1; dd <= n; dd++) if (h.history[key(y, m, dd)] !== 'done') { month = false; break; }
+            const mKey = 'm' + key(y, m, 1).slice(0, 7);
+            if (month) { if (!h.celebrated[mKey]) { h.celebrated[mKey] = 1; celebrateMonth(h, d); } return; }
+            const dow = (d.getDay() + 6) % 7;
+            const ws = new Date(d); ws.setDate(d.getDate() - dow);
+            let week = true;
+            for (let i = 0; i < 7; i++) { const x = new Date(ws); x.setDate(ws.getDate() + i); if (h.history[localISO(x)] !== 'done') { week = false; break; } }
+            const wKey = 'w' + localISO(ws);
+            if (week && !h.celebrated[wKey]) { h.celebrated[wKey] = 1; triggerConfetti(); showToast('🔥 ¡Semana completa en ' + habitLabel(h) + '!'); }
+        }
+        function celebrateMonth(h, d) {
+            const old = document.getElementById('celebrateOverlay'); if (old) old.remove();
+            const mes = d.toLocaleDateString('es-ES', { month: 'long' });
+            const el = document.createElement('div');
+            el.id = 'celebrateOverlay';
+            el.innerHTML = `<div class="cel-rays"></div><div class="cel-card">
+                <div class="cel-trophy">🏆</div>
+                <div class="cel-title">¡Mes completo!</div>
+                <div class="cel-sub">Cumpliste <b>${escapeHTML(habitLabel(h))}</b> todos los días de ${mes}.</div>
+                <div class="cel-bonus">+50 🪙</div>
+                <button onclick="document.getElementById('celebrateOverlay').remove()">¡Genial!</button></div>`;
+            el.onclick = (e) => { if (e.target === el) el.remove(); };
+            document.body.appendChild(el);
+            awardCoins(50);
+            fireworks();
+            setTimeout(() => { const o = document.getElementById('celebrateOverlay'); if (o) o.classList.add('out'); setTimeout(() => o && o.remove(), 400); }, 6000);
+        }
+        // Fuegos artificiales de colores (se apagan solos al terminar)
+        function fireworks() {
+            const c = document.getElementById('confettiCanvas'), x = c.getContext('2d');
+            c.width = innerWidth; c.height = innerHeight;
+            const cols = ['#ffd60a', '#ff375f', '#30d158', '#0a84ff', '#bf5af2', '#ff9f0a', '#ffffff'];
+            const parts = [];
+            const burst = (bx, by) => { for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5; parts.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: cols[i % cols.length], l: 70 + Math.random() * 40 }); } };
+            for (let k = 0; k < 6; k++) setTimeout(() => burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.15 + Math.random() * 0.35)), k * 350);
+            let frames = 0;
+            (function loop() {
+                frames++;
+                x.clearRect(0, 0, c.width, c.height);
+                parts.forEach(p => { if (p.l > 0) { p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.vx *= 0.985; p.l--; x.globalAlpha = Math.min(1, p.l / 40); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3, 0, 7); x.fill(); } });
+                x.globalAlpha = 1;
+                if (frames < 60 * 4 || parts.some(p => p.l > 0)) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
+            })();
+        }
+
         function hdMonthMove(d) { hdMonth.setMonth(hdMonth.getMonth() + d); renderHabitDetail(); }
 
         // Un solo "escuchador" para todas las casillas (más liviano que uno por casilla)
@@ -2236,12 +2461,12 @@
                     if(stateToApply) h.history[loopIso] = stateToApply; else delete h.history[loopIso];
                     current.setDate(current.getDate() + 1); safety++;
                 }
-                if(stateToApply === 'done') { playSound(); triggerConfetti(); }
+                if(stateToApply === 'done') { playSound(); celebrateIfComplete(h, iso); }
             } else {
                 const curr = h.history[iso]; const nextState = getNext(curr);
                 if(nextState) h.history[iso] = nextState; else delete h.history[iso];
                 if(nextState === 'done') {
-                    playSound(); triggerConfetti();
+                    playSound(); celebrateIfComplete(h, iso);
                     // Premio una sola vez por hábito y día (antes se podía repetir tocando varias veces)
                     if (!h.rewarded) h.rewarded = {};
                     if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); growTrees(); }
@@ -2591,6 +2816,7 @@
                 tHtml = `<button onclick="${backFn}" style="margin-right:8px; color:var(--primary); display:flex; align-items:center; justify-content:center; padding:4px; border-radius:6px; transition:background 0.2s;" onmouseover="this.style.background='var(--bg-surface-hover)'" onmouseout="this.style.background='transparent'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button><span>${t}</span>`;
             }
             document.getElementById('gModalContent').classList.remove('modal-wide');
+            document.getElementById('gModalTitle').style.display = '';
             document.getElementById('gModalTitle').innerHTML=tHtml; 
             document.getElementById('gModalBody').innerHTML=c; 
             const el = document.getElementById('genericModal'); 
