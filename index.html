@@ -3406,7 +3406,7 @@
             g.petLog = (g.petLog || []).filter(e => e.d === today).concat({ d: today, id: treeKey(target), k: kind, shown: false }).slice(-40);
         }
         var petWalkRAF = null;
-        var SPOT_ACT = { lantern: ['✨', 'Mira la lámpara'], pond: ['🐟', 'Mira los peces'], fountain: ['💦', 'Toma agua'], rock: ['💤', 'Descansa'], flowers: ['🌸', 'Huele las flores'], incense: ['🙏', 'Medita'], bench: ['💤', 'Se sienta'], torii: ['⛩️', 'Visita el templo'] };
+        var SPOT_ACT = { lantern: ['✨', 'Mira la lámpara'], pond: ['🐟', 'Mira los peces'], fountain: ['💦', 'Toma agua'], rock: ['💤', 'Descansa'], flowers: ['🌸', 'Huele las flores'], incense: ['🙏', 'Medita'], bench: ['💤', 'Se sienta'], torii: ['⛩️', 'Visita el templo'], banco: ['😌', 'Se sienta en el banco'], pelota: ['⚽', 'Juega a la pelota'], casita: ['💤', 'Duerme la siesta'] };
         function callPet() {
             const z = gardenZone(); if (!window._pet) return;
             if (window._pet.zone === z) { window._pet.wait = 0; window._pet.target = null; window._pet.say = '❤️'; return; }
@@ -3432,7 +3432,7 @@
             const say = (txt, extra) => { bub.innerHTML = `<g class="pet-act"><text x="0" y="-78" font-size="30" text-anchor="middle">${txt}</text>${extra || ''}</g>`; setTimeout(() => { if (bub) bub.innerHTML = ''; }, 1800); };
             const showCare = k => say(k === 'agua' ? '🚿' : '🧪', k === 'agua' ? [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${(pet.dir > 0 ? 34 : -34) + i * 5 * pet.dir}" cy="-50" r="3" fill="#4fb3ff" style="--dd:${i * 0.15}s"/>`).join('') : '<text x="0" y="-108" font-size="16" text-anchor="middle" class="pet-plus">+</text>');
             const outside = t => { (window._gObs || []).forEach(o => { const ex = (t.x - o.x) / o.rx, ey = (t.y - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1.15) { const k = q > 0.001 ? q : 1, ux = q > 0.001 ? ex / k : 1, uy = q > 0.001 ? ey / k : 0.4; t.x = o.x + ux * o.rx * 1.25; t.y = o.y + Math.max(0.2, uy) * o.ry * 1.6; } }); t.y = Math.min(gy(1), Math.max(gy(0.02), t.y)); return t; };
-            const pick = () => { pick0(); if (pet.target && pet.target.leave === undefined) outside(pet.target); };
+            const pick = () => { pick0(); if (pet.target && pet.target.leave === undefined && !['banco', 'casita'].includes(pet.target.act)) outside(pet.target); };
             const pick0 = () => {
                 const trees = treesIn(zone);
                 const pend = (g.petLog || []).find(e => e.d === today && !e.shown && trees.some(o => treeKey(o.t) === e.id));
@@ -3444,7 +3444,14 @@
                     pet.target = { x: nz > zone ? W + 70 : -70, y: gy(0.7), leave: nz }; return;
                 }
                 const spots = window._gSpots || [], r = Math.random();
-                if (spots.length && r < 0.35) { const sp = spots[Math.floor(Math.random() * spots.length)]; pet.target = { x: sp.x + (sp.x > W / 2 ? -60 : 60), y: Math.min(gy(1), sp.y + 14), act: sp.kind }; }
+                if (spots.length && r < 0.4) {
+                    const night = new Date().getHours() >= 21 || new Date().getHours() < 7;
+                    const sp = (night && spots.find(x => x.kind === 'casita')) || spots[Math.floor(Math.random() * spots.length)];
+                    if (sp.kind === 'banco') pet.target = { x: sp.x, y: sp.y + 20, act: 'banco' };
+                    else if (sp.kind === 'casita') pet.target = { x: sp.x, y: sp.y + 22, act: 'casita' };
+                    else if (sp.kind === 'pelota') pet.target = { x: sp.x + (sp.x > pet.x ? -30 : 30), y: sp.y + 4, act: 'pelota' };
+                    else pet.target = { x: sp.x + (sp.x > W / 2 ? -60 : 60), y: Math.min(gy(1), sp.y + 14), act: sp.kind };
+                }
                 else if (trees.length && r < 0.7) pet.target = spot(trees[Math.floor(Math.random() * trees.length)]);
                 else pet.target = { x: W * (0.1 + Math.random() * 0.8), y: gy(0.25 + Math.random() * 0.7) };
             };
@@ -3474,17 +3481,32 @@
                                 pet.arrive = 0; pet.picks = 0; pet.wait = 0; chipTxt();
                             }
                             else if (t.ev) { pet.dir = t.x > W / 2 ? 1 : -1; showCare(t.ev.k); face(t.ev.k === 'agua' ? 'concentrado' : 'risa', 2000); t.ev.shown = true; saveData(); pet.wait = 120; }
+                            else if (t.act === 'banco') { const sp = (window._gSpots || []).find(x => x.kind === 'banco'); pet.x = sp.x; pet.y = sp.y + 6; pet.sit = 26; pet.dir = Math.random() < 0.5 ? 1 : -1; say('😌'); pet.wait = 360; face('sereno', 5000); setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 5900); }
+                            else if (t.act === 'casita') { const sp = (window._gSpots || []).find(x => x.kind === 'casita'); pet.hidden = true; pet.wait = 420; const hb = document.getElementById('gBall'); setTimeout(() => { if (window._pet) window._pet.hidden = false; }, 7000); const z = document.createElementNS('http://www.w3.org/2000/svg', 'g'); z.innerHTML = `<text x="${sp.x + 30}" y="${sp.y - 110}" font-size="22" font-weight="900" fill="#fff" class="pet-zzz">z z z</text>`; el.parentNode.appendChild(z); setTimeout(() => z.remove(), 7000); }
+                            else if (t.act === 'pelota') {
+                                const bp = window._ballPos, ball = document.getElementById('gBall'); face('risa', 1800); say('⚽');
+                                if (bp && ball) {
+                                    const fromX = W * bp.fx, fromY = gy(bp.fy);
+                                    const tgt = outside({ x: Math.max(W * 0.08, Math.min(W * 0.92, fromX + (fromX > pet.x ? 1 : -1) * (120 + Math.random() * 160))), y: gy(Math.max(0.2, Math.min(1, bp.fy + (Math.random() - 0.5) * 0.4))) });
+                                    let k = 0; const roll = () => { k++; const e = 1 - Math.pow(1 - k / 40, 3), x = fromX + (tgt.x - fromX) * e, y = fromY + (tgt.y - fromY) * e, f2 = (y - groundTop - 20) / (H - groundTop - 40);
+                                        ball.setAttribute('transform', `translate(${x.toFixed(1)},${(y - Math.sin(Math.PI * k / 40) * 30).toFixed(1)}) scale(${(0.62 + f2 * 0.55).toFixed(2)})`);
+                                        if (k < 40) requestAnimationFrame(roll); else { bp.fx = x / W; bp.fy = f2; const sp = (window._gSpots || []).find(x => x.kind === 'pelota'); if (sp) { sp.x = x; sp.y = y; } } };
+                                    roll();
+                                }
+                                pet.wait = 60; if (Math.random() < 0.6) pet.target = { x: W * 0.5, y: gy(0.8), act: 'pelota', chase: true };
+                            }
                             else if (t.act) {
                                 const a = SPOT_ACT[t.act] || ['👀']; pet.dir = t.x > W / 2 ? 1 : -1; say(a[0]);
                                 pet.wait = t.act === 'rock' || t.act === 'bench' || t.act === 'incense' ? 260 : 150;
                                 face({ lantern: 'curioso', pond: 'curioso', fountain: 'sereno', rock: 'dormido', bench: 'dormido', flowers: 'amor', incense: 'sereno', torii: 'sorpresa' }[t.act] || 'curioso', pet.wait * 16);
                             }
                             else { pet.wait = 70 + Math.random() * 150; if (Math.random() < 0.3) face(['guino', 'bostezo', 'risa', 'curioso', 'sorpresa'][Math.floor(Math.random() * 5)], 1800); }
-                            pet.target = null;
+                            if (!(pet.target && pet.target.chase && pet.target !== t)) pet.target = null;
+                            if (pet.target && pet.target.chase) { const sp = (window._gSpots || []).find(x => x.kind === 'pelota'); setTimeout(() => { if (window._pet && window._pet.target && window._pet.target.chase && sp) { const b = window._ballPos; window._pet.target = { x: W * b.fx + (W * b.fx > window._pet.x ? -30 : 30), y: gy(b.fy) + 4, act: 'pelota' }; } }, 1000); }
                         } else {
                             let nx = pet.x + dx / d * sp, ny = pet.y + dy / d * sp;
                             // Rodea las cosas en vez de pasarles por encima
-                            (window._gObs || []).forEach(o => { const ex = (nx - o.x) / o.rx, ey = (ny - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1 && q > 0.001) { nx = o.x + ex / q * o.rx * 1.01; ny = o.y + ey / q * o.ry * 1.01; } });
+                            (window._gObs || []).forEach(o => { if (Math.hypot(o.x - t.x, o.y - t.y) < 60 && ['banco', 'casita'].includes(t.act)) return; const ex = (nx - o.x) / o.rx, ey = (ny - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1 && q > 0.001) { nx = o.x + ex / q * o.rx * 1.01; ny = o.y + ey / q * o.ry * 1.01; } });
                             const moved = Math.hypot(nx - pet.x, ny - pet.y);
                             pet.stuck = moved < 0.35 ? (pet.stuck || 0) + 1 : 0;
                             if (pet.stuck > 50) { pet.target = null; pet.stuck = 0; pet.wait = 20; }
@@ -3497,7 +3519,8 @@
                 // Se dibuja detrás de lo que está más adelante y delante de lo que está atrás
                 if (frame % 8 === 0) { const svg = el.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > f) { before = o; break; } if (before ? el.nextSibling !== before : el !== svg.lastElementChild) svg.insertBefore(el, before); }
                 const sc = (0.62 + f * 0.55) * 1.35, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
-                el.setAttribute('transform', `translate(${pet.x.toFixed(1)},${(pet.y - hop).toFixed(1)}) scale(${sc.toFixed(3)})`);
+                el.style.opacity = pet.hidden ? '0' : '';
+                el.setAttribute('transform', `translate(${pet.x.toFixed(1)},${(pet.y - hop - (pet.sit || 0) * sc).toFixed(1)}) scale(${sc.toFixed(3)})`);
                 body.setAttribute('transform', `scale(${pet.dir},1)`);
                 petWalkRAF = requestAnimationFrame(step);
             };
@@ -6814,6 +6837,22 @@
                 <rect x="-13" y="-76" width="26" height="24" fill="#8b9095"/><rect x="-8" y="-72" width="16" height="15" fill="${night ? '#ffcf6b' : '#3e4246'}" class="${night ? 'lamp-flame' : ''}"/>
                 <path d="M-24,-76 L0,-92 L24,-76Z" fill="#a3a8ad"/><circle cx="0" cy="-95" r="4" fill="#a3a8ad"/>
                 ${night ? '<circle cx="0" cy="-64" r="46" fill="rgba(255,200,110,.25)" class="lamp-glow"/><circle cx="0" cy="-64" r="20" fill="rgba(255,220,140,.35)" class="lamp-glow"/>' : ''}</g>`;
+            if (id === 'banco') return `<g><ellipse cx="0" cy="4" rx="78" ry="9" fill="rgba(0,0,0,.18)"/>
+                <path d="M-62,2 L-54,-26 M-50,2 L-56,-26 M58,2 L52,-26 M46,2 L52,-26" stroke="#3d4a55" stroke-width="5" stroke-linecap="round"/>
+                <path d="M-58,-56 L-50,-24 M54,-56 L50,-24" stroke="#3d4a55" stroke-width="5" stroke-linecap="round"/>
+                ${[0, 1, 2].map(i => `<rect x="-72" y="${-30 + i * 5}" width="144" height="5" rx="2" fill="${['#c8873e', '#b87a35', '#d4954a'][i]}"/>`).join('')}
+                ${[0, 1, 2].map(i => `<rect x="-68" y="${-70 + i * 11}" width="136" height="8" rx="2.5" fill="${['#d4954a', '#c8873e', '#b87a35'][i]}"/>`).join('')}
+                <rect x="-68" y="-70" width="136" height="2.5" rx="1" fill="rgba(255,255,255,.25)"/></g>`;
+            if (id === 'pelota') return `<g><ellipse cx="0" cy="3" rx="16" ry="5" fill="rgba(0,0,0,.2)"/><circle cx="0" cy="-12" r="14" fill="#fff"/>
+                <path d="M0,-12 L0,-26 A14,14 0 0 1 12.1,-19 Z" fill="#ff3b30"/><path d="M0,-12 L12.1,-19 A14,14 0 0 1 12.1,-5 Z" fill="#ffcc00"/><path d="M0,-12 L12.1,-5 A14,14 0 0 1 0,2 Z" fill="#0a84ff"/>
+                <path d="M0,-12 L0,2 A14,14 0 0 1 -12.1,-5 Z" fill="#ff3b30"/><path d="M0,-12 L-12.1,-5 A14,14 0 0 1 -12.1,-19 Z" fill="#ffcc00"/><path d="M0,-12 L-12.1,-19 A14,14 0 0 1 0,-26 Z" fill="#0a84ff"/>
+                <circle cx="0" cy="-12" r="3" fill="#fff"/><circle cx="-5" cy="-19" r="3" fill="rgba(255,255,255,.55)"/></g>`;
+            if (id === 'casita') return `<g><ellipse cx="0" cy="4" rx="66" ry="10" fill="rgba(0,0,0,.18)"/>
+                <rect x="-48" y="-62" width="96" height="64" rx="4" fill="#d9a066"/><path d="M-48,-40 h96 M-48,-20 h96" stroke="rgba(0,0,0,.1)" stroke-width="2"/>
+                <path d="M-62,-58 L0,-104 L62,-58 Z" fill="#c0392b"/><path d="M-62,-58 L0,-104 L62,-58" fill="none" stroke="#8e2a20" stroke-width="5" stroke-linejoin="round"/>
+                <path d="M-20,2 V-30 A20,20 0 0 1 20,-30 V2 Z" fill="#3a2414"/>
+                <rect x="-22" y="-80" width="44" height="12" rx="3" fill="#fff8e1"/><text x="0" y="-71" font-size="9" font-weight="900" text-anchor="middle" fill="#8e2a20">${escapeHTML((state.settings.petName || 'MASCOTA').toUpperCase().slice(0, 8))}</text></g>`;
+            if (id === 'koi2' || id === 'koi3') { const ks = id === 'koi2' ? [KOI[3], KOI[4]] : [KOI[5], KOI[6]]; return `<g transform="translate(0,-40)"><ellipse rx="70" ry="34" fill="#3f86a8"/>${ks.map((k, i) => `<g transform="translate(${i ? 18 : -18},${i ? 10 : -10}) rotate(${i ? 200 : 20}) scale(1.6)">${koiShape(k)}</g>`).join('')}</g>`; }
             return '';
         }
 
@@ -6953,16 +6992,16 @@
             // Lugares con los que la mascota puede interactuar en esta zona
             const sp = (fx, fy, kind) => ({ x: W * fx, y: groundTop + 20 + fy * (H - groundTop - 40), kind });
             window._gSpots = zone === 0 ? [sp(0.9, 0.14, 'lantern')] : zone === 1 ? [sp(0.3, 0.5, 'pond'), sp(0.08, 0.17, 'lantern')] : [sp(0.5, 0.46, 'incense'), sp(0.78, 0.62, 'bench'), sp(0.22, 0.22, 'lantern'), sp(0.5, 0.1, 'torii')];
-            if (zone === 0) { const dp = { rock: [0.16, 0.57, 'rock'], fountain: [0.84, 0.47, 'fountain'], flowers: [0.62, 0.8, 'flowers'] }; (g.ownedDecos || []).forEach(id => { if (dp[id]) window._gSpots.push(sp(dp[id][0], dp[id][1], dp[id][2])); }); }
+            if (zone === 0) { const dp = { rock: [0.16, 0.57, 'rock'], fountain: [0.84, 0.47, 'fountain'], flowers: [0.62, 0.8, 'flowers'], banco: [0.38, 0.88, 'banco'], casita: [0.06, 0.3, 'casita'] }; (g.ownedDecos || []).forEach(id => { if (dp[id]) window._gSpots.push(sp(dp[id][0], dp[id][1], dp[id][2])); }); }
             // Lo que la mascota no puede atravesar (la base de cada cosa, como una elipse)
             const ob = (fx, fy, rx, ry) => ({ x: W * fx, y: groundTop + 20 + fy * (H - groundTop - 40), rx, ry });
             window._gObs = zone === 0 ? [ob(0.9, 0.12, 30, 12)] : zone === 1 ? [ob(0.3, 0.45, 200, 58), ob(0.08, 0.15, 30, 12)] : [ob(0.43, 0.05, 22, 10), ob(0.57, 0.05, 22, 10), ob(0.5, 0.42, 48, 18), ob(0.78, 0.6, 80, 20), ob(0.22, 0.2, 30, 12), ob(0.78, 0.2, 30, 12)];
-            if (zone === 0) { const dz = { rock: [0.16, 0.55, 80, 22], fountain: [0.84, 0.45, 75, 24], flowers: [0.62, 0.78, 70, 20] }; (g.ownedDecos || []).forEach(id => { const d = dz[id]; if (d) { const sc = 0.75 + d[1] * 0.6; window._gObs.push(ob(d[0], d[1], d[2] * sc, d[3] * sc)); } }); }
+            if (zone === 0) { const dz = { rock: [0.16, 0.55, 80, 22], fountain: [0.84, 0.45, 75, 24], flowers: [0.62, 0.78, 70, 20], banco: [0.38, 0.86, 70, 10], casita: [0.06, 0.28, 66, 16] }; (g.ownedDecos || []).forEach(id => { const d = dz[id]; if (d) { const sc = 0.75 + d[1] * 0.6; window._gObs.push(ob(d[0], d[1], d[2] * sc, d[3] * sc)); } }); }
             const at = (fx, fy, sc, inner) => ({ y: fy, html: `<g transform="translate(${W * fx},${groundTop + 20 + fy * (H - groundTop - 40)}) scale(${sc})">${inner}</g>` });
             if (zone === 0) objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', lit)}</g>` });
             if (zone === 1) { objs.push(at(0.3, 0.45, 1.25, zonePond(sky.night))); objs.push(at(0.08, 0.15, 0.85, decoSVG('lantern', lit))); }
             if (zone === 2) { objs.push(at(0.5, 0.05, 1.4, zoneTorii())); objs.push(at(0.78, 0.6, 1.1, zoneBench())); objs.push(at(0.5, 0.42, 1.3, zoneIncense())); objs.push(at(0.22, 0.2, 0.85, decoSVG('lantern', lit))); objs.push(at(0.78, 0.2, 0.85, decoSVG('lantern', lit))); }
-            const decoPos = { rock: [0.16, 0.55], fountain: [0.84, 0.45], flowers: [0.62, 0.78] };
+            const decoPos = { rock: [0.16, 0.55], fountain: [0.84, 0.45], flowers: [0.62, 0.78], banco: [0.38, 0.88], casita: [0.06, 0.3] };
             if (zone === 0) (g.ownedDecos || []).forEach(id => {
                 const p = decoPos[id]; if (!p) return;
                 const sc = 0.75 + p[1] * 0.6;
@@ -6984,6 +7023,11 @@
                 </g>` });
             });
             objs.sort((a, b) => a.y - b.y).forEach(o => s += `<g class="zobj" data-f="${o.y}">${o.html}</g>`);
+            if (zone === 0 && (g.ownedDecos || []).includes('pelota')) {
+                const bp = window._ballPos || (window._ballPos = { fx: 0.5, fy: 0.92 });
+                s += `<g id="gBall" pointer-events="none" transform="translate(${(W * bp.fx).toFixed(1)},${(groundTop + 20 + bp.fy * (H - groundTop - 40)).toFixed(1)}) scale(${(0.62 + bp.fy * 0.55).toFixed(2)})">${decoSVG('pelota')}</g>`;
+                window._gSpots.push({ x: W * bp.fx, y: groundTop + 20 + bp.fy * (H - groundTop - 40), kind: 'pelota' });
+            }
             s += `<g id="gPet" pointer-events="none"><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
             // Pájaros de día / luciérnagas de noche
@@ -7056,7 +7100,7 @@
         function zonePond(night) {
             return `<g><ellipse cx="0" cy="0" rx="150" ry="40" fill="#8b8f86"/><ellipse cx="0" cy="-2" rx="140" ry="34" fill="${night ? '#1d3550' : '#3f86a8'}"/>
                 <ellipse cx="-30" cy="-10" rx="70" ry="10" fill="rgba(255,255,255,${night ? .08 : .22})"/>
-                <g class="koi-fish" data-k="0"></g><g class="koi-fish" data-k="1"></g><g class="koi-fish" data-k="2"></g>
+                ${(() => { const own = gardenData().ownedDecos || [], n = [0, 1, 2].concat(own.includes('koi2') ? [3, 4] : [], own.includes('koi3') ? [5, 6] : []); return n.map(i => `<g class="koi-fish" data-k="${i}"></g>`).join(''); })()}
                 <g transform="translate(60,8)"><ellipse rx="16" ry="5" fill="#4d9a49"/><path d="M0,0 L16,-2 L14,3Z" fill="${night ? '#1d3550' : '#3f86a8'}"/><circle cx="-4" cy="-3" r="3.5" fill="#ffc0d8"/></g>
                 <g transform="translate(-75,12)"><ellipse rx="13" ry="4" fill="#4d9a49"/></g>
                 <ellipse cx="-160" cy="18" rx="22" ry="10" fill="#80858b"/><ellipse cx="150" cy="22" rx="18" ry="8" fill="#8b9095"/></g>`;
@@ -7126,7 +7170,11 @@
         var KOI = [
             { body: '#ff7a3d', spot: '#ffffff', r: 92, speed: 0.33, phase: 0 },
             { body: '#ffffff', spot: '#ff5a3d', r: 70, speed: -0.26, phase: 2.2 },
-            { body: '#ffb03d', spot: '#2b2b2b', r: 110, speed: 0.21, phase: 4.1 }
+            { body: '#ffb03d', spot: '#2b2b2b', r: 110, speed: 0.21, phase: 4.1 },
+            { body: '#ff4d4d', spot: '#ffffff', r: 58, speed: 0.4, phase: 1.1 },
+            { body: '#f5f5f5', spot: '#ffb03d', r: 100, speed: -0.3, phase: 3.3 },
+            { body: '#ffd43b', spot: '#ffe98a', r: 82, speed: -0.37, phase: 5.2 },
+            { body: '#2b2b2b', spot: '#ff7a3d', r: 120, speed: 0.25, phase: 0.7 }
         ];
         function koiShape(k) {
             // dibujado visto desde arriba, mirando hacia la derecha
@@ -7285,7 +7333,12 @@
             decoraciones: [
                 { id: 'flowers',  name: 'Azaleas',            price: 50,  desc: 'Arbusto con flores rosadas' },
                 { id: 'rock',     name: 'Piedras zen',        price: 80,  desc: 'Piedras apiladas con ondas en la arena' },
-                { id: 'fountain', name: 'Fuente de bambú',    price: 200, desc: 'Agua que cae sobre una piedra' }
+                { id: 'fountain', name: 'Fuente de bambú',    price: 200, desc: 'Agua que cae sobre una piedra' },
+                { id: 'banco',    name: 'Banco de plaza',     price: 150, desc: 'Patio · Tu mascota se sienta a descansar' },
+                { id: 'pelota',   name: 'Pelota',             price: 60,  desc: 'Patio · Tu mascota juega a la pelota' },
+                { id: 'casita',   name: 'Casita',             price: 250, desc: 'Patio · Tu mascota entra a dormir la siesta' },
+                { id: 'koi2',     name: '2 peces koi más',    price: 120, desc: 'Estanque · Más peces nadando' },
+                { id: 'koi3',     name: 'Koi dorado y negro', price: 220, desc: 'Estanque · Dos koi especiales' }
             ],
             fondos: [
                 { id: 'default',   name: 'Jardín zen', price: 0,   desc: 'Arena rastrillada y musgo' },
