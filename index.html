@@ -1219,6 +1219,21 @@
             .hub-dot { width: 7px; height: 7px; }
             .hub-cat { font-size: 0.56rem; padding-left: 15px; }
         }
+
+        /* Widgets: ✕ para quitar, arrastrar para ordenar, notas largas más anchas */
+        .w-x { position: absolute; top: 7px; right: 7px; z-index: 6; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: rgba(0,0,0,.45); color: #fff; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s, background .15s; border: 0.5px solid rgba(255,255,255,.25); }
+        .ios-widget-card:hover .w-x, .w-x.confirm { opacity: 1; }
+        @media (hover: none) { .w-x { opacity: .75; } }
+        .w-x:hover { background: rgba(0,0,0,.7); }
+        .w-x.confirm { background: var(--danger, #ef4444); border-color: transparent; }
+        .ios-widget-card[data-wid] { touch-action: pan-x; user-select: none; -webkit-user-select: none; }
+        .ios-widget-card.w-dragging { transition: none !important; z-index: 20; box-shadow: 0 14px 34px rgba(0,0,0,.5) !important; cursor: grabbing; opacity: .95; }
+        #bottomDashboard.w-sorting { scroll-snap-type: none; }
+        #bottomDashboard.w-sorting .ios-widget-card:not(.w-dragging) { transition: transform .2s; }
+        .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
+        .w-note.wide .note-text { -webkit-line-clamp: 7; }
+        /* PC: el panel de widgets abierto más chico */
+        @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -3364,7 +3379,7 @@
                         <div class="tk-box"><div class="tk-loading">Cargando…</div></div>
                     </div>`;
                 case 'note': return `
-                    <div class="ios-widget-card w-note" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
+                    <div class="ios-widget-card w-note ${((w.cfg && w.cfg.text) || '').length > 70 ? 'wide' : ''}" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
                         <div class="note-text">${escapeHTML((w.cfg && w.cfg.text) || '') || '<span style="opacity:.6">Tocá para escribir una nota o frase…</span>'}</div>
                     </div>`;
                 case 'stats': return `
@@ -3396,7 +3411,8 @@
             const box = document.getElementById('bottomDashboard');
             if (!box) return;
             box.innerHTML = getWidgets().map(widgetHTML).join('') +
-                `<div class="ios-widget-card w-add" onclick="openWidgetManager()" title="Agregar o quitar widgets"><div class="w-add-plus">+</div><div class="w-add-txt">Widgets</div></div>`;
+                `<div class="ios-widget-card w-add" onclick="openWidgetManager()" title="Agregar un widget"><div class="w-add-plus">+</div><div class="w-add-txt">Agregar</div></div>`;
+            box.querySelectorAll('.ios-widget-card[data-wid]').forEach(c => c.insertAdjacentHTML('beforeend', `<button class="w-x" onclick="widgetX(event, this, '${c.dataset.wid}')" title="Quitar widget" aria-label="Quitar widget">✕</button>`));
             if (typeof updatePomoDisplay === 'function' && document.getElementById('pomoTime')) updatePomoDisplay();
             if (typeof updateStatsCard === 'function') updateStatsCard();
             if (widgetsLoaded) refreshWidgets();
@@ -3410,23 +3426,9 @@
                 const T = WIDGET_TYPES[t], off = !T.multi && has(t);
                 return `<button class="wm-add ${off ? 'off' : ''}" ${off ? 'disabled' : ''} onclick="addWidget('${t}')"><span class="wm-ico">${T.icon}</span><span>${T.name}</span>${off ? '<small>Ya está</small>' : ''}</button>`;
             }).join('');
-            const rows = list.map((w, i) => {
-                const T = WIDGET_TYPES[w.type] || { name: w.type, icon: '▫️' };
-                let extra = '';
-                if (w.type === 'ticker') extra = (w.cfg && w.cfg.sym) || '';
-                if (w.type === 'weather') extra = (w.cfg && w.cfg.loc && w.cfg.loc.name) || '';
-                if (w.type === 'note') extra = ((w.cfg && w.cfg.text) || '').slice(0, 24);
-                if (w.type === 'water') { const c = healthCfg(w); extra = c.mode === 'rotate' ? c.tips.length + ' tarjetas pasando' : (HEALTH_TIPS.find(x => x.k === c.tip) || {}).t || ''; }
-                return `<div class="wm-row"><span class="wm-ico">${T.icon}</span><span class="wm-name">${T.name}${extra ? ' <small>· ' + escapeHTML(extra) + '</small>' : ''}</span>
-                    <button class="wm-btn" ${i === 0 ? 'disabled' : ''} onclick="moveWidget('${w.id}',-1)" title="Mover antes">◀</button>
-                    <button class="wm-btn" ${i === list.length - 1 ? 'disabled' : ''} onclick="moveWidget('${w.id}',1)" title="Mover después">▶</button>
-                    <button class="wm-btn danger" onclick="removeWidget('${w.id}')" title="Quitar">✕</button></div>`;
-            }).join('') || '<div style="color:var(--text-muted); font-size:0.85rem;">No tenés widgets.</div>';
-            openGenericModal('Widgets', `
-                <div class="input-label" style="margin-bottom:8px;">Agregar</div>
+            openGenericModal('Agregar widget', `
                 <div class="wm-grid">${addGrid}</div>
-                <div class="input-label" style="margin:18px 0 8px;">Tus widgets</div>
-                <div class="wm-list">${rows}</div>
+                <p class="hl-help" style="margin:14px 0 0;">Para ordenarlos, arrastralos (en el celular, mantenelos apretados y arrastrá). Para quitar uno, tocá la ✕ de su esquina.</p>
             `);
         }
         function addWidget(type) {
@@ -3446,13 +3448,86 @@
         function removeWidget(wid) {
             const list = getWidgets(); const i = list.findIndex(w => w.id === wid); if (i < 0) return;
             if (list[i].type === 'pomodoro' && isPomoRunning) { clearInterval(pomoInterval); isPomoRunning = false; }
-            list.splice(i, 1); saveData(); renderWidgets(); openWidgetManager();
+            list.splice(i, 1); saveData(); renderWidgets();
         }
-        function moveWidget(wid, dir) {
-            const list = getWidgets(); const i = list.findIndex(w => w.id === wid); const j = i + dir;
-            if (i < 0 || j < 0 || j >= list.length) return;
-            [list[i], list[j]] = [list[j], list[i]]; saveData(); renderWidgets(); openWidgetManager();
+        // ✕ de la esquina: el primer toque pregunta, el segundo quita (así no se borra por accidente)
+        function widgetX(e, btn, wid) {
+            e.stopPropagation();
+            if (!btn.classList.contains('confirm')) {
+                btn.classList.add('confirm'); btn.textContent = '¿Quitar?';
+                clearTimeout(btn._t); btn._t = setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = '✕'; }, 3000);
+                return;
+            }
+            const T = WIDGET_TYPES[(findWidget(wid) || {}).type] || {};
+            removeWidget(wid); showToast((T.icon || '') + ' Widget quitado');
         }
+        // Arrastrar para ordenar (mouse: arrastrar; celular: mantener apretado y arrastrar)
+        (function () {
+            let drag = null, noClick = false;
+            const box = () => document.getElementById('bottomDashboard');
+            function start(x) {
+                const c = drag.card, r = c.getBoundingClientRect();
+                drag.on = true; drag.z = r.width / c.offsetWidth || 1; drag.grab = x - r.left; drag.tx = 0;
+                c.classList.add('w-dragging'); box().classList.add('w-sorting');
+                if (navigator.vibrate && drag.touch) navigator.vibrate(15);
+            }
+            function place(x) {
+                const c = drag.card, b = box();
+                const natural = c.getBoundingClientRect().left - drag.tx * drag.z;
+                drag.tx = (x - drag.grab - natural) / drag.z;
+                c.style.transform = `translateX(${drag.tx}px) scale(1.04)`;
+                const others = [...b.querySelectorAll('.ios-widget-card[data-wid]')].filter(o => o !== c);
+                for (const o of others) {
+                    const r = o.getBoundingClientRect();
+                    if (x > r.left && x < r.right) {
+                        const before = x < r.left + r.width / 2;
+                        if (before && o.previousElementSibling !== c) o.before(c);
+                        else if (!before && o.nextElementSibling !== c) o.after(c);
+                        else break;
+                        const nat = c.getBoundingClientRect().left - drag.tx * drag.z;
+                        drag.tx = (x - drag.grab - nat) / drag.z;
+                        c.style.transform = `translateX(${drag.tx}px) scale(1.04)`;
+                        break;
+                    }
+                }
+                const br = b.getBoundingClientRect();
+                if (x < br.left + 40) b.scrollLeft -= 10; else if (x > br.right - 40) b.scrollLeft += 10;
+            }
+            function end() {
+                if (!drag) return;
+                clearTimeout(drag.timer);
+                if (drag.on) {
+                    const c = drag.card; c.classList.remove('w-dragging'); c.style.transform = ''; box().classList.remove('w-sorting');
+                    const order = [...box().querySelectorAll('.ios-widget-card[data-wid]')].map(o => o.dataset.wid);
+                    const list = getWidgets(), before = list.map(w => w.id).join();
+                    list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+                    if (list.map(w => w.id).join() !== before) saveData();
+                    noClick = true; setTimeout(() => noClick = false, 50);
+                }
+                drag = null;
+            }
+            document.addEventListener('pointerdown', e => {
+                const card = e.target.closest('#bottomDashboard .ios-widget-card[data-wid]');
+                if (!card || e.target.closest('.w-x') || e.button > 0) return;
+                drag = { card, x0: e.clientX, y0: e.clientY, on: false, touch: e.pointerType !== 'mouse' };
+                if (drag.touch) { const x = e.clientX; drag.timer = setTimeout(() => { if (drag && !drag.on) { drag.lastX = x; start(x); } }, 380); }
+            });
+            document.addEventListener('pointermove', e => {
+                if (!drag) return;
+                const dist = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
+                if (!drag.on) {
+                    if (drag.touch) { if (dist > 8) { clearTimeout(drag.timer); drag = null; } return; }
+                    if (dist < 6) return;
+                    start(drag.x0);
+                }
+                e.preventDefault(); place(e.clientX);
+            });
+            document.addEventListener('touchmove', e => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
+            document.addEventListener('pointerup', end);
+            document.addEventListener('pointercancel', () => { if (drag && !drag.on) { clearTimeout(drag.timer); drag = null; } else end(); });
+            document.addEventListener('click', e => { if (noClick && e.target.closest('#bottomDashboard')) { e.stopPropagation(); e.preventDefault(); } }, true);
+            document.addEventListener('contextmenu', e => { if (e.target.closest('#bottomDashboard .ios-widget-card')) e.preventDefault(); });
+        })();
 
         // Se cargan recién cuando se abren los widgets (así la app arranca más rápido)
         function loadWidgetsOnce() {
