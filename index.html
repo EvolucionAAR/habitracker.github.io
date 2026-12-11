@@ -1559,6 +1559,9 @@
         .lg-gtitle i { width: 10px; height: 10px; border-radius: 99px; }
         .lg-gtitle span { font-size: 0.72rem; padding: 1px 8px; border-radius: 99px; background: var(--bg-surface-hover); color: var(--text-muted); }
         @media (max-width: 520px) { .lg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+        .pet-chip { cursor: pointer; border: none; }
+        .pet-chip:hover { filter: brightness(1.15); }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -3387,46 +3390,76 @@
             g.petLog = (g.petLog || []).filter(e => e.d === today).concat({ d: today, id: treeKey(target), k: kind, shown: false }).slice(-40);
         }
         var petWalkRAF = null;
+        var SPOT_ACT = { lantern: ['✨', 'Mira la lámpara'], pond: ['🐟', 'Mira los peces'], fountain: ['💦', 'Toma agua'], rock: ['💤', 'Descansa'], flowers: ['🌸', 'Huele las flores'], incense: ['🙏', 'Medita'], bench: ['💤', 'Se sienta'], torii: ['⛩️', 'Visita el templo'] };
+        function callPet() {
+            const z = gardenZone(); if (!window._pet) return;
+            if (window._pet.zone === z) { window._pet.wait = 0; window._pet.target = null; window._pet.say = '❤️'; return; }
+            const pt = window._pet; pt.fromRight = pt.zone > z; pt.zone = z; pt.x = pt.fromRight ? (pt.W || 1000) + 60 : -60; pt.arrive = 0; pt.target = null; pt.wait = 0; pt.picks = 0; pt.say = '❤️';
+            const chip = document.getElementById('petChip'); if (chip) chip.textContent = '🐾 Tu mascota está acá';
+        }
         function startPetWalk(W, H, groundTop, zone) {
             cancelAnimationFrame(petWalkRAF);
-            const el = document.getElementById('gPet'), body = document.getElementById('gPetBody'), bub = document.getElementById('gPetBub');
+            const el = document.getElementById('gPet'), body = document.getElementById('gPetBody'), bub = document.getElementById('gPetBub'), chip = document.getElementById('petChip');
             if (!el) return;
             const g = gardenData(), P = petState(), today = localISO(new Date());
-            const trees = g.trees.map((t, i) => ({ t, i })).filter(o => (o.t.zone || 0) === zone);
             const gy = f => groundTop + 20 + f * (H - groundTop - 40);
+            // Estado que sobrevive a los redibujos (tocar un árbol ya no la resetea)
+            let pet = window._pet;
+            if (!pet) pet = window._pet = { zone, x: W * 0.12, y: gy(0.78), dir: 1, wait: 30, target: null, picks: 0, arrive: 0 };
+            pet.W = W; pet.H = H;
+            const treesIn = z => g.trees.map((t, i) => ({ t, i })).filter(o => (o.t.zone || 0) === z);
             const spot = o => { const tx = (o.t.x !== undefined ? o.t.x : 10 + (o.i / Math.max(g.trees.length - 1, 1)) * 80) / 100 * W; const ty = o.t.y !== undefined ? o.t.y : 0.55; return { x: tx + (tx > W / 2 ? -55 : 55), y: gy(Math.min(1, ty + 0.04)) }; };
-            const cur = { x: W * 0.12, y: gy(0.78), dir: 1 };
-            const queue = (g.petLog || []).filter(e => e.d === today && !e.shown && trees.some(o => treeKey(o.t) === e.id));
-            let target = null, wait = 40, frame = 0;
+            const chipTxt = () => { if (chip) chip.textContent = P.stage === 0 ? '🥚 Tu mascota todavía es un huevo' : pet.zone === gardenZone() ? '🐾 Tu mascota está acá' : `🐾 Está en ${ZONE_NAMES[pet.zone]} · Llamar`; };
+            chipTxt();
+            const say = (txt, extra) => { bub.innerHTML = `<g class="pet-act"><text x="0" y="-78" font-size="30" text-anchor="middle">${txt}</text>${extra || ''}</g>`; setTimeout(() => { if (bub) bub.innerHTML = ''; }, 1800); };
+            const showCare = k => say(k === 'agua' ? '🚿' : '🧪', k === 'agua' ? [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${(pet.dir > 0 ? 34 : -34) + i * 5 * pet.dir}" cy="-50" r="3" fill="#4fb3ff" style="--dd:${i * 0.15}s"/>`).join('') : '<text x="0" y="-108" font-size="16" text-anchor="middle" class="pet-plus">+</text>');
             const pick = () => {
-                if (queue.length) { const e = queue.shift(), o = trees.find(o => treeKey(o.t) === e.id); target = Object.assign(spot(o), { ev: e }); }
-                else if (trees.length && Math.random() < 0.7) target = spot(trees[Math.floor(Math.random() * trees.length)]);
-                else target = { x: W * (0.1 + Math.random() * 0.8), y: gy(0.25 + Math.random() * 0.7) };
+                const trees = treesIn(zone);
+                const pend = (g.petLog || []).find(e => e.d === today && !e.shown && trees.some(o => treeKey(o.t) === e.id));
+                if (pend) { const o = trees.find(o => treeKey(o.t) === pend.id); pet.target = Object.assign(spot(o), { ev: pend }); return; }
+                pet.picks++;
+                // A veces se va a otra parte del jardín
+                if (pet.picks > 5 && Math.random() < 0.25) {
+                    const nz = zone === 0 ? 1 : zone === ZONE_NAMES.length - 1 ? zone - 1 : (Math.random() < 0.5 ? zone - 1 : zone + 1);
+                    pet.target = { x: nz > zone ? W + 70 : -70, y: gy(0.7), leave: nz }; return;
+                }
+                const spots = window._gSpots || [], r = Math.random();
+                if (spots.length && r < 0.35) { const sp = spots[Math.floor(Math.random() * spots.length)]; pet.target = { x: sp.x + (sp.x > W / 2 ? -60 : 60), y: Math.min(gy(1), sp.y + 14), act: sp.kind }; }
+                else if (trees.length && r < 0.7) pet.target = spot(trees[Math.floor(Math.random() * trees.length)]);
+                else pet.target = { x: W * (0.1 + Math.random() * 0.8), y: gy(0.25 + Math.random() * 0.7) };
             };
-            const showBub = k => {
-                bub.innerHTML = `<g class="pet-act"><text x="0" y="-78" font-size="30" text-anchor="middle">${k === 'agua' ? '🚿' : '🧪'}</text>${k === 'agua' ? [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${(cur.dir > 0 ? 34 : -34) + i * 5 * cur.dir}" cy="-50" r="3" fill="#4fb3ff" style="--dd:${i * 0.15}s"/>`).join('') : '<text x="0" y="-108" font-size="16" text-anchor="middle" class="pet-plus">+</text>'}</g>`;
-                setTimeout(() => { if (bub) bub.innerHTML = ''; }, 1800);
-            };
+            let frame = 0;
             const step = () => {
                 if (!document.body.contains(el)) return;
                 frame++;
+                const here = pet.zone === zone;
+                if (!here) {
+                    el.style.display = 'none';
+                    // De vez en cuando vuelve sola a la zona que estás mirando
+                    if (P.stage > 0 && ++pet.arrive > 600 && Math.random() < 0.004) { pet.fromRight = pet.zone > zone; pet.zone = zone; pet.x = pet.fromRight ? W + 60 : -60; pet.y = gy(0.7); pet.target = null; pet.wait = 0; pet.picks = 0; chipTxt(); }
+                    petWalkRAF = requestAnimationFrame(step); return;
+                }
+                el.style.display = '';
+                if (pet.say) { say(pet.say); pet.say = null; }
                 if (P.stage > 0) {
-                    if (wait > 0) wait--;
+                    if (pet.wait > 0) pet.wait--;
                     else {
-                        if (!target) pick();
-                        const dx = target.x - cur.x, dy = target.y - cur.y, d = Math.hypot(dx, dy), sp = 1.5;
+                        if (!pet.target) pick();
+                        const t = pet.target, dx = t.x - pet.x, dy = t.y - pet.y, d = Math.hypot(dx, dy), sp = 1.5;
                         if (d <= sp) {
-                            cur.x = target.x; cur.y = target.y;
-                            if (target.ev) { cur.dir = target.x > W / 2 ? 1 : -1; showBub(target.ev.k); target.ev.shown = true; saveData(); wait = 120; }
-                            else wait = 70 + Math.random() * 150;
-                            target = null;
-                        } else { cur.x += dx / d * sp; cur.y += dy / d * sp; if (Math.abs(dx) > 1) cur.dir = dx < 0 ? -1 : 1; }
+                            pet.x = t.x; pet.y = t.y;
+                            if (t.leave !== undefined) { pet.zone = t.leave; pet.fromRight = t.leave < zone; pet.arrive = 0; pet.picks = 0; chipTxt(); }
+                            else if (t.ev) { pet.dir = t.x > W / 2 ? 1 : -1; showCare(t.ev.k); t.ev.shown = true; saveData(); pet.wait = 120; }
+                            else if (t.act) { const a = SPOT_ACT[t.act] || ['👀']; pet.dir = t.x > W / 2 ? 1 : -1; say(a[0]); pet.wait = t.act === 'rock' || t.act === 'bench' || t.act === 'incense' ? 260 : 150; }
+                            else pet.wait = 70 + Math.random() * 150;
+                            pet.target = null;
+                        } else { pet.x += dx / d * sp; pet.y += dy / d * sp; if (Math.abs(dx) > 1) pet.dir = dx < 0 ? -1 : 1; }
                     }
                 }
-                const f = Math.max(0, Math.min(1, (cur.y - groundTop - 20) / (H - groundTop - 40)));
-                const sc = (0.62 + f * 0.55) * 1.35, hop = (P.stage > 0 && wait <= 0 && target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
-                el.setAttribute('transform', `translate(${cur.x.toFixed(1)},${(cur.y - hop).toFixed(1)}) scale(${sc.toFixed(3)})`);
-                body.setAttribute('transform', `scale(${cur.dir},1)`);
+                const f = Math.max(0, Math.min(1, (pet.y - groundTop - 20) / (H - groundTop - 40)));
+                const sc = (0.62 + f * 0.55) * 1.35, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
+                el.setAttribute('transform', `translate(${pet.x.toFixed(1)},${(pet.y - hop).toFixed(1)}) scale(${sc.toFixed(3)})`);
+                body.setAttribute('transform', `scale(${pet.dir},1)`);
                 petWalkRAF = requestAnimationFrame(step);
             };
             step();
@@ -5292,6 +5325,7 @@
                 renderTienda();
             } else if (type === 'jardin') {
                 title.innerText = 'Jardín';
+                window._pet = null; // al entrar, la mascota sale a saludarte
                 renderJardin();
             } else if (type === 'logros') {
                 title.innerText = 'Logros';
@@ -6814,6 +6848,10 @@
 
             // Objetos (árboles + decos) ordenados por profundidad
             const objs = [];
+            // Lugares con los que la mascota puede interactuar en esta zona
+            const sp = (fx, fy, kind) => ({ x: W * fx, y: groundTop + 20 + fy * (H - groundTop - 40), kind });
+            window._gSpots = zone === 0 ? [sp(0.9, 0.14, 'lantern')] : zone === 1 ? [sp(0.3, 0.5, 'pond'), sp(0.08, 0.17, 'lantern')] : [sp(0.5, 0.46, 'incense'), sp(0.78, 0.62, 'bench'), sp(0.22, 0.22, 'lantern'), sp(0.5, 0.1, 'torii')];
+            if (zone === 0) { const dp = { rock: [0.16, 0.57, 'rock'], fountain: [0.84, 0.47, 'fountain'], flowers: [0.62, 0.8, 'flowers'] }; (g.ownedDecos || []).forEach(id => { if (dp[id]) window._gSpots.push(sp(dp[id][0], dp[id][1], dp[id][2])); }); }
             const at = (fx, fy, sc, inner) => ({ y: fy, html: `<g transform="translate(${W * fx},${groundTop + 20 + fy * (H - groundTop - 40)}) scale(${sc})">${inner}</g>` });
             if (zone === 0) objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', lit)}</g>` });
             if (zone === 1) { objs.push(at(0.3, 0.45, 1.25, zonePond(sky.night))); objs.push(at(0.08, 0.15, 0.85, decoSVG('lantern', lit))); }
@@ -6863,6 +6901,7 @@
                         <span class="zen-chip">🪙 ${coins}</span>
                         <span class="zen-chip">${ZONE_NAMES[zone]} · ${zoneCount(zone)} / ${MAX_TREES}</span>
                         <span class="zen-chip">${sky.label}</span>
+                        <button class="zen-chip pet-chip" id="petChip" onclick="callPet()" title="Llamar a la mascota a esta parte del jardín">🐾 …</button>
                     </div>
                     <button class="zen-arrow left" ${zone === 0 ? 'disabled' : ''} onclick="changeGardenZone(-1)" aria-label="Zona anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
                     <button class="zen-arrow right" ${zone === ZONE_NAMES.length - 1 ? 'disabled' : ''} onclick="changeGardenZone(1)" aria-label="Zona siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
