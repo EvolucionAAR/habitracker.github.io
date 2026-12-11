@@ -1131,7 +1131,7 @@
         .hd-streakchip { text-transform: none; letter-spacing: 0; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
         .hd-qtybar { margin: 8px 0 6px; }
 
-        .hd-progress { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); }
+        .hd-progress { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); }
         .hd-progress span { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
         .hd-progress b { font-size: 0.95rem; font-weight: 800; color: var(--text-main); min-width: 40px; text-align: right; }
         .hd-progbar, .hc-progbar { height: 8px; border-radius: 99px; background: var(--bg-surface-hover); overflow: hidden; }
@@ -1375,6 +1375,26 @@
         .yr-nav { display: flex; align-items: center; gap: 6px; }
         .yr-arrow { width: 28px; height: 28px; border-radius: 99px; color: var(--text-muted); font-size: 1.2rem; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
         .yr-arrow:hover { background: var(--bg-surface-hover); color: var(--text-main); }
+
+        /* Progreso: aclaración de días */
+        .hd-sofar { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+        .hd-sofar b { color: var(--text-main); }
+        /* Tabla: columna de resumen */
+        @media (min-width: 900px) { .sticky-col-right { width: 108px; } }
+        .tb-sum { flex-direction: column; gap: 3px; padding: 4px 8px !important; }
+        .tb-sum b { font-size: 0.8rem; font-weight: 800; color: var(--text-main); line-height: 1; }
+        .tb-sum small { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.1; }
+        .tb-bar { width: 100%; max-width: 80px; height: 4px; border-radius: 99px; background: var(--bg-surface-hover); overflow: hidden; }
+        .tb-bar i { display: block; height: 100%; border-radius: 99px; }
+        /* Cartel LED */
+        .led { position: relative; flex-shrink: 0; height: 26px; overflow: hidden; background: #0b0604; border-bottom: 0.5px solid var(--border-color); display: flex; align-items: center; }
+        .led-track { display: flex; white-space: nowrap; animation: ledScroll 40s linear infinite; will-change: transform; }
+        .led:hover .led-track { animation-play-state: paused; }
+        .led-track span { padding-right: 0; font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: #ff6a1f; text-shadow: 0 0 4px rgba(255,106,31,.9), 0 0 10px rgba(255,80,20,.45); }
+        .led-sep { color: #ffb02e; margin: 0 22px; font-weight: 900; }
+        .led::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, transparent 0.9px, rgba(11,6,4,.92) 1.35px); background-size: 3px 3px; }
+        .led::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #0b0604, transparent 4%, transparent 96%, #0b0604); }
+        @keyframes ledScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -1468,6 +1488,7 @@
         <button id="viewToggleBtn" class="view-toggle" onclick="toggleViewMode()"></button>
     </div>
 
+    <div id="ledTicker" class="led" title="Tu resumen del día"><div class="led-track"></div></div>
     <main id="mainContent">
         <div id="todaysHubContainer" style="display: none; padding: 14px 16px 10px; flex-shrink: 0; background: var(--bg-surface); border-bottom: 0.5px solid var(--border-color); box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 25;">
             <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main); display: flex; align-items: center; justify-content: space-between;">
@@ -2286,7 +2307,7 @@
                 const sep = isWeekEnd ? 'week-separator' : '';
                 headerHTML += `<div class="day-header ${iso===todayISO?'today':''} ${sep}"><span>${d.toLocaleDateString('es-ES',{weekday:'narrow'})}</span><span style="font-weight:700;">${i}</span></div>`;
             }
-            headerHTML += `</div><div class="sticky-col-right grid-header-cell">%</div></div>`;
+            headerHTML += `</div><div class="sticky-col-right grid-header-cell tb-sumh">Mes</div></div>`;
             headerContainer.innerHTML = headerHTML;
 
             const activeHabits = state.habits.filter(h => !h.archived);
@@ -2397,7 +2418,10 @@
                         }
                         
                         const pct = validDaysInMonth === 0 ? 0 : Math.round((checks/validDaysInMonth)*100);
-                        cells += `</div><div class="sticky-col-right grid-header-cell">${pct}%</div>`;
+                        const sub = isQty(h)
+                            ? `${fmtNum(qtySum(h, `${year}-${String(month + 1).padStart(2, '0')}-01`, `${year}-${String(month + 1).padStart(2, '0')}-31`))} · año ${fmtNum(qtySum(h, `${year}-01-01`, `${year}-12-31`))}`
+                            : (() => { const st = habitStreak(h); return st ? `🔥 ${fmtNum(st)} ${st === 1 ? 'día' : 'días'}` : ''; })();
+                        cells += `</div><div class="sticky-col-right grid-header-cell tb-sum" title="${isQty(h) ? 'Total del mes · total del año' : 'Racha actual'}"><b>${pct}%</b><div class="tb-bar"><i style="width:${pct}%; background:${(h.category && h.category.color) || 'var(--primary)'}"></i></div>${sub ? `<small>${sub}</small>` : ''}</div>`;
                         row.innerHTML = cells;
                         grid.appendChild(row);
                     });
@@ -2409,7 +2433,7 @@
             setTimeout(syncHeaderWidth, 0);
             updateStatsCard();
             renderHub();
-            renderCards();
+            renderCards(); renderLed();
         }
 
         // ================= VISTA TARJETAS =================
@@ -2473,8 +2497,16 @@
                 b = qtySum(h, `${py}-${p2(pm + 1)}-01`, `${py}-${p2(pm + 1)}-${p2(lastP)}`);
                 txt = `${pName}${cur ? ' al día ' + upTo : ''}: <b>${fmtNum(b)}</b>${unit ? ' ' + unit : ''}`;
             } else {
-                a = monthProgress(h, y, m, upTo); b = monthProgress(h, py, pm, upTo);
-                txt = `${pName}${cur ? ' al día ' + upTo : ''}: <b>${b}%</b>`;
+                if (cur) {
+                    // Mismo número de días en los dos meses: se comparan los días cumplidos, no el % (los meses tienen distinto largo)
+                    const cnt = (yy, mm, lim) => { let c = 0; for (let d = 1; d <= lim; d++) { const st = (h.history || {})[`${yy}-${p2(mm + 1)}-${p2(d)}`]; if (st === 'done' || st === 'skip') c++; } return c; };
+                    const ca = cnt(y, m, upTo), cb = cnt(py, pm, lastP);
+                    a = Math.round(ca / upTo * 100); b = Math.round(cb / lastP * 100);
+                    txt = `${pName} al día ${upTo}: <b>${cb} de ${lastP}</b> días`;
+                } else {
+                    a = monthProgress(h, y, m); b = monthProgress(h, py, pm);
+                    txt = `${pName}: <b>${b}%</b>`;
+                }
             }
             let chip;
             if (!b && !a) chip = `<i class="hd-delta eq">Sin datos</i>`;
@@ -2484,6 +2516,18 @@
                 chip = d > 0 ? `<i class="hd-delta up">▲ ${d}% mejor</i>` : d < 0 ? `<i class="hd-delta down">▼ ${-d}% peor</i>` : `<i class="hd-delta eq">= Igual</i>`;
             }
             return `<div class="hd-compare" title="${cur ? 'Se compara con el mes anterior hasta el mismo día, para que sea justo' : 'Comparado con el mes anterior completo'}"><span>vs ${txt}</span>${chip}</div>`;
+        }
+        // Primer día de la racha actual
+        function streakStartISO(h) {
+            const hist = h.history || {}, d = new Date();
+            if (!hist[localISO(d)]) d.setDate(d.getDate() - 1);
+            let first = null;
+            for (let k = 0; k < 3660; k++) {
+                const st = hist[localISO(d)];
+                if (st === 'done' || st === 'skip') first = localISO(d); else break;
+                d.setDate(d.getDate() - 1);
+            }
+            return first;
         }
         function habitBestStreak(h) {
             const keys = Object.keys(h.history || {}).filter(k => h.history[k]).sort();
@@ -2566,6 +2610,8 @@
             const body = document.getElementById('habitDetailBody');
             const h = state.habits.find(x => x.id === hdId);
             if (!body || !h) return;
+            // Si el contador automático arrancó después de que empezó la racha, se cuenta desde la racha
+            if (h.autoDone && !isQty(h)) { const ss = streakStartISO(h); if (ss && (!h.autoSince || ss < h.autoSince)) { h.autoSince = ss; saveData(); } }
             const todayISO = localISO(new Date());
             const st = h.history ? h.history[todayISO] : null;
             const total = Object.values(h.history || {}).filter(v => v === 'done').length;
@@ -2647,10 +2693,10 @@
                 </div>
                 <div class="hd-cal">${cal}</div>
                 <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div></div>
-                ${(() => { const pr = monthProgress(h, y, m); return `<div class="hd-progress" title="(Cumplidos + salteados) ÷ días del mes"><span>Progreso del mes</span><div class="hd-progbar"><div style="width:${pr}%"></div></div><b>${pr}%</b></div>`; })()}
+                ${(() => { const pr = monthProgress(h, y, m); return `<div class="hd-progress" title="(Cumplidos + salteados) ÷ días del mes"><span>Progreso del mes</span><div class="hd-progbar"><div style="width:${pr}%"></div></div>${(() => { const nw = new Date(); if (y !== nw.getFullYear() || m !== nw.getMonth()) return ''; let c = 0; for (let d = 1; d <= nw.getDate(); d++) { const st = (h.history || {})[`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`]; if (st === 'done' || st === 'skip') c++; } return `<small class="hd-sofar" title="Días cumplidos hasta hoy. El % es sobre los ${new Date(y, m + 1, 0).getDate()} días del mes.">${c}/${nw.getDate()} días</small>`; })()}<b>${pr}%</b></div>`; })()}
                 ${hdCompareHTML(h, y, m, qty, unit)}
                 ${qty ? `<div class="hd-monthtotal">Total del mes: <b>${fmtNum(qtySum(h, `${y}-${String(m + 1).padStart(2, '0')}-01`, `${y}-${String(m + 1).padStart(2, '0')}-31`))}</b> ${unit}</div>` : hdMonthButton(h)}
-                <p class="hd-help">${qty ? 'Tocá un día para anotar o cambiar su estado.<br>Verde: meta cumplida · Rojo: fallado o por debajo.' : 'Tocá un día para cambiar su estado.<br><b>Shift + clic</b> marca varios días seguidos.'}</p>
+                <p class="hd-help">${qty ? 'Tocá un día para anotar · Verde: meta cumplida · Rojo: fallado o por debajo' : 'Tocá un día para cambiar su estado · <b>Shift + clic</b> marca varios'}</p>
                 </div><div class="hd-notes">${hdNotesHTML(h)}</div><div class="hd-setwrap">
                 <div class="hd-label">Ajustes</div>
                 <div class="hd-set">
@@ -2834,7 +2880,7 @@
         function hdSetField(f, v) { const h = hdHabit(); if (!h) return; h[f] = v; saveData(); renderCalendar(); renderHabitDetail(); }
         function hdSetAuto(on) {
             const h = hdHabit(); if (!h) return;
-            if (on && !h.autoDone) h.autoSince = localISO(new Date());
+            if (on && !h.autoDone) h.autoSince = streakStartISO(h) || localISO(new Date()); // cuenta desde que empezó la racha
             h.autoDone = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
             showToast(on ? '🔁 Contador automático activado' : 'Contador automático desactivado');
         }
@@ -3023,7 +3069,7 @@
             const cellOf = (e) => e.target.closest && e.target.closest('.cell-btn[data-h]');
             const habitOf = (c) => state.habits.find(x => String(x.id) === c.dataset.h);
             container.addEventListener('click', e => { const c = cellOf(e); if (c) { const h = habitOf(c); if (h) { if (isQty(h)) openHabitDetail(h.id, c.dataset.d); else toggleDay(h.id, c.dataset.d, e); } } });
-            container.addEventListener('contextmenu', e => { const c = cellOf(e); if (c) { const h = habitOf(c); if (h) openNoteModal(h.id, c.dataset.d, e); } });
+            container.addEventListener('contextmenu', e => { const c = cellOf(e); if (c) { e.preventDefault(); const h = habitOf(c); if (h) openHabitDetail(h.id, c.dataset.d); } });
             container.addEventListener('mouseover', e => {
                 const c = cellOf(e); if (!c || c.contains(e.relatedTarget)) return;
                 const h = habitOf(c); const note = h && h.notes ? h.notes[c.dataset.d] : '';
@@ -3118,6 +3164,37 @@
             saveData(); renderCalendar();
         }
 
+        // Cartel LED que va pasando info de tus hábitos
+        var ledLast = '';
+        function renderLed() {
+            const box = document.getElementById('ledTicker'); if (!box) return;
+            const act = (state.habits || []).filter(h => !h.archived);
+            if (!act.length || state.settings.hideLed) { box.style.display = 'none'; return; }
+            box.style.display = '';
+            const now = new Date(), t = localISO(now), y = now.getFullYear(), m = now.getMonth(), p2 = n => String(n).padStart(2, '0');
+            const doneToday = h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) : (h.history || {})[t] === 'done';
+            const ok = act.filter(doneToday), miss = act.filter(h => !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]));
+            const msgs = [];
+            msgs.push(ok.length === act.length ? '🎉 ¡Hoy cumpliste todos tus hábitos!' : `✅ Hoy vas ${ok.length} de ${act.length} hábitos` + (miss.length ? ` · Te faltan: ${miss.slice(0, 4).map(h => habitLabel(h)).join(', ')}` : ''));
+            act.filter(isQty).forEach(h => {
+                const u = h.unit || '', mo = qtySum(h, `${y}-${p2(m + 1)}-01`, `${y}-${p2(m + 1)}-31`), yr = qtySum(h, `${y}-01-01`, `${y}-12-31`);
+                if (mo || yr) msgs.push(`💪 Este mes hiciste ${fmtNum(mo)} ${u} · En el año ${fmtNum(yr)} ${u}`.replace(/\s+·/, ' ·').trim());
+            });
+            const best = act.filter(h => !isQty(h)).map(h => [h, habitStreak(h)]).sort((a, b) => b[1] - a[1])[0];
+            if (best && best[1] > 1) msgs.push(`🔥 Tu mejor racha: ${habitLabel(best[0])} con ${fmtNum(best[1])} días seguidos`);
+            const goals = [7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000];
+            act.forEach(h => { const st = habitStreak(h), g = goals.find(x => x > st); if (st && g && g - st <= 3) msgs.push(`🏁 En ${g - st} ${g - st === 1 ? 'día' : 'días'} llegás a ${g} días de ${habitLabel(h)}`); });
+            const avg = Math.round(act.reduce((a, h) => a + monthProgress(h, y, m), 0) / act.length);
+            msgs.push(`📈 Progreso general de ${now.toLocaleDateString('es-ES', { month: 'long' })}: ${avg}%`);
+            const frases = ['No te rindas, seguí avanzando', 'Un día más es un día ganado', 'Lo que hacés hoy es lo que sos mañana', 'La constancia le gana al talento', 'Pequeños pasos, grandes cambios', 'Hacelo aunque no tengas ganas'];
+            msgs.push('💡 ' + frases[(now.getDate() + now.getMonth()) % frases.length]);
+            const txt = msgs.map(escapeHTML).join('<b class="led-sep">✦</b>');
+            if (txt === ledLast) return; ledLast = txt;
+            const track = box.querySelector('.led-track');
+            track.innerHTML = `<span>${txt}<b class="led-sep">✦</b></span><span aria-hidden="true">${txt}<b class="led-sep">✦</b></span>`;
+            requestAnimationFrame(() => { const w = track.firstElementChild.offsetWidth; track.style.animationDuration = Math.max(15, w / 70) + 's'; });
+        }
+        setInterval(() => { if (!document.hidden) renderLed(); }, 60000);
         function changeYear(d) { state.viewDate.setDate(1); state.viewDate.setFullYear(state.viewDate.getFullYear() + d); renderCalendar(); }
         function changeMonth(d) { state.viewDate.setMonth(state.viewDate.getMonth()+d); renderCalendar(); }
 
