@@ -1238,6 +1238,13 @@
         .w-note.two { flex-direction: row; align-items: center; gap: 12px; }
         .w-note.two .note-text { flex: 1; min-width: 0; font-size: 0.8rem; -webkit-line-clamp: 8; }
         .note-sep { border: none; width: 1px; align-self: stretch; margin: 6px 0; background: var(--border-color); }
+
+        .hd-motiv { flex: 1; min-width: 0; text-align: center; font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 99px; margin: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: hdMotivIn .5s ease; }
+        .hd-motiv.go { color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+        .hd-motiv.ok { color: var(--success); background: color-mix(in srgb, var(--success) 15%, transparent); }
+        .hd-motiv.soft { color: var(--text-muted); background: var(--bg-body); }
+        @keyframes hdMotivIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        @media (max-width: 899px) { .hd-head { flex-wrap: wrap; } .hd-motiv { order: 9; flex-basis: 100%; margin: 2px 0 0; white-space: normal; } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2451,6 +2458,7 @@
                         <div class="hd-title" id="hdTitleRow"><span>${escapeHTML(habitLabel(h))}</span><button onclick="hdEditTitle()" title="Editar nombre">✏️</button></div>
                         <button class="hd-cat" onclick="hdPickCategory()" title="Cambiar categoría"><i style="background:${cat.color || 'var(--text-muted)'}"></i>${escapeHTML(catTxt)} <b>›</b></button>
                     </div>
+                    ${(() => { const t = hdMotivation(h); return t ? `<div class="hd-motiv ${t[1]}">${t[0]}</div>` : ''; })()}
                     <div class="hd-headbtns">
                         <button onclick="hdArchive()" title="${h.archived ? 'Volver a mostrarlo' : 'Ocultarlo sin borrar su historial'}">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
                         <button class="danger" onclick="hdDelete()" title="Borrar el hábito y su historial">🗑️ Eliminar</button>
@@ -2693,6 +2701,41 @@
             h.autoDone = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
             showToast(on ? '🔁 Contador automático activado' : 'Contador automático desactivado');
         }
+        // Cartelito para motivar según cómo vas hoy
+        function hdMotivation(h) {
+            if (h.archived) return null;
+            const today = localISO(new Date()), streak = habitStreak(h), st = (h.history || {})[today];
+            if (isQty(h)) {
+                const v = qtyGet(h, today), g = Math.max(1, +h.goal || 1), u = h.unit ? ' ' + escapeHTML(h.unit) : '';
+                if (st === 'fail') return ['🌱 Un mal día no borra tu progreso. Mañana se sigue', 'soft'];
+                if (st === 'skip') return ['😌 Día de descanso. Mañana seguimos', 'soft'];
+                if (v >= g) return [v > g ? `🏆 ¡Superaste la meta por ${fmtNum(v - g)}${u}!` : '🏆 ¡Meta de hoy cumplida! Seguí así', 'ok'];
+                if (v > 0) return [`💪 Te faltan ${fmtNum(g - v)}${u} para la meta de hoy`, 'go'];
+                return [streak > 0 ? `🔥 Llevás ${streak} ${streak === 1 ? 'día' : 'días'} seguidos: ¡no cortes la racha hoy!` : `🚀 Hoy tocan ${fmtNum(g)}${u}. ¡Arrancá!`, 'go'];
+            }
+            if (st === 'done') return [streak >= 7 ? `🏆 ¡${streak} días seguidos! Sos imparable` : '✅ ¡Bien! Hoy ya cumpliste', 'ok'];
+            if (st === 'fail') return ['🌱 Un mal día no borra tu progreso. Mañana se sigue', 'soft'];
+            if (st === 'skip') return ['😌 Día de descanso. Mañana seguimos', 'soft'];
+            return [streak > 0 ? `🔥 Racha de ${streak} ${streak === 1 ? 'día' : 'días'}: ¡marcá hoy y no la cortes!` : '🚀 Cada racha empieza con un día. ¡Empezá hoy!', 'go'];
+        }
+        // Tecla ESC: cierra lo que esté abierto arriba de todo
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const t = e.target;
+            if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.getAttribute('onkeydown') && /Escape/.test(t.getAttribute('onkeydown'))) return; // ese campo ya maneja su ESC
+            const open = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none'; };
+            if (open('confirmModal')) closeConfirm();
+            else if (open('noteModal')) closeNoteModal();
+            else if (open('genericModal')) closeGenericModal();
+            else if (open('adminPanel')) closeAdminPanel();
+            else if (open('newHabitModal')) window.toggleNewHabit(false);
+            else if (window._plantSheet) togglePlantSheet(false);
+            else if (open('menuOverlay')) window.toggleMenu(false);
+            else if (open('customSectionOverlay')) closeSection();
+            else return;
+            e.preventDefault();
+            if (t && t.blur) t.blur();
+        });
         function hdSetSince(v) {
             const h = hdHabit(); if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
             const today = localISO(new Date());
