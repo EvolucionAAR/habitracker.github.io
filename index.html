@@ -3468,7 +3468,11 @@
                         const t = pet.target, dx = t.x - pet.x, dy = t.y - pet.y, d = Math.hypot(dx, dy), sp = 1.5;
                         if (d <= sp) {
                             pet.x = t.x; pet.y = t.y;
-                            if (t.leave !== undefined) { pet.zone = t.leave; pet.fromRight = t.leave < zone; pet.arrive = 0; pet.picks = 0; chipTxt(); }
+                            if (t.leave !== undefined) {
+                                // Sale por un costado y entra a la zona vecina por el costado opuesto
+                                pet.fromRight = t.leave < zone; pet.zone = t.leave; pet.x = pet.fromRight ? W + 60 : -60; pet.y = gy(0.7);
+                                pet.arrive = 0; pet.picks = 0; pet.wait = 0; chipTxt();
+                            }
                             else if (t.ev) { pet.dir = t.x > W / 2 ? 1 : -1; showCare(t.ev.k); face(t.ev.k === 'agua' ? 'concentrado' : 'risa', 2000); t.ev.shown = true; saveData(); pet.wait = 120; }
                             else if (t.act) {
                                 const a = SPOT_ACT[t.act] || ['👀']; pet.dir = t.x > W / 2 ? 1 : -1; say(a[0]);
