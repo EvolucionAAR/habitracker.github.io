@@ -2476,19 +2476,21 @@
         }
         function hdNotesHTML(h) {
             hdMigrateBenefits(h);
-            const tab = hdNotesTab || (h.benefits.length || !h.description ? 'ben' : 'desc');
+            // Cada hábito recuerda la pestaña que dejaste elegida
+            const tab = h.notesTab || (h.benefits.length || !h.description ? 'ben' : 'desc');
             const list = h.benefits.map((b, i) => `<li id="hdBen_${i}"><i></i><span onclick="hdEditBenefit(${i})" title="Tocá para editar">${escapeHTML(b)}</span><button onclick="hdEditBenefit(${i})" title="Editar">✏️</button><button class="del" onclick="hdDelBenefit(${i})" title="Quitar">✕</button></li>`).join('');
-            return `<div class="hd-ntabs"><button class="${tab === 'desc' ? 'on' : ''}" onclick="hdNotesTab='desc'; renderHabitDetail()">📝 Descripción</button><button class="${tab === 'ben' ? 'on' : ''}" onclick="hdNotesTab='ben'; renderHabitDetail()">⭐ Beneficios${h.benefits.length ? ' (' + h.benefits.length + ')' : ''}</button></div>
+            return `<div class="hd-ntabs"><button class="${tab === 'desc' ? 'on' : ''}" onclick="hdSetNotesTab('desc')">📝 Descripción</button><button class="${tab === 'ben' ? 'on' : ''}" onclick="hdSetNotesTab('ben')">⭐ Beneficios${h.benefits.length ? ' (' + h.benefits.length + ')' : ''}</button></div>
                 ${tab === 'desc'
                     ? `<textarea class="modern-input hd-desc" placeholder="¿De qué se trata este hábito? ¿Por qué lo hacés?" onchange="hdSetDesc(this.value)">${escapeHTML(h.description || '')}</textarea>`
                     : `<ul class="hd-ben">${list || '<li class="empty">Todavía no agregaste beneficios.</li>'}</ul>
                        <div class="hd-benadd"><input id="hdBenInput" class="modern-input" placeholder="Agregar un beneficio…" onkeydown="if(event.key==='Enter') hdAddBenefit()"><button onclick="hdAddBenefit()" aria-label="Agregar">+</button></div>`}`;
         }
+        function hdSetNotesTab(t) { const h = hdHabit(); if (!h || h.notesTab === t) return; h.notesTab = t; saveData(); renderHabitDetail(); }
         function hdSetDesc(v) { const h = hdHabit(); if (!h) return; h.description = v; saveData(); showToast('Descripción guardada'); }
         function hdAddBenefit() {
             const h = hdHabit(), i = document.getElementById('hdBenInput'); if (!h || !i) return;
             const v = i.value.trim(); if (!v) return;
-            hdMigrateBenefits(h); h.benefits.push(v); saveData(); hdNotesTab = 'ben'; renderHabitDetail();
+            hdMigrateBenefits(h); h.benefits.push(v); h.notesTab = 'ben'; saveData(); renderHabitDetail();
             setTimeout(() => { const n = document.getElementById('hdBenInput'); if (n) n.focus(); }, 0);
         }
         function hdEditBenefit(idx) {
