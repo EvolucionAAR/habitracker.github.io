@@ -1387,12 +1387,12 @@
         .tb-bar { width: 100%; max-width: 80px; height: 4px; border-radius: 99px; background: var(--bg-surface-hover); overflow: hidden; }
         .tb-bar i { display: block; height: 100%; border-radius: 99px; }
         /* Cartel LED */
-        .led { position: relative; flex-shrink: 0; height: 26px; overflow: hidden; background: #0b0604; border-bottom: 0.5px solid var(--border-color); display: flex; align-items: center; }
+        .led { position: relative; flex-shrink: 0; height: 30px; overflow: hidden; background: #0b0604; border-bottom: 0.5px solid var(--border-color); display: flex; align-items: center; }
         .led-track { display: flex; white-space: nowrap; animation: ledScroll 40s linear infinite; will-change: transform; }
         .led:hover .led-track { animation-play-state: paused; }
-        .led-track span { padding-right: 0; font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: #ff6a1f; text-shadow: 0 0 4px rgba(255,106,31,.9), 0 0 10px rgba(255,80,20,.45); }
+        .led-track span { padding-right: 0; font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #ff8a3d; text-shadow: 0 0 6px rgba(255,120,40,.55); }
         .led-sep { color: #ffb02e; margin: 0 22px; font-weight: 900; }
-        .led::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, transparent 0.9px, rgba(11,6,4,.92) 1.35px); background-size: 3px 3px; }
+        .led::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, transparent 1.05px, rgba(11,6,4,.5) 1.45px); background-size: 3px 3px; }
         .led::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #0b0604, transparent 4%, transparent 96%, #0b0604); }
         @keyframes ledScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     </style>
