@@ -1288,6 +1288,77 @@
             .date-bar { padding: 5px 12px; }
             .view-toggle { padding: 4px 10px; }
         }
+
+        /* Ticker con varios activos */
+        .tk-box.tk-rot { padding: 0; }
+        .tk-slide { position: absolute; inset: 0; padding: 14px 14px 0; display: flex; flex-direction: column; opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s; }
+        .tk-slide.on { opacity: 1; transform: none; z-index: 2; }
+        .tk-slide.out { opacity: 0; transform: translateY(-14px); }
+        .tk-box .hl-dots { bottom: 5px; }
+        .tk-chip-on { background: var(--primary) !important; color: var(--on-primary, #fff) !important; border-color: var(--primary) !important; }
+        .tk-mine { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .tk-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 11px; border-radius: 99px; background: var(--bg-body); border: 0.5px solid var(--border-color); font-weight: 800; font-size: 0.78rem; color: var(--text-main); }
+        .tk-tag button { width: 18px; height: 18px; border-radius: 99px; font-size: 0.6rem; color: var(--text-muted); background: var(--bg-surface-hover); }
+        .tk-tag button:hover { color: var(--danger); }
+        /* Pomodoro en el banner: estado */
+        .bchip .pst { font-size: 0.65rem; width: 18px; height: 18px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-body); color: var(--text-muted); }
+        .bchip .pst.run { background: #30d158; color: #fff; animation: pstPulse 1.4s ease-in-out infinite; }
+        @keyframes pstPulse { 50% { box-shadow: 0 0 0 4px rgba(48,209,88,.25); } }
+        /* Pronóstico del clima */
+        #gModalContent.modal-wx { max-width: 560px; width: 94vw; }
+        .wxd-loading { text-align: center; padding: 30px 10px; color: var(--text-muted); font-weight: 600; }
+        .wxd-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #3a78ad, #5f9fd0); }
+        .wxd-hero.night { background: linear-gradient(135deg, #141e46, #3a4a8c); }
+        .wxd-big { display: flex; align-items: center; gap: 12px; }
+        .wxd-big i { font-style: normal; font-size: 3rem; line-height: 1; }
+        .wxd-big b { display: block; font-size: 2.6rem; font-weight: 800; line-height: 1; }
+        .wxd-big span { font-size: 0.85rem; opacity: .9; font-weight: 600; }
+        .wxd-side { text-align: right; font-size: 0.8rem; font-weight: 600; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+        .wxd-loc { color: #fff; font-weight: 800; font-size: 0.85rem; }
+        .wxd-loc u { font-size: 0.7rem; opacity: .8; margin-left: 4px; }
+        .wxd-tip { margin: 10px 0; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--text-main); font-size: 0.82rem; font-weight: 600; text-align: center; }
+        .wxd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .wxd-grid div { background: var(--bg-body); border: 0.5px solid var(--border-color); border-radius: 12px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
+        .wxd-grid i { font-style: normal; font-size: 1.15rem; grid-row: span 2; }
+        .wxd-grid span { font-size: 0.66rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+        .wxd-grid b { font-size: 0.85rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wxd-hours { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+        .wxd-h { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); }
+        .wxd-h span { font-size: 0.66rem; color: var(--text-muted); font-weight: 700; }
+        .wxd-h i { font-style: normal; font-size: 1.1rem; }
+        .wxd-h b { font-size: 0.85rem; color: var(--text-main); }
+        .wxd-h small { font-size: 0.6rem; color: #4aa8ff; font-weight: 700; }
+        .wxd-days { display: flex; flex-direction: column; gap: 2px; }
+        .wxd-d { display: grid; grid-template-columns: 78px 26px 46px 30px 1fr 30px; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 0.5px solid var(--border-color); font-size: 0.82rem; }
+        .wxd-d:last-child { border-bottom: none; }
+        .wxd-dn { font-weight: 700; color: var(--text-main); text-transform: capitalize; }
+        .wxd-d i { font-style: normal; font-size: 1.1rem; text-align: center; }
+        .wxd-d small { font-size: 0.68rem; color: #4aa8ff; font-weight: 700; }
+        .wxd-d b { color: var(--text-main); text-align: right; }
+        .wxd-d .wxd-lo { color: var(--text-muted); }
+        .wxd-bar { position: relative; height: 6px; border-radius: 99px; background: var(--bg-surface-hover); }
+        .wxd-bar div { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #4aa8ff, #ffb340); }
+        @media (max-width: 520px) { .wxd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wxd-hours { grid-template-columns: repeat(4, minmax(0, 1fr)); } .wxd-d { grid-template-columns: 68px 24px 40px 26px 1fr 26px; gap: 5px; } }
+
+        /* Encabezado del hábito alineado con las columnas de abajo; calendario con contorno */
+        .hd-idbox { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+        .hd-calbox { border: 1px solid var(--border-color); border-radius: 16px; padding: 10px 10px 8px; }
+        .hd-calbox .hd-legend { margin-top: 8px; }
+        @media (min-width: 1150px) {
+            .hd-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.05fr); column-gap: var(--hdgap, 22px); padding-right: 0; }
+            .hd-motiv { margin: 0; }
+            .hd-headbtns { justify-self: end; margin-right: 34px; }
+        }
+
+        @media (min-width: 900px) {
+            .hd-calbox .hd-day { height: 28px; }
+            .hd-calbox { padding: 8px 8px 6px; }
+            .hd-calbox .hd-monthbar button { width: 30px; height: 30px; }
+            #gModalContent.modal-wx { max-width: 900px; }
+            .wxd-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+            .wxd-dlabel { margin-top: 0 !important; }
+            .wxd-d { padding: 6px 4px; }
+        }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2497,13 +2568,13 @@
             const isCurMonth = y === new Date().getFullYear() && m === new Date().getMonth();
             const cat = h.category || {};
             const catTxt = (cat.name || 'Sin categoría') + (h.subcategory ? ' · ' + h.subcategory : '');
-            body.innerHTML = `<div class="hd-head">
+            body.innerHTML = `<div class="hd-head"><div class="hd-idbox">
                     <button class="hd-icon" onclick="hdPickIcon()" title="Cambiar ícono">${escapeHTML(habitIcon(h))}<span>✎</span></button>
                     <div class="hd-titlebox">
                         <div class="hd-title" id="hdTitleRow"><span>${escapeHTML(habitLabel(h))}</span><button onclick="hdEditTitle()" title="Editar nombre">✏️</button></div>
                         <button class="hd-cat" onclick="hdPickCategory()" title="Cambiar categoría"><i style="background:${cat.color || 'var(--text-muted)'}"></i>${escapeHTML(catTxt)} <b>›</b></button>
                     </div>
-                    ${hdMotivHTML(h)}
+                    </div>${hdMotivHTML(h)}
                     <div class="hd-headbtns">
                         <button onclick="hdArchive()" title="${h.archived ? 'Volver a mostrarlo' : 'Ocultarlo sin borrar su historial'}">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
                         <button class="danger" onclick="hdDelete()" title="Borrar el hábito y su historial">🗑️ Eliminar</button>
@@ -2548,13 +2619,13 @@
                     <button class="${st === 'skip' ? 'on skip' : ''}" onclick="hdSetToday('skip', event)">– Saltear</button>
                 </div>`}
                 </div><div class="hd-right">
-                <div class="hd-monthbar">
+                <div class="hd-calbox"><div class="hd-monthbar">
                     <button onclick="hdMonthMove(-1)" aria-label="Mes anterior">‹</button>
                     <span>${monthName}</span>
                     <button onclick="hdMonthMove(1)" ${isCurMonth ? 'disabled' : ''} aria-label="Mes siguiente">›</button>
                 </div>
                 <div class="hd-cal">${cal}</div>
-                <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div>
+                <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div></div>
                 ${(() => { const pr = monthProgress(h, y, m); return `<div class="hd-progress" title="(Cumplidos + salteados) ÷ días del mes"><span>Progreso del mes</span><div class="hd-progbar"><div style="width:${pr}%"></div></div><b>${pr}%</b></div>`; })()}
                 ${hdCompareHTML(h, y, m, qty, unit)}
                 ${qty ? `<div class="hd-monthtotal">Total del mes: <b>${fmtNum(qtySum(h, `${y}-${String(m + 1).padStart(2, '0')}-01`, `${y}-${String(m + 1).padStart(2, '0')}-31`))}</b> ${unit}</div>` : hdMonthButton(h)}
@@ -3365,7 +3436,7 @@
             if(backFn) {
                 tHtml = `<button onclick="${backFn}" style="margin-right:8px; color:var(--primary); display:flex; align-items:center; justify-content:center; padding:4px; border-radius:6px; transition:background 0.2s;" onmouseover="this.style.background='var(--bg-surface-hover)'" onmouseout="this.style.background='transparent'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button><span>${t}</span>`;
             }
-            document.getElementById('gModalContent').classList.remove('modal-wide');
+            document.getElementById('gModalContent').classList.remove('modal-wide', 'modal-wx');
             document.getElementById('gModalTitle').style.display = '';
             document.getElementById('gModalTitle').innerHTML=tHtml; 
             document.getElementById('gModalBody').innerHTML=c; 
@@ -3492,7 +3563,7 @@
             const id = w.id;
             switch (w.type) {
                 case 'weather': return `
-                    <div class="ios-widget-card w-weather" data-wid="${id}" onclick="openWeatherPicker('${id}')" title="Tocá para elegir la ciudad">
+                    <div class="ios-widget-card w-weather" data-wid="${id}" onclick="openWeatherDetail('${id}')" title="Tocá para ver el pronóstico">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                             <div>
                                 <div class="wx-temp">--°</div>
@@ -3614,10 +3685,11 @@
                 const w = findWidget(ch.dataset.wid) || {}; let h = '';
                 if (w.type === 'weather') h = `<i>${escapeHTML(q('.wx-icon'))}</i><b>${escapeHTML(q('.wx-temp'))}</b><small>${escapeHTML(q('.wx-loc').split(',')[0])}</small>`;
                 else if (w.type === 'ticker') {
-                    const chg = c.querySelector('.tk-chg');
-                    h = `<i>📈</i><b>${escapeHTML(q('.tk-sym'))}</b>${q('.tk-price') ? `<small>${escapeHTML(q('.tk-price'))}</small>` : ''}${chg ? `<em style="color:${chg.style.color}">${escapeHTML(chg.innerText)}</em>` : ''}`;
+                    const base = c.querySelector('.tk-slide.on') || c, t = sel => { const el = base.querySelector(sel); return el ? el.innerText.trim() : ''; };
+                    const chg = base.querySelector('.tk-chg');
+                    h = `<i>📈</i><b>${escapeHTML(t('.tk-sym'))}</b>${t('.tk-price') ? `<small>${escapeHTML(t('.tk-price'))}</small>` : ''}${chg ? `<em style="color:${chg.style.color}">${escapeHTML(chg.innerText)}</em>` : ''}`;
                 }
-                else if (w.type === 'pomodoro') { h = `<i>🍅</i><b>${escapeHTML(q('#pomoTime'))}</b>`; ch.classList.toggle('on', isPomoRunning); }
+                else if (w.type === 'pomodoro') { h = `<i>🍅</i><b>${escapeHTML(q('#pomoTime'))}</b><span class="pst ${isPomoRunning ? 'run' : ''}" title="${isPomoRunning ? 'Corriendo (tocá para pausar)' : 'En pausa (tocá para arrancar)'}">${isPomoRunning ? '▶' : '⏸'}</span>`; ch.classList.toggle('on', isPomoRunning); }
                 else if (w.type === 'stats') h = `<i>⭕</i><b>${escapeHTML(q('#statsPct'))}</b><small>hoy</small>`;
                 else if (w.type === 'water') { const s2 = c.querySelector('.hl-slide.on'); h = s2 ? `<i>${escapeHTML(s2.querySelector('.hl-top i').innerText)}</i><b>${escapeHTML(s2.querySelector('.hl-txt b').innerText)}</b>` : ''; }
                 const inn = ch.querySelector('.bchip-in');
@@ -3805,6 +3877,73 @@
             setTimeout(() => { const i = document.getElementById('weatherSearchInput'); if (i) i.focus(); }, 100);
         }
 
+        // Pronóstico completo al tocar el widget de clima
+        function windDir(d) { return ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(((d || 0) % 360) / 45) % 8]; }
+        function uvLevel(u) { return u < 3 ? 'Bajo' : u < 6 ? 'Moderado' : u < 8 ? 'Alto' : u < 11 ? 'Muy alto' : 'Extremo'; }
+        async function openWeatherDetail(wid) {
+            const w = findWidget(wid) || getWidgets().find(x => x.type === 'weather'); if (!w) return;
+            const loc = w.cfg && w.cfg.loc;
+            if (!loc) return openWeatherPicker(w.id);
+            openGenericModal('Clima', `<div class="wxd-loading">⛅ Cargando el pronóstico…</div>`);
+            document.getElementById('gModalContent').classList.add('modal-wx');
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&timezone=auto&forecast_days=7`
+                    + `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day,precipitation,uv_index`
+                    + `&hourly=temperature_2m,weather_code,precipitation_probability,is_day`
+                    + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max`;
+                const d = await (await fetch(url)).json();
+                const c = d.current, dl = d.daily, hr = d.hourly;
+                if (!c || !dl) throw new Error('sin datos');
+                const info = weatherInfo(c.weather_code, c.is_day);
+                const hm = iso => (iso || '').slice(11, 16);
+                const nowIdx = Math.max(0, hr.time.findIndex(t => t >= c.time.slice(0, 13) + ':00'));
+                const hours = [];
+                for (let i = nowIdx; i < Math.min(hr.time.length, nowIdx + 8); i++) {
+                    const hi = weatherInfo(hr.weather_code[i], hr.is_day[i]);
+                    hours.push(`<div class="wxd-h"><span>${i === nowIdx ? 'Ahora' : hm(hr.time[i])}</span><i>${hi.icon}</i><b>${Math.round(hr.temperature_2m[i])}°</b><small>${hr.precipitation_probability[i] ? '💧' + hr.precipitation_probability[i] + '%' : '&nbsp;'}</small></div>`);
+                }
+                const tMin = Math.min(...dl.temperature_2m_min), tMax = Math.max(...dl.temperature_2m_max), sp = (tMax - tMin) || 1;
+                const days = dl.time.map((t, i) => {
+                    const di = weatherInfo(dl.weather_code[i], 1);
+                    const name = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : new Date(t + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long' });
+                    const l = (dl.temperature_2m_min[i] - tMin) / sp * 100, r = (dl.temperature_2m_max[i] - tMin) / sp * 100;
+                    return `<div class="wxd-d"><span class="wxd-dn">${name}</span><i>${di.icon}</i><small>${dl.precipitation_probability_max[i] ? '💧' + dl.precipitation_probability_max[i] + '%' : ''}</small>
+                        <b class="wxd-lo">${Math.round(dl.temperature_2m_min[i])}°</b><div class="wxd-bar"><div style="left:${l}%; width:${Math.max(4, r - l)}%"></div></div><b>${Math.round(dl.temperature_2m_max[i])}°</b></div>`;
+                }).join('');
+                const rain = dl.precipitation_probability_max[0] || 0, uv = dl.uv_index_max[0] || 0;
+                const tips = [];
+                if (rain >= 50) tips.push('☂️ Llevá paraguas, hay ' + rain + '% de chances de lluvia');
+                if (uv >= 6) tips.push('🧴 Usá protector solar, el UV está ' + uvLevel(uv).toLowerCase());
+                if (dl.temperature_2m_min[0] < 10) tips.push('🧥 Abrigate, la mínima es de ' + Math.round(dl.temperature_2m_min[0]) + '°');
+                if (dl.temperature_2m_max[0] >= 30) tips.push('🥤 Hidratate, la máxima llega a ' + Math.round(dl.temperature_2m_max[0]) + '°');
+                if (!tips.length) tips.push('😎 Buen día para salir: clima tranquilo');
+                document.getElementById('gModalBody').innerHTML = `<div class="wxd-wrap"><div class="wxd-l">
+                    <div class="wxd-hero ${c.is_day ? 'day' : 'night'}">
+                        <div class="wxd-big"><i>${info.icon}</i><div><b>${Math.round(c.temperature_2m)}°</b><span>${info.desc}</span></div></div>
+                        <div class="wxd-side">
+                            <button class="wxd-loc" onclick="openWeatherPicker('${w.id}')">📍 ${escapeHTML(loc.name)} <u>Cambiar</u></button>
+                            <div>⬆️ ${Math.round(dl.temperature_2m_max[0])}° · ⬇️ ${Math.round(dl.temperature_2m_min[0])}°</div>
+                            <div>Sensación ${Math.round(c.apparent_temperature)}°</div>
+                        </div>
+                    </div>
+                    <div class="wxd-tip">${tips[0]}</div>
+                    <div class="wxd-grid">
+                        <div><i>💧</i><span>Humedad</span><b>${c.relative_humidity_2m}%</b></div>
+                        <div><i>💨</i><span>Viento</span><b>${Math.round(c.wind_speed_10m)} km/h ${windDir(c.wind_direction_10m)}</b></div>
+                        <div><i>🌧️</i><span>Lluvia hoy</span><b>${rain}%</b></div>
+                        <div><i>☀️</i><span>UV máx.</span><b>${Math.round(uv)} · ${uvLevel(uv)}</b></div>
+                        <div><i>🌅</i><span>Amanecer</span><b>${hm(dl.sunrise[0])}</b></div>
+                        <div><i>🌇</i><span>Atardecer</span><b>${hm(dl.sunset[0])}</b></div>
+                    </div>
+                    <div class="input-label" style="margin:14px 0 6px;">Próximas horas</div>
+                    <div class="wxd-hours">${hours.join('')}</div></div><div class="wxd-r">
+                    <div class="input-label wxd-dlabel" style="margin:14px 0 6px;">Próximos días</div>
+                    <div class="wxd-days">${days}</div></div></div>`;
+            } catch (e) {
+                document.getElementById('gModalBody').innerHTML = `<div class="wxd-loading">📡 No se pudo cargar el pronóstico. Revisá tu conexión.</div>
+                    <button class="primary-btn" style="width:100%" onclick="openWeatherPicker('${w.id}')">📍 Cambiar ubicación</button>`;
+            }
+        }
         var weatherSearchTimer = null, weatherResults = [];
         function searchWeatherCity(q) {
             clearTimeout(weatherSearchTimer);
@@ -3846,10 +3985,16 @@
             return '$' + v.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (cur ? ' ' + cur : '');
         }
 
-        async function loadTickerFor(w) {
-            const card = wCard(w.id); if (!card) return;
-            const container = card.querySelector('.tk-box');
-            const sym = normalizeTicker(w.cfg && w.cfg.sym);
+        function tickerCfg(w) {
+            w.cfg = w.cfg || {};
+            w.cfg.sym = normalizeTicker(w.cfg.sym);
+            if (!Array.isArray(w.cfg.syms) || !w.cfg.syms.length) w.cfg.syms = [w.cfg.sym];
+            w.cfg.syms = [...new Set(w.cfg.syms.map(normalizeTicker))].slice(0, 6);
+            if (w.cfg.mode !== 'rotate') w.cfg.mode = 'one';
+            return w.cfg;
+        }
+        // Arma el contenido de un activo (precio, variación y gráfico)
+        async function tickerSlideHTML(sym) {
             try {
                 const r = await fetch(TICKER_API + encodeURIComponent(sym));
                 if (!r.ok) throw new Error('no');
@@ -3873,43 +4018,102 @@
                 const min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1;
                 const line = pts.map((v, i) => `${(i / Math.max(pts.length - 1, 1) * 100).toFixed(1)},${(38 - (v - min) / span * 34).toFixed(1)}`).join(' ');
                 const label = (TICKER_PRESETS.find(p => p[0] === sym) || [sym, sym])[1];
-                container.innerHTML = `
+                return `
                     <div class="tk-top"><span class="tk-sym">${escapeHTML(sym)}</span><span class="tk-chg" style="color:${color}">${up ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)}%</span></div>
                     <div class="tk-name">${escapeHTML(label)}</div>
                     <div class="tk-price">${fmtMoney(price)}</div>
                     <div class="tk-cur">${escapeHTML(meta.currency || '')} · 1 mes</div>
                     <svg class="tk-spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
             } catch (e) {
-                container.innerHTML = `<div class="tk-top"><span class="tk-sym">${escapeHTML(sym)}</span></div><div class="tk-loading">No se encontró.<br>Tocá para cambiar</div>`;
+                return `<div class="tk-top"><span class="tk-sym">${escapeHTML(sym)}</span></div><div class="tk-loading">No se encontró.<br>Tocá para cambiar</div>`;
             }
         }
+        async function loadTickerFor(w) {
+            const card = wCard(w.id); if (!card) return;
+            const container = card.querySelector('.tk-box');
+            const c = tickerCfg(w);
+            const list = c.mode === 'rotate' && c.syms.length > 1 ? c.syms : [c.sym];
+            const htmls = await Promise.all(list.map(tickerSlideHTML));
+            if (htmls.length === 1) { container.classList.remove('tk-rot'); container.innerHTML = htmls[0]; return; }
+            container.classList.add('tk-rot');
+            container.innerHTML = htmls.map((h, i) => `<div class="tk-slide ${i ? '' : 'on'}">${h}</div>`).join('') +
+                `<div class="hl-dots">${htmls.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
+        }
+        // Los tickers con varios activos van pasando cada 6 segundos
+        setInterval(() => {
+            if (document.hidden) return;
+            document.querySelectorAll('.tk-box.tk-rot').forEach(box => {
+                const sl = box.querySelectorAll('.tk-slide'); if (sl.length < 2) return;
+                const dots = box.querySelectorAll('.hl-dots i');
+                let i = [...sl].findIndex(x => x.classList.contains('on')); if (i < 0) i = 0;
+                sl[i].classList.remove('on'); sl[i].classList.add('out'); if (dots[i]) dots[i].classList.remove('on');
+                const prev = sl[i]; setTimeout(() => prev.classList.remove('out'), 700);
+                i = (i + 1) % sl.length; sl[i].classList.add('on'); if (dots[i]) dots[i].classList.add('on');
+            });
+        }, 6000);
 
         var tickerPickingId = null;
         function promptFinanceSymbol(wid) {
             const w = findWidget(wid) || getWidgets().find(x => x.type === 'ticker'); if (!w) return;
             tickerPickingId = w.id;
-            const current = normalizeTicker(w.cfg && w.cfg.sym);
-            const chips = TICKER_PRESETS.map(p => `<span class="chip" onclick="pickTicker('${p[0]}')">${escapeHTML(p[1])}</span>`).join('');
+            const c = tickerCfg(w), rot = c.mode === 'rotate';
+            const chips = TICKER_PRESETS.map(p => {
+                const on = rot ? c.syms.includes(p[0]) : c.sym === p[0];
+                return `<span class="chip ${on ? 'tk-chip-on' : ''}" onclick="pickTicker('${p[0]}')">${on && rot ? '✓ ' : ''}${escapeHTML(p[1])}</span>`;
+            }).join('');
+            const mine = rot ? `<div class="input-label" style="margin-bottom:6px;">Van pasando (${c.syms.length}/6)</div>
+                <div class="tk-mine">${c.syms.map(sy => `<span class="tk-tag">${escapeHTML(sy)}<button onclick="tickerRemove('${sy}')" title="Quitar">✕</button></span>`).join('')}</div>` : '';
             openGenericModal('Ticker', `
-                <div style="margin-bottom:18px;"><p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">Populares:</p><div style="display:flex; flex-wrap:wrap; gap:4px;">${chips}</div></div>
+                <div class="hd-seg" style="margin-bottom:12px;">
+                    <button class="${rot ? '' : 'on'}" onclick="tickerSetMode('one')">📌 Uno fijo</button>
+                    <button class="${rot ? 'on' : ''}" onclick="tickerSetMode('rotate')">🔄 Varios que van pasando</button>
+                </div>
+                ${mine}
+                <div style="margin-bottom:14px;"><p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${rot ? 'Tocá para agregar o quitar:' : 'Populares:'}</p><div style="display:flex; flex-wrap:wrap; gap:4px;">${chips}</div></div>
                 <div class="input-group" style="margin-bottom:8px;">
                     <label class="input-label">O escribí el símbolo</label>
-                    <input id="newSymbolInput" value="${escapeHTML(current)}" class="modern-input" placeholder="Ej: MSFT o KO.BA" onkeydown="if(event.key==='Enter') saveNewFinanceSymbol()">
+                    <div style="display:flex; gap:8px;">
+                        <input id="newSymbolInput" value="${rot ? '' : escapeHTML(c.sym)}" class="modern-input" placeholder="Ej: MSFT o KO.BA" onkeydown="if(event.key==='Enter') saveNewFinanceSymbol()">
+                        <button onclick="saveNewFinanceSymbol()" class="primary-btn" style="width:auto; padding:0 18px; flex-shrink:0;">${rot ? '+ Agregar' : 'Ver'}</button>
+                    </div>
                 </div>
-                <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:18px; line-height:1.4;">Para ver un <b>CEDEAR</b> agregá <b>.BA</b> al final (ej: <b>AAPL.BA</b>). Las acciones de EE.UU. van solas (ej: <b>AAPL</b>) y las cripto con <b>-USD</b> (ej: <b>BTC-USD</b>).</p>
-                <button onclick="saveNewFinanceSymbol()" class="primary-btn" style="width:100%;">Ver</button>
+                <p style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">Para ver un <b>CEDEAR</b> agregá <b>.BA</b> al final (ej: <b>AAPL.BA</b>). Las acciones de EE.UU. van solas (ej: <b>AAPL</b>) y las cripto con <b>-USD</b> (ej: <b>BTC-USD</b>).</p>
             `);
         }
-        function pickTicker(sym) {
-            const w = findWidget(tickerPickingId); closeGenericModal(); if (!w) return;
-            w.cfg = w.cfg || {}; w.cfg.sym = normalizeTicker(sym);
+        function tickerReload(w) {
             if (getWidgets().filter(x => x.type === 'ticker')[0] === w) state.settings.financeSymbol = w.cfg.sym;
             saveData();
-            const box = wCard(w.id) && wCard(w.id).querySelector('.tk-box'); if (box) box.innerHTML = '<div class="tk-loading">Cargando…</div>';
+            const box = wCard(w.id) && wCard(w.id).querySelector('.tk-box'); if (box) { box.classList.remove('tk-rot'); box.innerHTML = '<div class="tk-loading">Cargando…</div>'; }
             loadTickerFor(w);
         }
+        function tickerSetMode(m) {
+            const w = findWidget(tickerPickingId); if (!w) return;
+            const c = tickerCfg(w); c.mode = m;
+            if (m === 'rotate' && c.syms.length < 2) c.syms = [...new Set([c.sym, 'SPY.BA', 'BTC-USD'])].slice(0, 3);
+            tickerReload(w); promptFinanceSymbol(w.id);
+        }
+        function tickerRemove(sym) {
+            const w = findWidget(tickerPickingId); if (!w) return;
+            const c = tickerCfg(w);
+            if (c.syms.length <= 2) return showToast('Dejá al menos 2 para que vayan pasando');
+            c.syms = c.syms.filter(x => x !== sym); c.sym = c.syms[0];
+            tickerReload(w); promptFinanceSymbol(w.id);
+        }
+        function pickTicker(sym) {
+            const w = findWidget(tickerPickingId); if (!w) return closeGenericModal();
+            const c = tickerCfg(w); sym = normalizeTicker(sym);
+            if (c.mode === 'rotate') {
+                if (c.syms.includes(sym)) return tickerRemove(sym);
+                if (c.syms.length >= 6) return showToast('Máximo 6 activos');
+                c.syms.push(sym); c.sym = c.syms[0];
+                tickerReload(w); promptFinanceSymbol(w.id); return;
+            }
+            closeGenericModal();
+            c.sym = sym; c.syms = [sym];
+            tickerReload(w);
+        }
         function saveNewFinanceSymbol() {
-            const sym = document.getElementById('newSymbolInput').value.trim();
+            const i = document.getElementById('newSymbolInput'), sym = i && i.value.trim();
             if (sym) pickTicker(sym);
         }
 
@@ -4088,6 +4292,7 @@
         }
         function setPomoStatus(t) { const el = document.getElementById('pomoStatus'); if (el) el.innerText = t; }
         function togglePomodoro() {
+            setTimeout(bannerSync, 30);
             const card = document.getElementById('card-pomodoro') || document.createElement('div');
             if (isPomoRunning) {
                 // Pause
