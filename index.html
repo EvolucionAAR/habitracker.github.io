@@ -1156,6 +1156,29 @@
         html:not(.dark):not(.oled):not(.synthwave):not(.metallic-hub):not(.ios-original) .hd-since input { color-scheme: light; }
         .hd-sincecount { font-size: 0.78rem; color: var(--text-muted); padding: 0 4px; }
         .hd-sincecount b { color: var(--success); font-size: 0.95rem; }
+
+        .hd-compare { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 0 4px; font-size: 0.75rem; color: var(--text-muted); }
+        .hd-compare b { color: var(--text-main); }
+        .hd-delta { font-style: normal; font-weight: 800; font-size: 0.75rem; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+        .hd-delta.up { color: var(--success); background: color-mix(in srgb, var(--success) 16%, transparent); }
+        .hd-delta.down { color: var(--danger, #ef4444); background: color-mix(in srgb, var(--danger, #ef4444) 16%, transparent); }
+        .hd-delta.eq { color: var(--text-muted); background: var(--bg-body); }
+
+        /* PC: tarjetas compactas para que entren al menos dos filas en pantalla */
+        @media (min-width: 900px) {
+            body.cards-mode #cardsView { gap: 12px; padding: 12px 16px; }
+            .hc-card { padding: 8px 14px 8px; border-radius: 14px; }
+            .hc-head { gap: 8px; margin-bottom: 6px; }
+            .hc-ico { width: 26px; height: 26px; border-radius: 8px; font-size: 0.9rem; }
+            .hc-name { font-size: 0.9rem; }
+            .hc-badge { padding: 2px 9px; font-size: 0.68rem; }
+            .hc-badge b { font-size: 0.92rem; }
+            .hc-grid { grid-template-rows: repeat(7, 7px); gap: 2px; }
+            .hc-grid i { width: 7px; height: 7px; border-radius: 2px; }
+            .hc-prog { margin-top: 6px; gap: 8px; }
+            .hc-prog span, .hc-prog b { font-size: 0.68rem; }
+            .hc-progbar { height: 6px; }
+        }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2218,10 +2241,35 @@
             return n;
         }
         // Progreso del mes (misma cuenta que la tabla): (cumplidos + salteados) / días del mes
-        function monthProgress(h, y, m) {
+        function monthProgress(h, y, m, upTo) {
             const n = new Date(y, m + 1, 0).getDate(); let c = 0;
-            for (let d = 1; d <= n; d++) { const st = (h.history || {})[`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`]; if (st === 'done' || st === 'skip') c++; }
+            for (let d = 1; d <= Math.min(n, upTo || n); d++) { const st = (h.history || {})[`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`]; if (st === 'done' || st === 'skip') c++; }
             return Math.round(c / n * 100);
+        }
+        // Comparación con el mes anterior: si es el mes actual, se compara hasta el mismo día
+        function hdCompareHTML(h, y, m, qty, unit) {
+            const now = new Date(), cur = y === now.getFullYear() && m === now.getMonth();
+            const py = m ? y : y - 1, pm = m ? m - 1 : 11, upTo = cur ? now.getDate() : 0;
+            const pName = new Date(py, pm, 1).toLocaleDateString('es-ES', { month: 'long' }).replace(/^./, c => c.toUpperCase());
+            const p2 = n => String(n).padStart(2, '0');
+            const lastP = Math.min(upTo || 31, new Date(py, pm + 1, 0).getDate());
+            let a, b, txt;
+            if (qty) {
+                a = qtySum(h, `${y}-${p2(m + 1)}-01`, `${y}-${p2(m + 1)}-${p2(upTo || 31)}`);
+                b = qtySum(h, `${py}-${p2(pm + 1)}-01`, `${py}-${p2(pm + 1)}-${p2(lastP)}`);
+                txt = `${pName}${cur ? ' al día ' + upTo : ''}: <b>${fmtNum(b)}</b>${unit ? ' ' + unit : ''}`;
+            } else {
+                a = monthProgress(h, y, m, upTo); b = monthProgress(h, py, pm, upTo);
+                txt = `${pName}${cur ? ' al día ' + upTo : ''}: <b>${b}%</b>`;
+            }
+            let chip;
+            if (!b && !a) chip = `<i class="hd-delta eq">Sin datos</i>`;
+            else if (!b) chip = `<i class="hd-delta up">▲ Nuevo</i>`;
+            else {
+                const d = qty ? Math.round((a - b) / b * 100) : a - b;
+                chip = d > 0 ? `<i class="hd-delta up">▲ ${d}% mejor</i>` : d < 0 ? `<i class="hd-delta down">▼ ${-d}% peor</i>` : `<i class="hd-delta eq">= Igual</i>`;
+            }
+            return `<div class="hd-compare" title="${cur ? 'Se compara con el mes anterior hasta el mismo día, para que sea justo' : 'Comparado con el mes anterior completo'}"><span>vs ${txt}</span>${chip}</div>`;
         }
         function habitBestStreak(h) {
             const keys = Object.keys(h.history || {}).filter(k => h.history[k]).sort();
@@ -2244,8 +2292,9 @@
             if (!list.length) { box.innerHTML = '<div class="hc-empty">Todavía no tenés hábitos. Tocá "+ Nuevo" para crear el primero.</div>'; return; }
             const W = box.clientWidth || window.innerWidth;
             const cols = W >= 1250 ? 3 : W >= 800 ? 2 : 1; // en PC hasta 3 columnas de tarjetas
-            const inner = (W - 32 - (cols - 1) * 16) / cols - 40;
-            const weeks = Math.max(8, Math.min(53, Math.floor((inner + 4) / 19)));
+            const pc = matchMedia('(min-width: 900px)').matches, cell = pc ? 7 : 15, gap = pc ? 2 : 4; // en PC tarjetas compactas
+            const inner = (W - 32 - (cols - 1) * 16) / cols - (pc ? 28 : 40);
+            const weeks = Math.max(8, Math.min(53, Math.floor((inner + gap) / (cell + gap))));
             const today = new Date(); today.setHours(12, 0, 0, 0);
             const todayISO = localISO(today);
             const dow = (today.getDay() + 6) % 7; // lunes = 0
@@ -2275,7 +2324,7 @@
                         ${todaySt === 'done' ? '<span class="hc-today ok">✓ Hoy</span>' : ''}
                         ${qty ? `<div class="hc-badge"><b>${fmtNum(qtySum(h, ...qtyRanges().month))}</b> este mes</div>` : `<div class="hc-badge"><b>${streak}</b> ${streak === 1 ? 'día' : 'días'}</div>`}
                     </div>
-                    <div class="hc-grid" style="grid-template-columns: repeat(${weeks}, 15px);">${cells}</div>
+                    <div class="hc-grid" style="grid-template-columns: repeat(${weeks}, ${cell}px);">${cells}</div>
                     ${(() => { const pr = monthProgress(h, today.getFullYear(), today.getMonth()); return `<div class="hc-prog"><span>${today.toLocaleDateString('es-ES', { month: 'long' })}</span><div class="hc-progbar"><div style="width:${pr}%"></div></div><b>${pr}%</b></div>`; })()}
                 </div>`;
             }).join('');
@@ -2378,6 +2427,7 @@
                 <div class="hd-cal">${cal}</div>
                 <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div>
                 ${(() => { const pr = monthProgress(h, y, m); return `<div class="hd-progress" title="(Cumplidos + salteados) ÷ días del mes"><span>Progreso del mes</span><div class="hd-progbar"><div style="width:${pr}%"></div></div><b>${pr}%</b></div>`; })()}
+                ${hdCompareHTML(h, y, m, qty, unit)}
                 ${qty ? `<div class="hd-monthtotal">Total del mes: <b>${fmtNum(qtySum(h, `${y}-${String(m + 1).padStart(2, '0')}-01`, `${y}-${String(m + 1).padStart(2, '0')}-31`))}</b> ${unit}</div>` : hdMonthButton(h)}
                 <p class="hd-help">${qty ? 'Tocá un día para anotar o cambiar su estado.<br>Verde: meta cumplida · Rojo: fallado o por debajo.' : 'Tocá un día para cambiar su estado.<br><b>Shift + clic</b> marca varios días seguidos.'}</p>
                 </div><div class="hd-notes">${hdNotesHTML(h)}</div><div class="hd-setwrap">
