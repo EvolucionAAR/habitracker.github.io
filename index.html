@@ -1119,6 +1119,17 @@
 
         .hd-toggle { padding: 0 4px 0 10px; gap: 4px; font-size: 0.8rem; }
         .hd-toggle .switch-toggle { transform: scale(.72); }
+
+        .hd-qtyquick { --n: 3; }
+        .hd-qtystate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0 4px; }
+        .hd-qtystate button { height: 36px; border-radius: 10px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.78rem; }
+        .hd-qtystate button.on.fail { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .hd-qtystate button.on.skip { background: var(--text-muted); border-color: var(--text-muted); color: var(--bg-body); }
+
+        .hd-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .hd-label-row span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hd-streakchip { text-transform: none; letter-spacing: 0; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+        .hd-qtybar { margin: 8px 0 6px; }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2294,7 +2305,7 @@
                     <div><b>${fmtNum(qtySum(h, ...R.month))}</b><span>Este mes</span></div>
                     <div><b>${fmtNum(qtySum(h, ...R.year))}</b><span>Este año</span></div>
                 </div>
-                <div class="hd-qtyinfo">${unit ? unit + ' · ' : ''}Meta diaria: <b>${fmtNum(h.goal)}</b> · Racha: <b>${habitStreak(h)}</b> días</div>`; })() : `
+`; })() : `
                 <div class="hd-stats">
                     <div><b>${habitStreak(h)}</b><span>Racha actual</span></div>
                     <div><b>${habitBestStreak(h)}</b><span>Mejor racha</span></div>
@@ -2303,7 +2314,7 @@
                 ${qty ? (() => {
                     const v = qtyGet(h, hdSel), g = Math.max(1, +h.goal || 1), pct = Math.min(100, Math.round(v / g * 100));
                     const dLabel = hdSel === todayISO ? 'Hoy' : new Date(hdSel + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-                    return `<div class="hd-label">${dLabel}</div>
+                    return `<div class="hd-label hd-label-row"><span>${dLabel}</span><span class="hd-streakchip">🔥 ${habitStreak(h)} días · meta ${fmtNum(g)}${unit ? ' ' + unit : ''}</span></div>
                     <div class="hd-qty">
                         <button onclick="hdQtyAdd(-1)" aria-label="Restar uno">−</button>
                         <input type="number" inputmode="numeric" min="0" value="${v}" onchange="hdQtySet(this.value)" onkeydown="if(event.key==='Enter') this.blur()">
@@ -2311,7 +2322,13 @@
                     </div>
                     <div class="hd-qtybar"><div style="width:${pct}%; background:${v >= g ? 'var(--success)' : 'var(--primary)'}"></div></div>
                     <div class="hd-qtyquick">
-                        <button onclick="hdQtyAdd(5)">+5</button><button onclick="hdQtyAdd(10)">+10</button><button onclick="hdQtySet(${g})">Meta (${fmtNum(g)})</button><button onclick="hdQtySet(0)">Borrar</button>
+                        <button onclick="hdQtyAdd(5)">+5</button><button onclick="hdQtyAdd(10)">+10</button><button onclick="hdQtySet(${g})">Meta (${fmtNum(g)})</button>
+                    </div>
+                    <div class="hd-qtystate">
+                        ${(() => { const ds = (h.history || {})[hdSel]; return `
+                        <button class="${ds === 'fail' ? 'on fail' : ''}" onclick="hdQtyState('fail')">✗ Fallé</button>
+                        <button class="${ds === 'skip' ? 'on skip' : ''}" onclick="hdQtyState('skip')">– Saltear</button>
+                        <button onclick="hdQtyState('clear')">○ Vaciar</button>`; })()}
                     </div>`; })() : `
                 <div class="hd-label">Hoy</div>
                 <div class="hd-today">
@@ -2328,7 +2345,7 @@
                 <div class="hd-cal">${cal}</div>
                 <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div>
                 ${qty ? `<div class="hd-monthtotal">Total del mes: <b>${fmtNum(qtySum(h, `${y}-${String(m + 1).padStart(2, '0')}-01`, `${y}-${String(m + 1).padStart(2, '0')}-31`))}</b> ${unit}</div>` : hdMonthButton(h)}
-                <p class="hd-help">${qty ? 'Tocá un día para anotar cuánto hiciste.<br>Verde: llegaste a la meta · Rojo: hiciste menos.' : 'Tocá un día para cambiar su estado.<br><b>Shift + clic</b> marca varios días seguidos.'}</p>
+                <p class="hd-help">${qty ? 'Tocá un día para anotar o cambiar su estado.<br>Verde: meta cumplida · Rojo: fallado o por debajo.' : 'Tocá un día para cambiar su estado.<br><b>Shift + clic</b> marca varios días seguidos.'}</p>
                 </div><div class="hd-notes">${hdNotesHTML(h)}</div><div class="hd-setwrap">
                 <div class="hd-label">Ajustes</div>
                 <div class="hd-set">
@@ -2392,6 +2409,15 @@
         var hdSel = null;
         function hdQtySet(v) { const h = hdHabit(); if (!h) return; qtySet(h, hdSel, v); renderHabitDetail(); }
         function hdQtyAdd(d) { const h = hdHabit(); if (!h) return; qtySet(h, hdSel, qtyGet(h, hdSel) + d); renderHabitDetail(); }
+        // Estado manual del día en hábitos por cantidad (fallado, salteado o vaciar todo)
+        function hdQtyState(st) {
+            const h = hdHabit(); if (!h || !hdSel) return;
+            if (!h.history) h.history = {};
+            if (st === 'clear') { delete h.history[hdSel]; if (h.amounts) delete h.amounts[hdSel]; }
+            else if (h.history[hdSel] === st) delete h.history[hdSel];
+            else h.history[hdSel] = st;
+            saveData(); renderCalendar(); renderHabitDetail();
+        }
         function hdSelectDay(iso) { hdSel = iso; renderHabitDetail(); }
         function hdSetType(t) {
             const h = hdHabit(); if (!h) return;
