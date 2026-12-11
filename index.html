@@ -1234,6 +1234,10 @@
         .w-note.wide .note-text { -webkit-line-clamp: 7; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
+
+        .w-note.two { flex-direction: row; align-items: center; gap: 12px; }
+        .w-note.two .note-text { flex: 1; min-width: 0; font-size: 0.8rem; -webkit-line-clamp: 8; }
+        .note-sep { border: none; width: 1px; align-self: stretch; margin: 6px 0; background: var(--border-color); }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2382,8 +2386,9 @@
                     if (iso > todayISO) cells += '<i class="hc-f"></i>';
                     else {
                         const st = h.history ? h.history[iso] : null;
-                        if (qty) { const a = qtyGet(h, iso); cells += a ? `<i class="hc-d" style="opacity:${Math.max(0.3, Math.min(1, a / goal)).toFixed(2)}"></i>` : '<i></i>'; d.setDate(d.getDate() + 1); continue; }
-                        cells += st === 'done' ? '<i class="hc-d"></i>' : st === 'fail' ? '<i class="hc-x"></i>' : st === 'skip' ? '<i class="hc-s"></i>' : '<i></i>';
+                        const tip = `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+                        if (qty) { const a = qtyGet(h, iso); cells += a ? `<i class="hc-d" title="${tip}: ${fmtNum(a)}" style="opacity:${Math.max(0.3, Math.min(1, a / goal)).toFixed(2)}"></i>` : `<i title="${tip}: sin anotar"></i>`; d.setDate(d.getDate() + 1); continue; }
+                        cells += st === 'done' ? `<i class="hc-d" title="${tip}: cumplido"></i>` : st === 'fail' ? `<i class="hc-x" title="${tip}: fallado"></i>` : st === 'skip' ? `<i class="hc-s" title="${tip}: salteado"></i>` : `<i title="${tip}: sin marcar"></i>`;
                     }
                     d.setDate(d.getDate() + 1);
                 }
@@ -3384,8 +3389,10 @@
                         <div class="tk-box"><div class="tk-loading">Cargando…</div></div>
                     </div>`;
                 case 'note': return `
-                    <div class="ios-widget-card w-note ${((w.cfg && w.cfg.text) || '').length > 70 ? 'wide' : ''}" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
-                        <div class="note-text">${escapeHTML((w.cfg && w.cfg.text) || '') || '<span style="opacity:.6">Tocá para escribir una nota o frase…</span>'}</div>
+                    <div class="ios-widget-card w-note ${(w.cfg && w.cfg.text2 && w.cfg.text2.trim()) ? 'wide two' : ((w.cfg && w.cfg.text) || '').length > 70 ? 'wide' : ''}" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
+                        ${(() => { const t1 = ((w.cfg && w.cfg.text) || '').trim(), t2 = ((w.cfg && w.cfg.text2) || '').trim();
+                            if (!t1 && !t2) return '<div class="note-text"><span style="opacity:.6">Tocá para escribir una nota o frase…</span></div>';
+                            return [t1, t2].filter(Boolean).map(t => `<div class="note-text">${escapeHTML(t)}</div>`).join('<hr class="note-sep">'); })()}
                     </div>`;
                 case 'stats': return `
                     <div class="ios-widget-card w-stats" data-wid="${id}" title="Progreso de Hoy">
@@ -3816,12 +3823,12 @@
         function editQuote(wid) {
             const w = findWidget(wid) || getWidgets().find(x => x.type === 'note'); if (!w) return;
             notePickingId = w.id;
-            openGenericModal('Nota', `<textarea id="qIn" class="modern-input" style="min-height:120px; margin-bottom:16px;">${escapeHTML((w.cfg && w.cfg.text) || '')}</textarea><button onclick="saveQ()" class="primary-btn">Guardar</button>`);
+            openGenericModal('Nota', `<label class="input-label">Texto 1</label><textarea id="qIn" class="modern-input" style="min-height:90px; margin-bottom:12px;">${escapeHTML((w.cfg && w.cfg.text) || '')}</textarea><label class="input-label">Texto 2 <small style="opacity:.7">(opcional, se muestra al lado separado)</small></label><textarea id="qIn2" class="modern-input" style="min-height:90px; margin-bottom:16px;">${escapeHTML((w.cfg && w.cfg.text2) || '')}</textarea><button onclick="saveQ()" class="primary-btn">Guardar</button>`);
             setTimeout(() => document.getElementById('qIn').focus(), 100);
         }
         function saveQ() {
             const w = findWidget(notePickingId); if (!w) return closeGenericModal();
-            w.cfg = w.cfg || {}; w.cfg.text = document.getElementById('qIn').value;
+            w.cfg = w.cfg || {}; w.cfg.text = document.getElementById('qIn').value; w.cfg.text2 = (document.getElementById('qIn2') || { value: '' }).value;
             if (getWidgets().filter(x => x.type === 'note')[0] === w) state.settings.dailyNote = w.cfg.text;
             saveData(); renderWidgets(); closeGenericModal(); showToast('Guardado');
         }
