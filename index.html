@@ -1537,6 +1537,11 @@
     <div id="toast-container"></div>
 
     <script>
+        // Pomodoro: se declara arriba de todo porque los widgets se dibujan al arrancar
+        var pomoInterval = null;
+        var pomoTimeLeft = 25 * 60; // 25 mins
+        var pomoOriginalTime = 25 * 60;
+        var isPomoRunning = false;
         var HEALTH_TIPS = [
             { k: 'water',   ico: '💧', t: 'Tomá agua',          d: 'Mantenete hidratado hoy.',            bg: '#1e3c72, #2a5298' },
             { k: 'eyes',    ico: '👀', t: 'Descansá la vista',  d: 'Mirá algo lejano 20 segundos.',       bg: '#0f5257, #1f8a70' },
@@ -3849,10 +3854,6 @@
         }
 
         // Pomodoro Widget
-        var pomoInterval = null;
-        var pomoTimeLeft = 25 * 60; // 25 mins
-        var pomoOriginalTime = 25 * 60;
-        var isPomoRunning = false;
 
         function promptPomodoroTime() {
             if(isPomoRunning) return; // Don't change if running
@@ -3877,6 +3878,7 @@
         }
 
         function updatePomoDisplay() {
+            if (!Number.isFinite(pomoTimeLeft)) pomoTimeLeft = Number.isFinite(pomoOriginalTime) ? pomoOriginalTime : (pomoOriginalTime = 25 * 60);
             const m = Math.floor(pomoTimeLeft / 60).toString().padStart(2, '0');
             const s = (pomoTimeLeft % 60).toString().padStart(2, '0');
             const pt = document.getElementById('pomoTime'); if (pt) pt.innerText = `${m}:${s}`;
