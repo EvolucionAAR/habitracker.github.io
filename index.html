@@ -1562,6 +1562,10 @@
 
         .pet-chip { cursor: pointer; border: none; }
         .pet-chip:hover { filter: brightness(1.15); }
+
+        .pet-big { cursor: pointer; user-select: none; }
+        .pet-zzz { animation: petZzz 2s ease-in-out infinite; }
+        @keyframes petZzz { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -3411,6 +3415,8 @@
             const spot = o => { const tx = (o.t.x !== undefined ? o.t.x : 10 + (o.i / Math.max(g.trees.length - 1, 1)) * 80) / 100 * W; const ty = o.t.y !== undefined ? o.t.y : 0.55; return { x: tx + (tx > W / 2 ? -55 : 55), y: gy(Math.min(1, ty + 0.04)) }; };
             const chipTxt = () => { if (chip) chip.textContent = P.stage === 0 ? '🥚 Tu mascota todavía es un huevo' : pet.zone === gardenZone() ? '🐾 Tu mascota está acá' : `🐾 Está en ${ZONE_NAMES[pet.zone]} · Llamar`; };
             chipTxt();
+            let exprT = null;
+            const face = (ex, ms) => { body.innerHTML = petSVG(P, 70, ex).replace('<svg ', '<svg x="-35" y="-64" '); clearTimeout(exprT); if (ex) exprT = setTimeout(() => face(null), ms || 2500); };
             const say = (txt, extra) => { bub.innerHTML = `<g class="pet-act"><text x="0" y="-78" font-size="30" text-anchor="middle">${txt}</text>${extra || ''}</g>`; setTimeout(() => { if (bub) bub.innerHTML = ''; }, 1800); };
             const showCare = k => say(k === 'agua' ? '🚿' : '🧪', k === 'agua' ? [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${(pet.dir > 0 ? 34 : -34) + i * 5 * pet.dir}" cy="-50" r="3" fill="#4fb3ff" style="--dd:${i * 0.15}s"/>`).join('') : '<text x="0" y="-108" font-size="16" text-anchor="middle" class="pet-plus">+</text>');
             const pick = () => {
@@ -3440,7 +3446,7 @@
                     petWalkRAF = requestAnimationFrame(step); return;
                 }
                 el.style.display = '';
-                if (pet.say) { say(pet.say); pet.say = null; }
+                if (pet.say) { say(pet.say); face('amor', 2200); pet.say = null; }
                 if (P.stage > 0) {
                     if (pet.wait > 0) pet.wait--;
                     else {
@@ -3449,9 +3455,13 @@
                         if (d <= sp) {
                             pet.x = t.x; pet.y = t.y;
                             if (t.leave !== undefined) { pet.zone = t.leave; pet.fromRight = t.leave < zone; pet.arrive = 0; pet.picks = 0; chipTxt(); }
-                            else if (t.ev) { pet.dir = t.x > W / 2 ? 1 : -1; showCare(t.ev.k); t.ev.shown = true; saveData(); pet.wait = 120; }
-                            else if (t.act) { const a = SPOT_ACT[t.act] || ['👀']; pet.dir = t.x > W / 2 ? 1 : -1; say(a[0]); pet.wait = t.act === 'rock' || t.act === 'bench' || t.act === 'incense' ? 260 : 150; }
-                            else pet.wait = 70 + Math.random() * 150;
+                            else if (t.ev) { pet.dir = t.x > W / 2 ? 1 : -1; showCare(t.ev.k); face(t.ev.k === 'agua' ? 'concentrado' : 'risa', 2000); t.ev.shown = true; saveData(); pet.wait = 120; }
+                            else if (t.act) {
+                                const a = SPOT_ACT[t.act] || ['👀']; pet.dir = t.x > W / 2 ? 1 : -1; say(a[0]);
+                                pet.wait = t.act === 'rock' || t.act === 'bench' || t.act === 'incense' ? 260 : 150;
+                                face({ lantern: 'curioso', pond: 'curioso', fountain: 'sereno', rock: 'dormido', bench: 'dormido', flowers: 'amor', incense: 'sereno', torii: 'sorpresa' }[t.act] || 'curioso', pet.wait * 16);
+                            }
+                            else { pet.wait = 70 + Math.random() * 150; if (Math.random() < 0.3) face(['guino', 'bostezo', 'risa', 'curioso', 'sorpresa'][Math.floor(Math.random() * 5)], 1800); }
                             pet.target = null;
                         } else { pet.x += dx / d * sp; pet.y += dy / d * sp; if (Math.abs(dx) > 1) pet.dir = dx < 0 ? -1 : 1; }
                     }
@@ -3690,29 +3700,56 @@
         }
         var PET_STAGES = ['Huevo', 'Bebé', 'Chiquito', 'Grande', 'Rey'];
         var PET_MOODS = { feliz: '¡Está feliz! Cumpliste todo hoy 💚', contento: 'Está contento, vas bien hoy', tranqui: 'Está tranquilo, esperando que marques tus hábitos', preocupado: 'Está preocupado: se termina el día y faltan hábitos', triste: 'Está triste porque ayer fallaste algo. ¡Hoy lo ponés contento!' };
-        function petSVG(P, size) {
+        // Expresiones de la mascota: [ojos, boca, extra]
+        var PET_EXPR = {
+            dormido: ['<path d="M33 48 h11 M56 48 h11" stroke="#222" stroke-width="3" stroke-linecap="round"/>', '<ellipse cx="50" cy="62" rx="3.5" ry="3" fill="#7a2a2a"/>', '<text x="74" y="30" font-size="13" font-weight="900" fill="#fff" class="pet-zzz">z</text><text x="82" y="20" font-size="10" font-weight="900" fill="#fff" class="pet-zzz" style="animation-delay:.5s">z</text>'],
+            sorpresa: ['<circle cx="39" cy="47" r="6.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="61" cy="47" r="6.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="39" cy="47" r="3" fill="#222"/><circle cx="61" cy="47" r="3" fill="#222"/>', '<ellipse cx="50" cy="63" rx="5" ry="6" fill="#7a2a2a" stroke="#222" stroke-width="2"/>', ''],
+            amor: ['<path d="M39 52 c-6-5-8-9-4-11 c2-1 4 0 4 2 c0-2 2-3 4-2 c4 2 2 6-4 11z M61 52 c-6-5-8-9-4-11 c2-1 4 0 4 2 c0-2 2-3 4-2 c4 2 2 6-4 11z" fill="#ff3b6b"/>', '<path d="M40 59 q10 9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', ''],
+            guino: ['<circle cx="39" cy="47" r="4.5" fill="#222"/><circle cx="40.5" cy="45.5" r="1.4" fill="#fff"/><path d="M56 48 q5 -5 10 0" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>', '<path d="M40 58 q10 10 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', ''],
+            risa: ['<path d="M34 49 l5 -5 l5 5 M56 49 l5 -5 l5 5" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', '<path d="M37 57 q13 16 26 0 Z" fill="#a33" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/><path d="M43 63 q7 4 14 0" fill="#ff8fab"/>', ''],
+            concentrado: ['<path d="M33 47 h11 M56 47 h11" stroke="#222" stroke-width="3.4" stroke-linecap="round"/><path d="M33 42 l10 2 M67 42 l-10 2" stroke="#222" stroke-width="2" stroke-linecap="round"/>', '<path d="M42 60 h14" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M52 60 q3 7 6 0" fill="#ff6b8a" stroke="#222" stroke-width="1.6"/>', ''],
+            curioso: ['<circle cx="39" cy="47" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="61" cy="47" r="5" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="41.5" cy="48.5" r="2.6" fill="#222"/><circle cx="63.5" cy="48.5" r="2.6" fill="#222"/>', '<circle cx="52" cy="62" r="2.6" fill="#7a2a2a"/>', '<text x="74" y="30" font-size="14" font-weight="900" fill="#fff">?</text>'],
+            sereno: ['<path d="M34 48 q5 4 10 0 M56 48 q5 4 10 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '<path d="M42 60 q8 5 16 0" stroke="#222" stroke-width="2.8" fill="none" stroke-linecap="round"/>', ''],
+            bostezo: ['<path d="M34 48 q5 3 10 0 M56 48 q5 3 10 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '<ellipse cx="50" cy="63" rx="6" ry="8" fill="#7a2a2a" stroke="#222" stroke-width="2"/>', ''],
+            enojado: ['<circle cx="39" cy="48" r="4" fill="#222"/><circle cx="61" cy="48" r="4" fill="#222"/><path d="M32 40 l13 5 M68 40 l-13 5" stroke="#222" stroke-width="3" stroke-linecap="round"/>', '<path d="M41 64 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '']
+        };
+        function petSVG(P, size, expr) {
             const col = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage];
             if (P.stage === 0) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="88" rx="22" ry="5" fill="rgba(0,0,0,.25)"/><g class="pet-bob"><path d="M50 14 C72 14 80 48 80 62 C80 80 67 88 50 88 C33 88 20 80 20 62 C20 48 28 14 50 14Z" fill="${col}" stroke="#d8c6a0" stroke-width="2"/><circle cx="38" cy="40" r="5" fill="#e8d3a8"/><circle cx="62" cy="58" r="7" fill="#e8d3a8"/><circle cx="44" cy="70" r="4" fill="#e8d3a8"/>${P.total ? '<path d="M30 50 L38 46 L44 52 L52 45 L58 51" fill="none" stroke="#a88f62" stroke-width="2"/>' : ''}</g></svg>`;
+            let eyesX = null, mouthX = null;
             const eyes = P.mood === 'feliz' ? '<path d="M34 48 q5 -6 10 0 M56 48 q5 -6 10 0" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
                 : '<g class="pet-blink"><circle cx="39" cy="47" r="4.5" fill="#222"/><circle cx="61" cy="47" r="4.5" fill="#222"/><circle cx="40.5" cy="45.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="45.5" r="1.4" fill="#fff"/></g>';
             const mouth = { feliz: '<path d="M38 58 q12 14 24 0 Z" fill="#a33" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>', contento: '<path d="M40 59 q10 8 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', tranqui: '<path d="M43 61 h14" stroke="#222" stroke-width="3" stroke-linecap="round"/>', preocupado: '<path d="M41 63 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', triste: '<path d="M40 64 q10 -9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 52 q3 6 0 9 q-3 -3 0 -9Z" fill="#5ac8fa"/>' }[P.mood];
             const s = [0, 0.78, 0.88, 0.96, 1][P.stage];
             const crown = P.stage === 4 ? '<path d="M34 22 L40 10 L50 20 L60 10 L66 22 Z" fill="#ffd700" stroke="#c99a00" stroke-width="2"/>' : P.stage >= 2 ? '<path d="M50 20 q-4 -10 4 -14" stroke="' + col + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="55" cy="6" r="4" fill="#ff6b9a"/>' : '';
-            const hearts = P.mood === 'feliz' ? '<g class="pet-hearts"><path d="M84 30 c-3-5-10-2-7 3l7 7 7-7c3-5-4-8-7-3z" fill="#ff4f7b"/><path d="M14 40 c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z" fill="#ff4f7b"/></g>' : '';
+            const X = expr && PET_EXPR[expr];
+            if (X) { eyesX = X[0]; mouthX = X[1]; }
+            const extra = X ? X[2] : '';
+            const hearts = (P.mood === 'feliz' && !X) || expr === 'amor' ? '<g class="pet-hearts"><path d="M84 30 c-3-5-10-2-7 3l7 7 7-7c3-5-4-8-7-3z" fill="#ff4f7b"/><path d="M14 40 c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z" fill="#ff4f7b"/></g>' : '';
             return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="90" rx="${24 * s}" ry="5" fill="rgba(0,0,0,.25)"/>${hearts}<g class="pet-bob ${P.mood}"><g transform="translate(50 90) scale(${s}) translate(-50 -90)">${crown}
                 <path d="M50 18 C76 18 86 42 86 62 C86 82 70 90 50 90 C30 90 14 82 14 62 C14 42 24 18 50 18Z" fill="${col}"/>
                 <ellipse cx="50" cy="72" rx="20" ry="13" fill="rgba(255,255,255,.35)"/>
                 <ellipse cx="18" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? -40 : 15} 18 66)"/><ellipse cx="82" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? 40 : -15} 82 66)"/>
-                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity=".55"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity=".55"/>${eyes}${mouth}</g></g></svg>`;
+                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/>${eyesX || eyes}${mouthX || mouth}${extra}</g></g></svg>`;
         }
         function petHTML() {
             const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
             return `<div class="pet-top"><span>${escapeHTML(state.settings.petName || 'Mascota')}</span><b>Nv ${P.lvl}</b></div><div class="pet-art">${petSVG(P, 92)}</div><div class="pet-bar"><i style="width:${pct}%"></i></div>`;
         }
+        var petPokeT = null, petPokeN = 0;
+        function petPoke(el) {
+            const P = petState(); if (P.stage === 0) { showToast('🥚 Todavía es un huevo: cumplí hábitos para que nazca'); return; }
+            petPokeN++;
+            const opts = petPokeN > 6 ? ['enojado'] : ['risa', 'guino', 'amor', 'sorpresa', 'curioso', 'sereno', 'bostezo'];
+            el.innerHTML = petSVG(P, 170, opts[Math.floor(Math.random() * opts.length)]);
+            if (petPokeN > 6) showToast('😤 ¡Basta de tocarme!');
+            buzz(10);
+            clearTimeout(petPokeT); petPokeT = setTimeout(() => { el.innerHTML = petSVG(P, 170); petPokeN = 0; }, 1600);
+        }
         function openPet() {
             const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
             openGenericModal('Tu mascota', `<div class="pet-modal">
-                <div class="pet-big">${petSVG(P, 170)}</div>
+                <div class="pet-big" onclick="petPoke(this)" title="Tocala">${petSVG(P, 170)}</div>
                 <input class="modern-input pet-name" value="${escapeHTML(state.settings.petName || '')}" placeholder="Ponele un nombre" maxlength="16" onchange="state.settings.petName=this.value.trim(); saveData(); renderWidgets();">
                 <div class="pet-mood">${PET_MOODS[P.mood]}</div>
                 ${(() => { const lg = (gardenData().petLog || []).filter(e => e.d === localISO(new Date())), a = lg.filter(e => e.k === 'agua').length, b = lg.length - a; return gardenData().trees.length ? `<div class="pet-care">🌳 Hoy en el jardín: regó <b>${a}</b> ${a === 1 ? 'vez' : 'veces'} y abonó <b>${b}</b> ${b === 1 ? 'vez' : 'veces'}<br><small>Cada hábito que cumplís, tu mascota cuida una planta</small></div>` : ''; })()}
