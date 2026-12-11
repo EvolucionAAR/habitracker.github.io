@@ -1150,6 +1150,12 @@
         .hd-ben li.editing { align-items: center; }
         .hd-ben li.editing textarea { flex: 1; min-width: 0; padding: 8px 10px !important; font-size: 0.9rem !important; resize: none; }
         .hd-ben li.editing button.ok { width: 34px; height: 34px; opacity: 1; background: var(--primary); color: var(--on-primary); border-radius: 10px; font-size: 0.95rem; }
+
+        .hd-since { justify-content: space-between; }
+        .hd-since input { color-scheme: dark; text-align: right; font-weight: 700; cursor: pointer; }
+        html:not(.dark):not(.oled):not(.synthwave):not(.metallic-hub):not(.ios-original) .hd-since input { color-scheme: light; }
+        .hd-sincecount { font-size: 0.78rem; color: var(--text-muted); padding: 0 4px; }
+        .hd-sincecount b { color: var(--success); font-size: 0.95rem; }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2386,6 +2392,11 @@
                         <div class="hd-toggle" title="Mostrar la racha 🔥 en la tabla"><span>🔥 Racha</span><div class="switch-toggle ${h.showStreak !== false ? 'active' : ''}" onclick="hdSetField('showStreak', ${h.showStreak === false})"></div></div>
                         ${qty ? '<div></div>' : `<div class="hd-toggle" title="Contador automático: se marca cumplido solo cada día"><span>🔁 Auto</span><div class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="hdSetAuto(${!h.autoDone})"></div></div>`}
                     </div>
+                    ${!qty && h.autoDone ? `<label class="hd-field hd-since" title="Se marcan cumplidos solos todos los días desde esta fecha (los que marcaste como fallados no se tocan)">
+                        <span>🔁 Contando desde</span>
+                        <input type="date" value="${h.autoSince || todayISO}" max="${todayISO}" onchange="hdSetSince(this.value)">
+                    </label>
+                    <div class="hd-sincecount">${(() => { const d0 = new Date((h.autoSince || todayISO) + 'T12:00:00'), n = Math.floor((new Date().setHours(12,0,0,0) - d0) / 86400000) + 1; return `Llevás <b>${fmtNum(n)}</b> ${n === 1 ? 'día' : 'días'} desde el ${d0.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`; })()}</div>` : ''}
                 </div>
                 </div></div>`;
         }
@@ -2555,6 +2566,13 @@
             if (on && !h.autoDone) h.autoSince = localISO(new Date());
             h.autoDone = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
             showToast(on ? '🔁 Contador automático activado' : 'Contador automático desactivado');
+        }
+        function hdSetSince(v) {
+            const h = hdHabit(); if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+            const today = localISO(new Date());
+            h.autoSince = v > today ? today : v;
+            applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
+            showToast('🔁 Contando desde ' + new Date(h.autoSince + 'T12:00:00').toLocaleDateString('es-ES'));
         }
         function hdArchive() {
             const h = hdHabit(); if (!h) return;
