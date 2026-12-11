@@ -17,10 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+  # 1) Prepara la página
+  preparar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,5 +26,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+  # 2) La publica (en un paso aparte, así GitHub ya tiene el paquete listo y no falla)
+  publicar:
+    needs: preparar
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
