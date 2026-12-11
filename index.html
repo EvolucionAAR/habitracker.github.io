@@ -968,7 +968,9 @@
         .hd-actions button { padding: 10px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.82rem; }
         .hd-actions button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border-color)); }
         .hd-today { margin-bottom: 14px; }
-        .hd-monthall { width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-main); }
+        .hd-bulk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .hd-monthall { width: 100%; padding: 7px 8px; border-radius: 12px; font-weight: 800; font-size: 0.85rem; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-main); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+        .hd-monthall small { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
         .hd-monthall.n-done { border-color: var(--success); color: var(--success); }
         .hd-monthall.n-fail { border-color: var(--danger); color: var(--danger); }
         .hd-monthall.n-clear { color: var(--text-muted); }
@@ -976,10 +978,11 @@
         .hd-help { margin: 8px 0 0 !important; line-height: 1.5; }
         @media (min-width: 900px) { .hd-day { height: 30px; } .hd-stats { margin-bottom: 12px; } .hd-stats b { font-size: 1.25rem; } }
         /* Festejo de mes completo */
-        #celebrateOverlay { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: celFade .3s ease-out; overflow: hidden; }
+        #celebrateOverlay { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.68); animation: celFade .3s ease-out; overflow: hidden; }
         #celebrateOverlay.out { opacity: 0; transition: opacity .4s; }
         @keyframes celFade { from { opacity: 0; } }
-        .cel-rays { position: absolute; width: 900px; height: 900px; background: repeating-conic-gradient(from 0deg, rgba(255,214,10,.18) 0deg 10deg, transparent 10deg 20deg); border-radius: 50%; animation: celSpin 14s linear infinite; mask-image: radial-gradient(circle, #000 20%, transparent 65%); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%); }
+        .cel-rays { position: absolute; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,10,.35) 0%, rgba(255,214,10,.12) 35%, transparent 65%); animation: celGlow 2.4s ease-in-out infinite; will-change: transform, opacity; }
+        @keyframes celGlow { 0%,100% { transform: scale(.9); opacity: .8; } 50% { transform: scale(1.06); opacity: 1; } }
         @keyframes celSpin { to { transform: rotate(360deg); } }
         .cel-card { position: relative; text-align: center; background: var(--bg-surface); border: 1.5px solid #ffd60a; border-radius: 28px; padding: 28px 34px 24px; box-shadow: 0 0 60px rgba(255,214,10,.35); animation: celPop .6s cubic-bezier(.2,1.6,.4,1); max-width: 88vw; }
         @keyframes celPop { from { transform: scale(.4); opacity: 0; } }
@@ -1021,6 +1024,35 @@
         .hd-subchip { padding: 6px 12px; border-radius: 99px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.8rem; font-weight: 600; }
         .hd-subchip.on { border-color: var(--primary); color: var(--primary); }
         @media (min-width: 900px) { .hd-head { margin-bottom: 12px; } .hd-icon { width: 50px; height: 50px; } }
+
+        .hd-qtyinfo { font-size: 0.78rem; color: var(--text-muted); text-align: center; margin: -4px 0 12px; }
+        .hd-qtyinfo b { color: var(--text-main); }
+        .hd-qty { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; }
+        .hd-qty button { height: 48px; border-radius: 14px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 1.5rem; font-weight: 700; }
+        .hd-qty button:hover { border-color: var(--primary); }
+        .hd-qty input { height: 48px; border-radius: 14px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); text-align: center; font-size: 1.5rem; font-weight: 800; width: 100%; -moz-appearance: textfield; }
+        .hd-qty input::-webkit-outer-spin-button, .hd-qty input::-webkit-inner-spin-button, .hd-qtyset input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .hd-qtybar { height: 6px; border-radius: 99px; background: var(--bg-surface-hover); overflow: hidden; margin: 10px 0 8px; }
+        .hd-qtybar div { height: 100%; border-radius: 99px; transition: width .2s; }
+        .hd-qtyquick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+        .hd-qtyquick button { padding: 8px 4px; border-radius: 10px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.78rem; }
+        .hd-day.qty { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; gap: 1px; }
+        .hd-day.qty small { font-size: 0.6rem; font-weight: 800; opacity: .95; }
+        .hd-day.sel { outline: 2px solid var(--primary); outline-offset: 1px; }
+        .hd-monthtotal { margin-top: 10px; text-align: center; padding: 9px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+        .hd-monthtotal b { color: var(--text-main); font-size: 1rem; }
+        .hd-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg-body); border: 0.5px solid var(--border-color); }
+        .hd-seg button { padding: 8px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+        .hd-seg button.on { background: var(--primary); color: var(--on-primary); }
+        .hd-qtyset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .hd-qtyset label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; }
+        .qty-cell { font-size: 0.7rem; font-weight: 800; }
+
+        @media (min-width: 1150px) {
+            #gModalContent.modal-wide { max-width: 1060px; width: 94vw; }
+            .hd-wrap { grid-template-columns: 1fr 1.15fr 0.95fr; grid-template-areas: "a r b"; grid-template-rows: auto; column-gap: 22px; }
+            .hd-setwrap .hd-label:first-child { margin-top: 0; }
+        }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -2020,6 +2052,7 @@
                                 else if(stat==='skip') { styleStr=`color:var(--text-muted); font-weight:bold;`; txt='−'; }
                             }
                             
+                            if (h.type === 'qty' && h.amounts && h.amounts[loopIso]) { txt = `<span class="qty-cell">${h.amounts[loopIso]}</span>`; }
                             cells += `<div data-h="${h.id}" data-d="${loopIso}" class="${cls}"><div class="${wrapClass}" style="${styleStr}">${txt}</div>${indicator}</div>`;
                         }
                         
@@ -2112,6 +2145,7 @@
             box.innerHTML = list.map(h => {
                 const col = (h.category && h.category.color) || 'var(--primary)';
                 const streak = habitStreak(h);
+                const qty = isQty(h), goal = Math.max(1, +h.goal || 1);
                 let cells = '';
                 const d = new Date(start);
                 for (let i = 0; i < weeks * 7; i++) {
@@ -2119,6 +2153,7 @@
                     if (iso > todayISO) cells += '<i class="hc-f"></i>';
                     else {
                         const st = h.history ? h.history[iso] : null;
+                        if (qty) { const a = qtyGet(h, iso); cells += a ? `<i class="hc-d" style="opacity:${Math.max(0.3, Math.min(1, a / goal)).toFixed(2)}"></i>` : '<i></i>'; d.setDate(d.getDate() + 1); continue; }
                         cells += st === 'done' ? '<i class="hc-d"></i>' : st === 'fail' ? '<i class="hc-x"></i>' : st === 'skip' ? '<i class="hc-s"></i>' : '<i></i>';
                     }
                     d.setDate(d.getDate() + 1);
@@ -2129,7 +2164,7 @@
                         <div class="hc-ico">${escapeHTML(habitIcon(h))}</div>
                         <div class="hc-name">${escapeHTML(habitLabel(h))}${h.autoDone ? ' <span class="auto-badge">🔁</span>' : ''}</div>
                         ${todaySt === 'done' ? '<span class="hc-today ok">✓ Hoy</span>' : ''}
-                        <div class="hc-badge"><b>${streak}</b> ${streak === 1 ? 'día' : 'días'}</div>
+                        ${qty ? `<div class="hc-badge"><b>${fmtNum(qtySum(h, ...qtyRanges().month))}</b> este mes</div>` : `<div class="hc-badge"><b>${streak}</b> ${streak === 1 ? 'día' : 'días'}</div>`}
                     </div>
                     <div class="hc-grid" style="grid-template-columns: repeat(${weeks}, 15px);">${cells}</div>
                 </div>`;
@@ -2140,7 +2175,8 @@
         var hdMonth = null, hdId = null;
         function openHabitDetail(id, keepMonth) {
             const h = state.habits.find(x => x.id === id); if (!h) return;
-            if (!keepMonth || hdId !== id) { hdMonth = new Date(); hdMonth.setDate(1); }
+            if (!keepMonth || hdId !== id) { hdMonth = new Date(); hdMonth.setDate(1); hdSel = localISO(new Date()); }
+            if (typeof keepMonth === 'string') { hdSel = keepMonth; hdMonth = new Date(keepMonth + 'T12:00:00'); hdMonth.setDate(1); }
             hdId = id;
             openGenericModal('', '<div id="habitDetailBody"></div>');
             document.getElementById('gModalTitle').style.display = 'none';
@@ -2154,6 +2190,8 @@
             const todayISO = localISO(new Date());
             const st = h.history ? h.history[todayISO] : null;
             const total = Object.values(h.history || {}).filter(v => v === 'done').length;
+            const qty = isQty(h), unit = escapeHTML(h.unit || '');
+            if (!hdSel) hdSel = todayISO;
             const y = hdMonth.getFullYear(), m = hdMonth.getMonth();
             const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
             const lead = (first.getDay() + 6) % 7;
@@ -2163,7 +2201,10 @@
                 const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
                 const s = h.history ? h.history[iso] : null;
                 const fut = iso > todayISO;
-                cal += `<button class="hd-day ${s ? 'st-' + s : ''} ${iso === todayISO ? 'today' : ''}" ${fut ? 'disabled' : `onclick="hdToggle('${iso}', event)"`}>${dd}</button>`;
+                const amt = qty ? qtyGet(h, iso) : 0;
+                cal += qty
+                    ? `<button class="hd-day qty ${s ? 'st-' + s : ''} ${iso === todayISO ? 'today' : ''} ${iso === hdSel ? 'sel' : ''}" ${fut ? 'disabled' : `onclick="hdSelectDay('${iso}')"`}><span>${dd}</span>${amt ? `<small>${fmtNum(amt)}</small>` : ''}</button>`
+                    : `<button class="hd-day ${s ? 'st-' + s : ''} ${iso === todayISO ? 'today' : ''}" ${fut ? 'disabled' : `onclick="hdToggle('${iso}', event)"`}>${dd}</button>`;
             }
             let monthName = hdMonth.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }); monthName = monthName.charAt(0).toUpperCase() + monthName.slice(1);
             const isCurMonth = y === new Date().getFullYear() && m === new Date().getMonth();
@@ -2177,17 +2218,37 @@
                     </div>
                 </div>
                 <div class="hd-wrap"><div class="hd-left">
+                ${qty ? (() => { const R = qtyRanges(); return `
+                <div class="hd-stats">
+                    <div><b>${fmtNum(qtySum(h, ...R.week))}</b><span>Esta semana</span></div>
+                    <div><b>${fmtNum(qtySum(h, ...R.month))}</b><span>Este mes</span></div>
+                    <div><b>${fmtNum(qtySum(h, ...R.year))}</b><span>Este año</span></div>
+                </div>
+                <div class="hd-qtyinfo">${unit ? unit + ' · ' : ''}Meta diaria: <b>${fmtNum(h.goal)}</b> · Racha: <b>${habitStreak(h)}</b> días</div>`; })() : `
                 <div class="hd-stats">
                     <div><b>${habitStreak(h)}</b><span>Racha actual</span></div>
                     <div><b>${habitBestStreak(h)}</b><span>Mejor racha</span></div>
                     <div><b>${total}</b><span>Días cumplidos</span></div>
-                </div>
+                </div>`}
+                ${qty ? (() => {
+                    const v = qtyGet(h, hdSel), g = Math.max(1, +h.goal || 1), pct = Math.min(100, Math.round(v / g * 100));
+                    const dLabel = hdSel === todayISO ? 'Hoy' : new Date(hdSel + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+                    return `<div class="hd-label">${dLabel}</div>
+                    <div class="hd-qty">
+                        <button onclick="hdQtyAdd(-1)" aria-label="Restar uno">−</button>
+                        <input type="number" inputmode="numeric" min="0" value="${v}" onchange="hdQtySet(this.value)" onkeydown="if(event.key==='Enter') this.blur()">
+                        <button onclick="hdQtyAdd(1)" aria-label="Sumar uno">+</button>
+                    </div>
+                    <div class="hd-qtybar"><div style="width:${pct}%; background:${v >= g ? 'var(--success)' : 'var(--primary)'}"></div></div>
+                    <div class="hd-qtyquick">
+                        <button onclick="hdQtyAdd(5)">+5</button><button onclick="hdQtyAdd(10)">+10</button><button onclick="hdQtySet(${g})">Meta (${fmtNum(g)})</button><button onclick="hdQtySet(0)">Borrar</button>
+                    </div>`; })() : `
                 <div class="hd-label">Hoy</div>
                 <div class="hd-today">
                     <button class="${st === 'done' ? 'on done' : ''}" onclick="hdSetToday('done', event)">✓ Cumplido</button>
                     <button class="${st === 'fail' ? 'on fail' : ''}" onclick="hdSetToday('fail', event)">✗ Fallé</button>
                     <button class="${st === 'skip' ? 'on skip' : ''}" onclick="hdSetToday('skip', event)">– Saltear</button>
-                </div>
+                </div>`}
                 </div><div class="hd-right">
                 <div class="hd-monthbar">
                     <button onclick="hdMonthMove(-1)" aria-label="Mes anterior">‹</button>
@@ -2196,14 +2257,18 @@
                 </div>
                 <div class="hd-cal">${cal}</div>
                 <div class="hd-legend"><span><i class="st-done"></i>Cumplido</span><span><i class="st-fail"></i>Fallado</span><span><i class="st-skip"></i>Salteado</span></div>
-                ${hdMonthButton(h)}
-                <p class="hd-help">Tocá un día para cambiarlo (cumplido → fallado → salteado → vacío).<br>Con <b>Shift + clic</b> marcás varios días seguidos.</p>
+                ${qty ? `<div class="hd-monthtotal">Total del mes: <b>${fmtNum(qtySum(h, `${y}-${String(m + 1).padStart(2, '0')}-01`, `${y}-${String(m + 1).padStart(2, '0')}-31`))}</b> ${unit}</div>` : hdMonthButton(h)}
+                <p class="hd-help">${qty ? 'Tocá un día para elegirlo y anotá cuánto hiciste. Verde = llegaste a la meta; rojo = hiciste menos.' : 'Tocá un día para cambiarlo (cumplido → fallado → salteado → vacío).<br>Con <b>Shift + clic</b> marcás varios días seguidos.'}</p>
                 </div><div class="hd-setwrap">
                 <div class="hd-label">Ajustes</div>
                 <div class="hd-set">
                     <input class="modern-input hd-in" value="${escapeHTML(h.description || '')}" placeholder="Descripción o beneficios (opcional)" onchange="hdSetField('description', this.value)">
                     <div class="hd-toggle"><span>🔥 Mostrar racha</span><div class="switch-toggle ${h.showStreak !== false ? 'active' : ''}" onclick="hdSetField('showStreak', ${h.showStreak === false})"></div></div>
-                    <div class="hd-toggle"><span>🔁 Contador automático</span><div class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="hdSetAuto(${!h.autoDone})"></div></div>
+                    <div class="hd-seg"><button class="${qty ? '' : 'on'}" onclick="hdSetType('check')">✓ Sí / No</button><button class="${qty ? 'on' : ''}" onclick="hdSetType('qty')">🔢 Por cantidad</button></div>
+                    ${qty ? `<div class="hd-qtyset">
+                        <label>Meta diaria<input class="modern-input hd-in" type="number" min="1" value="${+h.goal || 1}" onchange="hdSetField('goal', Math.max(1, Math.round(+this.value || 1)))"></label>
+                        <label>Unidad<input class="modern-input hd-in" value="${unit}" placeholder="Ej: flexiones" onchange="hdSetField('unit', this.value.trim())"></label>
+                    </div>` : `<div class="hd-toggle"><span>🔁 Contador automático</span><div class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="hdSetAuto(${!h.autoDone})"></div></div>`}
                     <div class="hd-actions">
                         <button onclick="hdArchive()">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
                         <button class="danger" onclick="hdDelete()">🗑️ Eliminar</button>
@@ -2227,6 +2292,53 @@
             }
             saveData(); renderCalendar(); renderHabitDetail();
         }
+        // ---- Hábitos por cantidad (ej: flexiones). Se guarda cuánto hiciste cada día ----
+        function isQty(h) { return !!h && h.type === 'qty'; }
+        function qtyGet(h, iso) { return (h && h.amounts && +h.amounts[iso]) || 0; }
+        function qtySum(h, from, to) { let t = 0; Object.keys((h && h.amounts) || {}).forEach(k => { if (k >= from && k <= to) t += +h.amounts[k] || 0; }); return t; }
+        function qtyRanges() {
+            const now = new Date(), today = localISO(now);
+            const ws = new Date(now); ws.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+            const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
+            return { week: [localISO(ws), today], month: [`${y}-${m}-01`, today], year: [`${y}-01-01`, today] };
+        }
+        function fmtNum(n) { return Number(n || 0).toLocaleString('es-AR'); }
+        function qtySet(h, iso, v) {
+            v = Math.max(0, Math.round(+v || 0));
+            if (!h.amounts) h.amounts = {};
+            if (!h.history) h.history = {};
+            const prev = h.history[iso];
+            const goal = Math.max(1, +h.goal || 1);
+            if (v > 0) h.amounts[iso] = v; else delete h.amounts[iso];
+            if (v >= goal) {
+                h.history[iso] = 'done';
+                if (prev !== 'done') {
+                    playSound(); celebrateIfComplete(h, iso);
+                    if (!h.rewarded) h.rewarded = {};
+                    if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); growTrees(); }
+                }
+            } else if (v > 0) h.history[iso] = 'fail';
+            else delete h.history[iso];
+            saveData(); renderCalendar();
+        }
+        var hdSel = null;
+        function hdQtySet(v) { const h = hdHabit(); if (!h) return; qtySet(h, hdSel, v); renderHabitDetail(); }
+        function hdQtyAdd(d) { const h = hdHabit(); if (!h) return; qtySet(h, hdSel, qtyGet(h, hdSel) + d); renderHabitDetail(); }
+        function hdSelectDay(iso) { hdSel = iso; renderHabitDetail(); }
+        function hdSetType(t) {
+            const h = hdHabit(); if (!h) return;
+            if (t === 'qty') {
+                h.type = 'qty';
+                if (!h.goal) h.goal = 10;
+                if (h.unit === undefined) h.unit = '';
+                h.autoDone = false;
+                // Si ya anotabas números en las notas (ej: 20 flexiones), se pasan como cantidades
+                if (!h.amounts) h.amounts = {};
+                Object.keys(h.notes || {}).forEach(k => { const n = parseFloat(String(h.notes[k]).replace(',', '.')); if (!isNaN(n) && n > 0 && !h.amounts[k]) h.amounts[k] = Math.round(n); });
+            } else delete h.type;
+            saveData(); renderCalendar(); renderHabitDetail();
+        }
+
         // ---- Ajustes rápidos dentro del mismo panel ----
         function hdHabit() { return state.habits.find(x => x.id === hdId); }
         function hdRename(v) {
@@ -2288,34 +2400,42 @@
         }
 
         // ---- Marcar todo el mes (cada toque cambia: cumplido → fallado → salteado → vacío) ----
-        function hdMonthDays() {
+        function hdMonthDays(scope) {
             const todayISO = localISO(new Date());
-            const y = hdMonth.getFullYear(), m = hdMonth.getMonth(), n = new Date(y, m + 1, 0).getDate();
-            const out = [];
-            for (let d = 1; d <= n; d++) { const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; if (iso <= todayISO) out.push(iso); }
+            const y = hdMonth.getFullYear(), out = [];
+            const months = scope === 'year' ? [...Array(12).keys()] : [hdMonth.getMonth()];
+            months.forEach(m => {
+                const n = new Date(y, m + 1, 0).getDate();
+                for (let d = 1; d <= n; d++) { const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; if (iso <= todayISO) out.push(iso); }
+            });
             return out;
         }
-        function hdMonthState(h) {
-            const days = hdMonthDays(); if (!days.length) return 'none';
+        function hdMonthState(h, scope) {
+            const days = hdMonthDays(scope); if (!days.length) return 'none';
             const first = (h.history || {})[days[0]] || '';
             return days.every(d => ((h.history || {})[d] || '') === first) ? (first || 'empty') : 'mixed';
         }
         function hdMonthButton(h) {
-            const st = hdMonthState(h);
-            if (st === 'none') return '';
-            const next = { mixed: 'done', empty: 'done', done: 'fail', fail: 'skip', skip: 'clear' }[st];
-            const label = { done: '✓ Marcar todo el mes como cumplido', fail: '✗ Marcar todo el mes como fallado', skip: '– Marcar todo el mes como salteado', clear: '○ Vaciar el mes' }[next];
-            return `<button class="hd-monthall n-${next}" onclick="hdMonthAll('${next}')">${label}</button>`;
+            if (isQty(h)) return '';
+            const btn = (scope) => {
+                const st = hdMonthState(h, scope);
+                if (st === 'none') return '';
+                const next = { mixed: 'done', empty: 'done', done: 'fail', fail: 'skip', skip: 'clear' }[st];
+                const what = scope === 'year' ? 'el año' : 'el mes';
+                const label = { done: '✓ Cumplido', fail: '✗ Fallado', skip: '– Salteado', clear: '○ Vaciar' }[next];
+                return `<button class="hd-monthall n-${next}" onclick="hdMonthAll('${next}', '${scope}')" title="Cada toque cambia: cumplido → fallado → salteado → vaciar"><small>Marcar todo ${what}</small>${label}</button>`;
+            };
+            return `<div class="hd-bulk">${btn('month')}${btn('year')}</div>`;
         }
-        function hdMonthAll(next) {
+        function hdMonthAll(next, scope) {
             const h = hdHabit(); if (!h) return;
             const apply = () => {
                 if (!h.history) h.history = {};
-                hdMonthDays().forEach(iso => { if (next === 'clear') delete h.history[iso]; else h.history[iso] = next; });
+                hdMonthDays(scope).forEach(iso => { if (next === 'clear') delete h.history[iso]; else h.history[iso] = next; });
                 saveData(); renderCalendar(); renderHabitDetail();
-                if (next === 'done') { const days = hdMonthDays(); celebrateIfComplete(h, days[days.length - 1]); }
+                if (next === 'done') { const days = hdMonthDays(scope); celebrateIfComplete(h, days[days.length - 1]); }
             };
-            if (next === 'clear') showConfirm('¿Vaciar todos los días de este mes para este hábito?', apply);
+            if (next === 'clear' || scope === 'year') showConfirm(next === 'clear' ? `¿Vaciar todos los días ${scope === 'year' ? 'del año' : 'de este mes'} para este hábito?` : `¿Marcar todos los días del año ${hdMonth.getFullYear()} hasta hoy?`, apply);
             else apply();
         }
 
@@ -2360,15 +2480,15 @@
             c.width = innerWidth; c.height = innerHeight;
             const cols = ['#ffd60a', '#ff375f', '#30d158', '#0a84ff', '#bf5af2', '#ff9f0a', '#ffffff'];
             const parts = [];
-            const burst = (bx, by) => { for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5; parts.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: cols[i % cols.length], l: 70 + Math.random() * 40 }); } };
-            for (let k = 0; k < 6; k++) setTimeout(() => burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.15 + Math.random() * 0.35)), k * 350);
+            const burst = (bx, by) => { for (let i = 0; i < 36; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5; parts.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: cols[i % cols.length], l: 70 + Math.random() * 40 }); } };
+            for (let k = 0; k < 5; k++) setTimeout(() => burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.15 + Math.random() * 0.35)), k * 350);
             let frames = 0;
             (function loop() {
                 frames++;
                 x.clearRect(0, 0, c.width, c.height);
-                parts.forEach(p => { if (p.l > 0) { p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.vx *= 0.985; p.l--; x.globalAlpha = Math.min(1, p.l / 40); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3, 0, 7); x.fill(); } });
+                parts.forEach(p => { if (p.l > 0) { p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.vx *= 0.985; p.l--; x.globalAlpha = Math.min(1, p.l / 40); x.fillStyle = p.c; x.fillRect(p.x - 2.5, p.y - 2.5, 5, 5); } });
                 x.globalAlpha = 1;
-                if (frames < 60 * 4 || parts.some(p => p.l > 0)) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
+                if (frames < 60 * 2.5 || parts.some(p => p.l > 0)) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
             })();
         }
 
@@ -2380,7 +2500,7 @@
             container._cellsBound = true;
             const cellOf = (e) => e.target.closest && e.target.closest('.cell-btn[data-h]');
             const habitOf = (c) => state.habits.find(x => String(x.id) === c.dataset.h);
-            container.addEventListener('click', e => { const c = cellOf(e); if (c) { const h = habitOf(c); if (h) toggleDay(h.id, c.dataset.d, e); } });
+            container.addEventListener('click', e => { const c = cellOf(e); if (c) { const h = habitOf(c); if (h) { if (isQty(h)) openHabitDetail(h.id, c.dataset.d); else toggleDay(h.id, c.dataset.d, e); } } });
             container.addEventListener('contextmenu', e => { const c = cellOf(e); if (c) { const h = habitOf(c); if (h) openNoteModal(h.id, c.dataset.d, e); } });
             container.addEventListener('mouseover', e => {
                 const c = cellOf(e); if (!c || c.contains(e.relatedTarget)) return;
@@ -2418,7 +2538,7 @@
                 
                 const card = document.createElement('div');
                 card.className = 'hub-card' + (isDone ? ' done' : '') + (stat === 'fail' ? ' failed' : '');
-                card.onclick = (e) => { toggleDay(h.id, todayISO, e); };
+                card.onclick = (e) => { if (isQty(h)) openHabitDetail(h.id); else toggleDay(h.id, todayISO, e); };
                 let icon = '⏳';
                 if(stat === 'done') icon = '✅';
                 else if(stat === 'fail') icon = '❌';
