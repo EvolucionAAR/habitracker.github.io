@@ -762,7 +762,7 @@
         .wx-desc { font-size: 0.75rem; font-weight: 600; opacity: 0.95; margin-top: 6px; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
         .wx-icon { font-size: 1.6rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); line-height: 1; }
         .wx-loc { font-size: 0.75rem; font-weight: 700; margin-top: auto; line-height: 1.2; text-shadow: 0 1px 2px rgba(0,0,0,0.25); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        .w-note .note-text { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+        .w-note .note-text { overflow: hidden; white-space: pre-wrap; max-height: 100%; line-height: 1.3; }
         .w-add { background: transparent !important; border: 2px dashed var(--border-color) !important; color: var(--text-muted); align-items: center; justify-content: center; gap: 4px; box-shadow: none; }
         .w-add:hover { border-color: var(--primary) !important; color: var(--primary); }
         .w-add-plus { font-size: 2.6rem; font-weight: 300; line-height: 1; }
@@ -1231,12 +1231,19 @@
         #bottomDashboard.w-sorting { scroll-snap-type: none; }
         #bottomDashboard.w-sorting .ios-widget-card:not(.w-dragging) { transition: transform .2s; }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
-        .w-note.wide .note-text { -webkit-line-clamp: 7; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
 
-        .w-note.two { flex-direction: row; align-items: center; gap: 12px; }
-        .w-note.two .note-text { flex: 1; min-width: 0; font-size: 0.8rem; -webkit-line-clamp: 8; }
+        .w-note.multi { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+        .w-note.multi .note-text { flex: 1; min-width: 0; }
+        .q-row { margin-bottom: 10px; }
+        .q-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .q-lbl { font-size: 0.72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+        .q-del { width: 22px; height: 22px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; color: var(--text-muted); background: var(--bg-body); border: 0.5px solid var(--border-color); }
+        .q-del:hover { color: var(--danger); border-color: var(--danger); }
+        .q-in { resize: none; overflow: hidden; min-height: 52px; line-height: 1.4; }
+        .q-add { width: 100%; padding: 10px; margin: 2px 0 14px; border-radius: 12px; border: 1.5px dashed var(--border-color); color: var(--text-muted); font-weight: 700; font-size: 0.85rem; background: transparent; }
+        .q-add:hover { border-color: var(--primary); color: var(--primary); }
         .note-sep { border: none; width: 1px; align-self: stretch; margin: 6px 0; background: var(--border-color); }
 
         .hd-motiv { flex: 1; min-width: 0; text-align: center; font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 99px; margin: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: hdMotivIn .5s ease; }
@@ -1962,6 +1969,7 @@
                 state.settings.widgetsOpen = false;
             }
             saveData();
+            setTimeout(fitNotes, 60); setTimeout(fitNotes, 450);
         }
 
 
@@ -3472,12 +3480,12 @@
                     <div class="ios-widget-card w-ticker" data-wid="${id}" onclick="promptFinanceSymbol('${id}')" title="Tocá para cambiar el activo">
                         <div class="tk-box"><div class="tk-loading">Cargando…</div></div>
                     </div>`;
-                case 'note': return `
-                    <div class="ios-widget-card w-note ${(w.cfg && w.cfg.text2 && w.cfg.text2.trim()) ? 'wide two' : ((w.cfg && w.cfg.text) || '').length > 70 ? 'wide' : ''}" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
-                        ${(() => { const t1 = ((w.cfg && w.cfg.text) || '').trim(), t2 = ((w.cfg && w.cfg.text2) || '').trim();
-                            if (!t1 && !t2) return '<div class="note-text"><span style="opacity:.6">Tocá para escribir una nota o frase…</span></div>';
-                            return [t1, t2].filter(Boolean).map(t => `<div class="note-text">${escapeHTML(t)}</div>`).join('<hr class="note-sep">'); })()}
+                case 'note': {
+                    const T = noteTexts(w), n = T.length, long = n === 1 && T[0].length > 70;
+                    return `<div class="ios-widget-card w-note ${n > 1 ? 'multi' : long ? 'wide' : ''}" style="${n > 1 ? 'width:' + (n * 210) + 'px' : ''}" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
+                        ${n ? T.map(t => `<div class="note-text">${escapeHTML(t)}</div>`).join('<hr class="note-sep">') : '<div class="note-text"><span style="opacity:.6">Tocá para escribir una nota o frase…</span></div>'}
                     </div>`;
+                }
                 case 'stats': return `
                     <div class="ios-widget-card w-stats" data-wid="${id}" title="Progreso de Hoy">
                         <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.9;">Progreso Diario</div>
@@ -3512,6 +3520,7 @@
             if (typeof updatePomoDisplay === 'function' && document.getElementById('pomoTime')) updatePomoDisplay();
             if (typeof updateStatsCard === 'function') updateStatsCard();
             if (widgetsLoaded) refreshWidgets();
+            requestAnimationFrame(fitNotes);
         }
 
         // ---- Administrar widgets (agregar / quitar / ordenar) ----
@@ -3904,17 +3913,50 @@
 
         // ---------- NOTAS ----------
         var notePickingId = null;
+        // Textos de una nota (hasta 3). Compatible con las notas viejas (text / text2).
+        function noteTexts(w) {
+            const c = w.cfg || {};
+            const arr = Array.isArray(c.texts) ? c.texts : [c.text, c.text2];
+            return arr.map(t => (t || '').trim()).filter(Boolean).slice(0, 3);
+        }
         function editQuote(wid) {
             const w = findWidget(wid) || getWidgets().find(x => x.type === 'note'); if (!w) return;
             notePickingId = w.id;
-            openGenericModal('Nota', `<label class="input-label">Texto 1</label><textarea id="qIn" class="modern-input" style="min-height:90px; margin-bottom:12px;">${escapeHTML((w.cfg && w.cfg.text) || '')}</textarea><label class="input-label">Texto 2 <small style="opacity:.7">(opcional, se muestra al lado separado)</small></label><textarea id="qIn2" class="modern-input" style="min-height:90px; margin-bottom:16px;">${escapeHTML((w.cfg && w.cfg.text2) || '')}</textarea><button onclick="saveQ()" class="primary-btn">Guardar</button>`);
-            setTimeout(() => document.getElementById('qIn').focus(), 100);
+            const T = noteTexts(w); if (!T.length) T.push('');
+            openGenericModal('Nota', `<div id="qList"></div>
+                <button id="qAdd" class="q-add" onclick="noteAddField()">+ Agregar otro texto</button>
+                <button onclick="saveQ()" class="primary-btn">Guardar</button>`);
+            T.forEach(t => noteAddField(t, true));
+            setTimeout(() => { const f = document.querySelector('#qList textarea'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }, 100);
+        }
+        function noteGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+        function noteRefreshFields() {
+            const rows = document.querySelectorAll('#qList .q-row');
+            rows.forEach((r, i) => { r.querySelector('.q-lbl').textContent = 'Texto ' + (i + 1); r.querySelector('.q-del').style.visibility = rows.length > 1 ? 'visible' : 'hidden'; });
+            const add = document.getElementById('qAdd'); if (add) add.style.display = rows.length >= 3 ? 'none' : '';
+        }
+        function noteAddField(val, silent) {
+            const list = document.getElementById('qList'); if (!list || list.children.length >= 3) return;
+            const row = document.createElement('div'); row.className = 'q-row';
+            row.innerHTML = `<div class="q-head"><span class="q-lbl"></span><button class="q-del" onclick="this.closest('.q-row').remove(); noteRefreshFields()" title="Quitar este texto">✕</button></div><textarea class="modern-input q-in" rows="2" oninput="noteGrow(this)"></textarea>`;
+            const ta = row.querySelector('textarea'); ta.value = val || '';
+            list.appendChild(row); noteRefreshFields(); noteGrow(ta);
+            if (!silent) ta.focus();
         }
         function saveQ() {
             const w = findWidget(notePickingId); if (!w) return closeGenericModal();
-            w.cfg = w.cfg || {}; w.cfg.text = document.getElementById('qIn').value; w.cfg.text2 = (document.getElementById('qIn2') || { value: '' }).value;
+            const texts = [...document.querySelectorAll('#qList textarea')].map(t => t.value.trim()).filter(Boolean).slice(0, 3);
+            w.cfg = w.cfg || {}; w.cfg.texts = texts; w.cfg.text = texts[0] || ''; w.cfg.text2 = texts[1] || '';
             if (getWidgets().filter(x => x.type === 'note')[0] === w) state.settings.dailyNote = w.cfg.text;
             saveData(); renderWidgets(); closeGenericModal(); showToast('Guardado');
+        }
+        // Achica la letra de cada texto de nota hasta que entre completo (nunca se corta)
+        function fitNotes() {
+            document.querySelectorAll('#bottomDashboard .w-note .note-text').forEach(el => {
+                if (!el.clientHeight) return; // oculto: se ajusta al abrir los widgets
+                let f = 0.9; el.style.fontSize = f + 'rem';
+                while (el.scrollHeight > el.clientHeight + 1 && f > 0.55) { f -= 0.04; el.style.fontSize = f.toFixed(2) + 'rem'; }
+            });
         }
 
         // --- LOGICA NUEVOS WIDGETS --- //
