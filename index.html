@@ -1395,6 +1395,82 @@
         .led::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, transparent 1.05px, rgba(11,6,4,.5) 1.45px); background-size: 3px 3px; }
         .led::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #0b0604, transparent 4%, transparent 96%, #0b0604); }
         @keyframes ledScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* Tienda: tabs en dos filas */
+        .store-tabs { flex-wrap: wrap; }
+        .store-tabs button { flex: 1 1 30%; }
+        .sk-ico { background: var(--bg-body) !important; align-items: center !important; padding: 0 !important; border: 0.5px solid var(--border-color); }
+        .sk-led { width: 54px; height: 28px; border-radius: 6px; justify-content: center; border: none; }
+        .sk-led .led-track span { font-size: 12px; letter-spacing: .1em; }
+        .sk-card .hc-card { padding: 7px; border-radius: 9px; width: 46px; }
+        /* Skins del cartel LED */
+        .led.ls-rojo .led-track span { color: #ff3030; text-shadow: 0 0 6px rgba(255,40,40,.6); }
+        .led.ls-verde .led-track span { color: #3dff74; text-shadow: 0 0 6px rgba(60,255,110,.5); }
+        .led.ls-azul .led-track span { color: #48c8ff; text-shadow: 0 0 8px rgba(72,200,255,.75); }
+        .led.ls-retro { background: #020a03; }
+        .led.ls-retro::after { background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px); }
+        .led.ls-retro::before { background: linear-gradient(90deg, #020a03, transparent 4%, transparent 96%, #020a03); }
+        .led.ls-retro .led-track span { color: #33ff66; font-family: 'Courier New', ui-monospace, monospace; text-shadow: 0 0 5px rgba(51,255,102,.6); }
+        .led.ls-aeropuerto { background: #1c1f24; }
+        .led.ls-aeropuerto::after { display: none; }
+        .led.ls-aeropuerto::before { background: linear-gradient(90deg, #1c1f24, transparent 4%, transparent 96%, #1c1f24); }
+        .led.ls-aeropuerto .led-track span { color: #f4f4f4; text-shadow: none; font-family: 'Courier New', ui-monospace, monospace; }
+        .led.ls-aeropuerto .led-sep { color: #ffcc00; }
+        .led.ls-synthwave { background: #12041f; }
+        .led.ls-synthwave::before { background: linear-gradient(90deg, #12041f, transparent 4%, transparent 96%, #12041f); }
+        .led.ls-synthwave .led-track span { color: #ff5fd2; text-shadow: 0 0 6px rgba(255,95,210,.8), 0 0 14px rgba(150,70,255,.6); }
+        .led.ls-synthwave .led-sep { color: #8f6bff; }
+        .led.ls-arcoiris .led-track span { color: #ff5a5a; animation: ledHue 6s linear infinite; }
+        @keyframes ledHue { to { filter: hue-rotate(360deg); } }
+        /* Skins de las tarjetas */
+        .cs-minimal .hc-card { border-color: transparent !important; box-shadow: none !important; background: color-mix(in srgb, var(--bg-surface) 60%, transparent) !important; }
+        .cs-puntos .hc-mg i { border-radius: 50% !important; }
+        .cs-pixel .hc-card { border-radius: 4px !important; border-width: 2px !important; }
+        .cs-pixel .hc-mg i { border-radius: 0 !important; }
+        .cs-pixel .hc-name { font-family: 'Courier New', ui-monospace, monospace; font-weight: 800; }
+        .cs-vidrio .hc-card { background: linear-gradient(140deg, color-mix(in srgb, var(--text-main) 9%, transparent), color-mix(in srgb, var(--text-main) 2%, transparent)) !important; border: 1px solid color-mix(in srgb, var(--text-main) 18%, transparent) !important; box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent) !important; }
+        .cs-neon .hc-card { border: 1.5px solid var(--hc) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--hc) 40%, transparent), inset 0 0 14px color-mix(in srgb, var(--hc) 10%, transparent) !important; }
+        .cs-neon .hc-mg i.hc-d { box-shadow: 0 0 4px var(--hc); }
+        .cs-oro .hc-card { background: linear-gradient(160deg, #2c230f, #14110a) !important; border: 1.5px solid #d4af37 !important; box-shadow: 0 0 12px rgba(212,175,55,.2) !important; color: #f5e6b8; }
+        .cs-oro .hc-card .hc-name, .cs-oro .hc-card .hc-prog span, .cs-oro .hc-card .hc-prog b { color: #f5e6b8 !important; }
+        .cs-oro .hc-mg i.hc-d { background: linear-gradient(135deg, #f7d774, #c9962c) !important; }
+        .cs-oro .hc-mg i:not(.hc-d):not(.hc-x):not(.hc-s):not(.hc-f) { background: rgba(212,175,55,.14); }
+        /* Resumen del mes (tipo Wrapped) */
+        .wr-launch { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+        .wr-launch button { padding: 10px 16px; border-radius: 99px; font-weight: 800; font-size: 0.85rem; background: var(--bg-surface); border: 0.5px solid var(--border-color); color: var(--text-main); text-transform: none; }
+        .wr-launch button:hover { border-color: var(--primary); }
+        #wrapOv { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; }
+        #wrapOv.on { display: flex; }
+        .wr-card { position: relative; width: min(400px, 94vw); height: min(680px, 88vh); border-radius: 26px; overflow: hidden; color: #fff; transition: background .5s; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+        .wr-bars { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 3; }
+        .wr-bars i { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; }
+        .wr-bars i b { display: block; height: 100%; width: 0; background: #fff; }
+        .wr-bars i.done b { width: 100%; }
+        .wr-bars i.run b { animation: wrBar 5.5s linear forwards; }
+        @keyframes wrBar { to { width: 100%; } }
+        .wr-x { position: absolute; top: 24px; right: 14px; z-index: 4; width: 32px; height: 32px; border-radius: 99px; background: rgba(0,0,0,.25); color: #fff; font-weight: 800; }
+        .wr-tap { position: absolute; top: 60px; bottom: 0; z-index: 2; }
+        .wr-tap.l { left: 0; width: 35%; } .wr-tap.r { right: 0; width: 65%; }
+        .wr-body { position: absolute; inset: 0; padding: 70px 28px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+        .wr-body.in > * { animation: wrIn .6s both; }
+        .wr-body.in > *:nth-child(2) { animation-delay: .1s; } .wr-body.in > *:nth-child(3) { animation-delay: .2s; } .wr-body.in > *:nth-child(4) { animation-delay: .3s; } .wr-body.in > *:nth-child(5) { animation-delay: .4s; }
+        @keyframes wrIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        .wr-body small { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; opacity: .85; }
+        .wr-body h1 { font-size: 3.2rem; font-weight: 900; line-height: 1; text-transform: capitalize; }
+        .wr-body h2 { font-size: 1.6rem; font-weight: 900; line-height: 1.15; }
+        .wr-body h3 { font-size: 1.3rem; font-weight: 700; opacity: .8; }
+        .wr-body p { font-size: 1rem; opacity: .9; font-weight: 600; }
+        .wr-big { font-size: 5rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+        .wr-big.sm { font-size: 3.4rem; }
+        .wr-ico { font-size: 3.6rem; line-height: 1; }
+        .wr-pill { margin-top: 6px; padding: 9px 16px; border-radius: 99px; background: rgba(255,255,255,.18); font-weight: 800; font-size: 0.95rem; }
+        .wr-list { width: 100%; display: flex; flex-direction: column; gap: 9px; max-height: 70%; overflow: hidden; }
+        .wr-list div { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 42px; align-items: center; gap: 10px; text-align: left; font-weight: 700; font-size: 0.85rem; }
+        .wr-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wr-list i { height: 7px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+        .wr-list i b { display: block; height: 100%; background: #fff; border-radius: 99px; }
+        .wr-list em { font-style: normal; text-align: right; }
+        .wr-close-btn { position: relative; z-index: 5; margin-top: 14px; padding: 12px 34px; border-radius: 99px; background: #fff; color: #111; font-weight: 900; }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -1705,6 +1781,27 @@
         var pomoOriginalTime = 25 * 60;
         var isPomoRunning = false;
         var BANNER_TYPES = ['weather', 'ticker', 'pomodoro', 'stats', 'water'];
+        var SKINS = {
+            led: [
+                { id: 'clasico', name: 'LED clásico', desc: 'El naranja de siempre', price: 0 },
+                { id: 'rojo', name: 'Colectivo', desc: 'Rojo intenso, como los carteles de colectivo', price: 80 },
+                { id: 'verde', name: 'Estación', desc: 'Verde brillante de estación de tren', price: 80 },
+                { id: 'azul', name: 'Neón azul', desc: 'Azul eléctrico con brillo', price: 120 },
+                { id: 'retro', name: 'Monitor retro', desc: 'Letras verdes de computadora vieja', price: 120 },
+                { id: 'aeropuerto', name: 'Aeropuerto', desc: 'Blanco sobre gris, limpio y elegante', price: 150 },
+                { id: 'synthwave', name: 'Synthwave', desc: 'Rosa y violeta con brillo de los 80', price: 200 },
+                { id: 'arcoiris', name: 'Arcoíris', desc: 'Las letras cambian de color mientras pasan', price: 250 }
+            ],
+            cards: [
+                { id: 'default', name: 'Clásica', desc: 'El estilo de siempre', price: 0 },
+                { id: 'minimal', name: 'Minimal', desc: 'Sin bordes, limpia y simple', price: 80 },
+                { id: 'puntos', name: 'Puntos', desc: 'Los días como circulitos', price: 100 },
+                { id: 'pixel', name: 'Pixel', desc: 'Cuadraditos rectos, estilo videojuego', price: 120 },
+                { id: 'vidrio', name: 'Vidrio', desc: 'Transparente con borde de luz', price: 150 },
+                { id: 'neon', name: 'Neón', desc: 'Borde brillante del color de cada hábito', price: 200 },
+                { id: 'oro', name: 'Oro', desc: 'Dorada, para los que no fallan', price: 300 }
+            ]
+        };
         var HEALTH_TIPS = [
             { k: 'water',   ico: '💧', t: 'Tomá agua',          d: 'Mantenete hidratado hoy.',            bg: '#1e3c72, #2a5298' },
             { k: 'eyes',    ico: '👀', t: 'Descansá la vista',  d: 'Mirá algo lejano 20 segundos.',       bg: '#0f5257, #1f8a70' },
@@ -1908,6 +2005,7 @@
             if (dataSig(merged) !== dataSig(state) || firstTime) applyState(merged);
             if (dataSig(merged) !== dataSig(cloud)) uploadState(true);
             setSyncStatus('ok');
+            if (firstTime) setTimeout(afterDataReady, 1800);
 
             if (!hasLocalData) { hasLocalData = true; }
             document.getElementById('authOverlay').style.display = 'none';
@@ -2233,6 +2331,8 @@
             if (!bootDone) {
                 bootDone = true;
                 checkMonthlyBackup();
+                applySkins();
+                setTimeout(() => { if (!currentUser) afterDataReady(); }, 2500);
                 if (state.settings.widgetsOpen) loadWidgetsOnce();
                 document.getElementById('appYearTitle').innerText = new Date().getFullYear();
                 window.addEventListener('resize', syncHeaderWidth);
@@ -2937,7 +3037,9 @@
             const t = e.target;
             if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.getAttribute('onkeydown') && /Escape/.test(t.getAttribute('onkeydown'))) return; // ese campo ya maneja su ESC
             const open = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none'; };
-            if (open('confirmModal')) closeConfirm();
+            const wov = document.getElementById('wrapOv');
+            if (wov && wov.classList.contains('on')) closeWrapped();
+            else if (open('confirmModal')) closeConfirm();
             else if (open('noteModal')) closeNoteModal();
             else if (open('genericModal')) closeGenericModal();
             else if (open('adminPanel')) closeAdminPanel();
@@ -3164,13 +3266,159 @@
             saveData(); renderCalendar();
         }
 
+
+        // ======== Al tener los datos listos: semana perfecta del jardín y resumen del mes ========
+        var afterReadyDone = false;
+        function afterDataReady() {
+            if (afterReadyDone) return; afterReadyDone = true;
+            try { applySkins(); checkPerfectWeeks(); } catch (e) { console.warn(e); }
+            setTimeout(() => { try { maybeShowWrapped(); } catch (e) { console.warn(e); } }, 900);
+        }
+        // ¿Un día fue perfecto? (todos los hábitos que ya existían, cumplidos o salteados)
+        function dayPerfect(iso) {
+            const act = (state.habits || []).filter(h => !h.archived && Object.keys(h.history || {}).concat(Object.keys(h.amounts || {})).some(k => k <= iso));
+            if (!act.length) return false;
+            return act.every(h => {
+                const st = (h.history || {})[iso];
+                if (st === 'skip') return true;
+                if (isQty(h)) return qtyGet(h, iso) >= Math.max(1, +h.goal || 1);
+                return st === 'done';
+            });
+        }
+        function weekMonday(d) { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+        function weekPerfect(mon) { const d = new Date(mon); for (let i = 0; i < 7; i++) { if (!dayPerfect(localISO(d))) return false; d.setDate(d.getDate() + 1); } return true; }
+        // Cada semana perfecta (lunes a domingo) hace crecer +10 todos los árboles, los riega y da 30 monedas
+        function checkPerfectWeeks() {
+            const g = gardenData();
+            const lastMon = weekMonday(new Date()); lastMon.setDate(lastMon.getDate() - 7); // última semana terminada
+            const lastKey = localISO(lastMon);
+            if (!g.weekChecked) { g.weekChecked = localISO(new Date(lastMon.getTime() - 7 * 86400000)); }
+            if (g.weekChecked >= lastKey) return;
+            let won = 0;
+            const d = new Date(g.weekChecked + 'T12:00:00'); d.setDate(d.getDate() + 7);
+            for (let i = 0; i < 4 && localISO(d) <= lastKey; i++, d.setDate(d.getDate() + 7)) if (weekPerfect(d)) won++;
+            g.weekChecked = lastKey;
+            if (won) {
+                g.trees.forEach(t => { t.growth = Math.min(100, (t.growth || 0) + 10 * won); t.water = 100; t.lastWaterCheck = Date.now(); });
+                g.perfectWeeks = (g.perfectWeeks || 0) + won;
+                awardCoins(30 * won);
+                showToast(`🌟 ¡${won > 1 ? won + ' semanas perfectas' : 'Semana perfecta'}! ${g.trees.length ? 'Tus árboles crecieron y se regaron solos' : 'Ganaste monedas'} · +🪙 ${30 * won}`);
+            }
+            saveData();
+            if (document.getElementById('customSectionOverlay') && !document.getElementById('customSectionOverlay').classList.contains('hidden') && typeof renderJardin === 'function' && window._section === 'jardin') renderJardin();
+        }
+        function weekSoFarPerfect() {
+            const mon = weekMonday(new Date()), t = localISO(new Date()); const d = new Date(mon); let n = 0;
+            while (localISO(d) < t) { if (!dayPerfect(localISO(d))) return -1; n++; d.setDate(d.getDate() + 1); }
+            return n;
+        }
+
+        // ======== Resumen del mes (tipo "Wrapped") ========
+        function monthWrapData(y, m) {
+            const p2 = n => String(n).padStart(2, '0'), dim = new Date(y, m + 1, 0).getDate();
+            const mStart = `${y}-${p2(m + 1)}-01`, mEnd = `${y}-${p2(m + 1)}-${p2(dim)}`;
+            const act = (state.habits || []).filter(h => !h.archived && Object.keys(h.history || {}).concat(Object.keys(h.amounts || {})).some(k => k <= mEnd));
+            if (!act.length) return null;
+            const anyData = act.some(h => Object.keys(h.history || {}).concat(Object.keys(h.amounts || {})).some(k => k >= mStart && k <= mEnd));
+            if (!anyData) return null;
+            const pm = m ? m - 1 : 11, py = m ? y : y - 1;
+            const rows = act.map(h => {
+                const pct = monthProgress(h, y, m), prev = monthProgress(h, py, pm);
+                let run = 0, best = 0, done = 0;
+                for (let d = 1; d <= dim; d++) { const st = (h.history || {})[`${y}-${p2(m + 1)}-${p2(d)}`]; if (st === 'done' || st === 'skip') { run++; best = Math.max(best, run); if (st === 'done') done++; } else run = 0; }
+                return { h, pct, delta: pct - prev, best, done, total: isQty(h) ? qtySum(h, mStart, mEnd) : 0 };
+            });
+            let perfect = 0; for (let d = 1; d <= dim; d++) if (dayPerfect(`${y}-${p2(m + 1)}-${p2(d)}`)) perfect++;
+            const avg = Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length);
+            const best = rows.slice().sort((a, b) => b.pct - a.pct)[0];
+            const imp = rows.slice().sort((a, b) => b.delta - a.delta)[0];
+            const rec = rows.slice().sort((a, b) => b.best - a.best)[0];
+            return { y, m, dim, name: new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long' }), rows, perfect, avg, best, imp, rec, qty: rows.filter(r => isQty(r.h) && r.total) };
+        }
+        var wrapSlides = [], wrapIdx = 0, wrapTimer = null, wrapKey = '';
+        function openWrapped(y, m, auto) {
+            const W = monthWrapData(y, m);
+            if (!W) { if (!auto) showToast('No hay datos de ese mes todavía'); return; }
+            const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+            const L = h => escapeHTML(habitLabel(h));
+            wrapKey = `${y}-${String(m + 1).padStart(2, '0')}`;
+            const reward = 20 + Math.round(W.avg / 2);
+            const S = [];
+            S.push({ bg: 'linear-gradient(160deg,#1d2b64,#7b2ff7)', html: `<small>Tu resumen de</small><h1>${cap(W.name)}</h1><h3>${W.y}</h3><p>Mirá cómo te fue este mes 👀</p>` });
+            S.push({ bg: 'linear-gradient(160deg,#0f5257,#1fa37a)', html: `<small>Progreso general</small><div class="wr-big">${W.avg}%</div><p>${W.avg >= 80 ? '¡Un mes enorme! 🔥' : W.avg >= 50 ? 'Buen mes, seguí así 💪' : 'Cada mes es una nueva oportunidad 🌱'}</p><div class="wr-pill">✨ ${W.perfect} ${W.perfect === 1 ? 'día perfecto' : 'días perfectos'}</div>` });
+            S.push({ bg: 'linear-gradient(160deg,#5b2a86,#d1495b)', html: `<small>Tu mejor hábito</small><div class="wr-ico">${escapeHTML(habitIcon(W.best.h) || '⭐')}</div><h2>${L(W.best.h)}</h2><div class="wr-big sm">${W.best.pct}%</div><p>del mes cumplido</p>` });
+            if (W.imp.delta > 0) S.push({ bg: 'linear-gradient(160deg,#7a3e00,#f2a541)', html: `<small>El que más mejoró</small><div class="wr-ico">${escapeHTML(habitIcon(W.imp.h) || '📈')}</div><h2>${L(W.imp.h)}</h2><div class="wr-big sm">▲ ${W.imp.delta}%</div><p>más que el mes anterior</p>` });
+            if (W.rec.best > 1) S.push({ bg: 'linear-gradient(160deg,#8e1b2e,#ff6a1f)', html: `<small>Tu récord del mes</small><div class="wr-ico">🔥</div><h2>${L(W.rec.h)}</h2><div class="wr-big sm">${W.rec.best} días</div><p>seguidos sin cortar</p>` });
+            W.qty.forEach(r => S.push({ bg: 'linear-gradient(160deg,#22577a,#38a3a5)', html: `<small>En ${W.name} hiciste</small><div class="wr-big">${fmtNum(r.total)}</div><h2>${escapeHTML(r.h.unit || habitLabel(r.h))}</h2><p>${L(r.h)} · ${fmtNum(Math.round(r.total / W.dim))} por día en promedio</p>` }));
+            S.push({ bg: 'linear-gradient(160deg,#141e46,#3a4a8c)', html: `<small>Todos tus hábitos</small><div class="wr-list">${W.rows.sort((a, b) => b.pct - a.pct).map(r => `<div><span>${escapeHTML(habitIcon(r.h) || '•')} ${L(r.h)}</span><i><b style="width:${r.pct}%"></b></i><em>${r.pct}%</em></div>`).join('')}</div>` });
+            const seen = ((state.settings.wrapSeen || {})[wrapKey]);
+            S.push({ bg: 'linear-gradient(160deg,#1d2b64,#30d158)', html: `<div class="wr-ico">🏆</div><h2>¡A por el próximo mes!</h2>${seen ? '<p>Seguí sumando días 💪</p>' : `<div class="wr-pill">+🪙 ${reward} monedas por tu resumen</div>`}<button class="wr-close-btn" onclick="closeWrapped()">Cerrar</button>` });
+            if (!seen) { state.settings.wrapSeen = state.settings.wrapSeen || {}; state.settings.wrapSeen[wrapKey] = true; awardCoins(reward); }
+            wrapSlides = S; wrapIdx = 0;
+            let ov = document.getElementById('wrapOv');
+            if (!ov) { ov = document.createElement('div'); ov.id = 'wrapOv'; document.body.appendChild(ov); }
+            ov.innerHTML = `<div class="wr-card"><div class="wr-bars">${S.map(() => '<i><b></b></i>').join('')}</div><button class="wr-x" onclick="closeWrapped()" aria-label="Cerrar">✕</button><div class="wr-body"></div>
+                <div class="wr-tap l" onclick="wrapGo(-1)"></div><div class="wr-tap r" onclick="wrapGo(1)"></div></div>`;
+            ov.classList.add('on'); wrapShow();
+        }
+        function wrapShow() {
+            const ov = document.getElementById('wrapOv'); if (!ov) return;
+            const sl = wrapSlides[wrapIdx];
+            ov.querySelector('.wr-card').style.background = sl.bg;
+            const body = ov.querySelector('.wr-body'); body.classList.remove('in'); body.innerHTML = sl.html; void body.offsetWidth; body.classList.add('in');
+            ov.querySelectorAll('.wr-bars i').forEach((b, i) => { b.className = i < wrapIdx ? 'done' : i === wrapIdx ? 'run' : ''; });
+            clearTimeout(wrapTimer);
+            if (wrapIdx < wrapSlides.length - 1) wrapTimer = setTimeout(() => wrapGo(1), 5500);
+        }
+        function wrapGo(d) { const n = wrapIdx + d; if (n < 0 || n >= wrapSlides.length) return; wrapIdx = n; wrapShow(); }
+        function closeWrapped() { clearTimeout(wrapTimer); const ov = document.getElementById('wrapOv'); if (ov) ov.classList.remove('on'); }
+        // Al entrar en un mes nuevo, se muestra el resumen del mes anterior (una sola vez)
+        function maybeShowWrapped() {
+            const now = new Date(), m = now.getMonth() ? now.getMonth() - 1 : 11, y = now.getMonth() ? now.getFullYear() : now.getFullYear() - 1;
+            const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+            if ((state.settings.wrapSeen || {})[key]) return;
+            if (!monthWrapData(y, m)) return;
+            openWrapped(y, m, true);
+        }
+
+        // ======== Skins del cartel LED y de las tarjetas (se compran con monedas) ========
+        function skinData() {
+            const k = state.settings.skins = state.settings.skins || {};
+            if (!Array.isArray(k.owned)) k.owned = [];
+            if (!SKINS.led.some(x => x.id === k.led)) k.led = 'clasico';
+            if (!SKINS.cards.some(x => x.id === k.cards)) k.cards = 'default';
+            return k;
+        }
+        function skinOwned(kind, id) { const it = SKINS[kind].find(x => x.id === id); return !!it && (!it.price || skinData().owned.includes(kind + ':' + id) || isAdminUser()); }
+        function applySkins() {
+            const k = skinData();
+            const led = document.getElementById('ledTicker');
+            if (led) { led.className = 'led ls-' + k.led; }
+            document.body.className = document.body.className.replace(/\bcs-\w+/g, '').trim() + ' cs-' + k.cards;
+        }
+        function buySkin(kind, id) {
+            const it = SKINS[kind].find(x => x.id === id); if (!it) return;
+            const k = skinData();
+            if (!skinOwned(kind, id)) {
+                if ((state.settings.profile.coins || 0) < it.price) return showToast('No tenés suficientes monedas 🪙');
+                state.settings.profile.coins -= it.price; k.owned.push(kind + ':' + id); showToast('¡Comprado! 🎨');
+            }
+            if (kind === 'led') k.led = id; else k.cards = id;
+            saveData(); applySkins(); renderTienda();
+        }
+        function skinPreview(kind, id) {
+            if (kind === 'led') return `<div class="led sk-led ls-${id}"><div class="led-track" style="animation:none"><span>HOY</span></div></div>`;
+            const on = [1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0];
+            return `<div class="cs-${id} sk-card"><div class="hc-card" style="--hc:#30d158"><div class="hc-mg" style="--c:6px;--g:2px;grid-template-rows:repeat(3,6px)">${on.map(v => `<i class="${v ? 'hc-d' : ''}"></i>`).join('')}</div></div></div>`;
+        }
+
         // Cartel LED que va pasando info de tus hábitos
         var ledLast = '';
         function renderLed() {
             const box = document.getElementById('ledTicker'); if (!box) return;
             const act = (state.habits || []).filter(h => !h.archived);
             if (!act.length || state.settings.hideLed) { box.style.display = 'none'; return; }
-            box.style.display = '';
+            box.style.display = ''; applySkins();
             const now = new Date(), t = localISO(now), y = now.getFullYear(), m = now.getMonth(), p2 = n => String(n).padStart(2, '0');
             const doneToday = h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) : (h.history || {})[t] === 'done';
             const ok = act.filter(doneToday), miss = act.filter(h => !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]));
@@ -3184,6 +3432,8 @@
             if (best && best[1] > 1) msgs.push(`🔥 Tu mejor racha: ${habitLabel(best[0])} con ${fmtNum(best[1])} días seguidos`);
             const goals = [7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000];
             act.forEach(h => { const st = habitStreak(h), g = goals.find(x => x > st); if (st && g && g - st <= 3) msgs.push(`🏁 En ${g - st} ${g - st === 1 ? 'día' : 'días'} llegás a ${g} días de ${habitLabel(h)}`); });
+            const wk = weekSoFarPerfect();
+            if (wk > 0) msgs.push(`🌳 Vas ${wk} ${wk === 1 ? 'día perfecto' : 'días perfectos'} esta semana: si completás la semana, tus árboles crecen +10`);
             const avg = Math.round(act.reduce((a, h) => a + monthProgress(h, y, m), 0) / act.length);
             msgs.push(`📈 Progreso general de ${now.toLocaleDateString('es-ES', { month: 'long' })}: ${avg}%`);
             const frases = ['No te rindas, seguí avanzando', 'Un día más es un día ganado', 'Lo que hacés hoy es lo que sos mañana', 'La constancia le gana al talento', 'Pequeños pasos, grandes cambios', 'Hacelo aunque no tengas ganas'];
@@ -4866,6 +5116,7 @@
                         </div>
                     </div>
 
+                    ${(() => { const n = new Date(), mm = n.getMonth() ? n.getMonth() - 1 : 11, yy = n.getMonth() ? n.getFullYear() : n.getFullYear() - 1; return `<div class="wr-launch"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 Resumen de ${n.toLocaleDateString('es-ES', { month: 'long' })} (hasta hoy)</button><button onclick="openWrapped(${yy}, ${mm})">🎁 Resumen de ${new Date(yy, mm, 1).toLocaleDateString('es-ES', { month: 'long' })}</button></div>`; })()}
                     <div class="flex justify-between items-center mb-6">
                         <h2 class="font-bold" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mi Progreso</h2>
                     </div>
@@ -6476,10 +6727,26 @@
             const tab = window._storeTab || 'semillas';
             const items = STORE_ITEMS[tab] || [];
             const n = g.trees.length, CAP = MAX_TREES * ZONE_NAMES.length;
-            const tabs = [['semillas', '🌱 Semillas'], ['fertilizantes', '🧪 Abono'], ['decoraciones', '🏯 Decoración'], ['fondos', '🌅 Fondos']];
+            const tabs = [['semillas', '🌱 Semillas'], ['fertilizantes', '🧪 Abono'], ['decoraciones', '🏯 Decoración'], ['fondos', '🌅 Fondos'], ['led', '🟠 Cartel LED'], ['cards', '🃏 Tarjetas']];
             const pill = (txt, kind, onclick) => onclick
                 ? `<button class="store-btn ${kind}" onclick="${onclick}">${txt}</button>`
                 : `<div class="store-btn ${kind}">${txt}</div>`;
+            if (tab === 'led' || tab === 'cards') {
+                const k = skinData(), cur = tab === 'led' ? k.led : k.cards;
+                const list = SKINS[tab].map(it => {
+                    const own = skinOwned(tab, it.id), act = cur === it.id;
+                    const btn = act ? pill('✓ En uso', 'ok') : own ? pill('Usar', 'alt', `buySkin('${tab}','${it.id}')`) : coins >= it.price ? pill('🪙 ' + it.price, 'buy', `buySkin('${tab}','${it.id}')`) : pill('🪙 ' + it.price, 'off');
+                    return `<div class="store-item"><div class="store-ico sk-ico">${skinPreview(tab, it.id)}</div><div style="flex:1;min-width:0;"><div class="store-name">${it.name}</div><div class="store-desc">${it.desc}</div></div>${btn}</div>`;
+                }).join('');
+                container.innerHTML = `
+                <div class="sec-wrap sec-tienda" style="padding:18px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:40px;">
+                    <div class="store-balance"><span>Tu saldo</span><b>🪙 ${coins}</b></div>
+                    <div class="store-tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="window._storeTab='${t[0]}'; renderTienda();">${t[1]}</button>`).join('')}</div>
+                    <div class="store-slot"><span>${tab === 'led' ? 'El cartel que pasa con tu resumen' : 'Cómo se ven las tarjetas de tus hábitos'}</span></div>
+                    <div class="store-list" style="display:flex;flex-direction:column;gap:9px;">${list}</div>
+                </div>`;
+                return;
+            }
             let itemsHTML = '';
             items.forEach(item => {
                 let btn = '';
