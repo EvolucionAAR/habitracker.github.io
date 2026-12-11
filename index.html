@@ -1471,6 +1471,73 @@
         .wr-list i b { display: block; height: 100%; background: #fff; border-radius: 99px; }
         .wr-list em { font-style: normal; text-align: right; }
         .wr-close-btn { position: relative; z-index: 5; margin-top: 14px; padding: 12px 34px; border-radius: 99px; background: #fff; color: #111; font-weight: 900; }
+
+        /* Botones extra del panel del hábito */
+        .hd-headbtns button.gold { color: #e0a800; border-color: color-mix(in srgb, #e0a800 55%, transparent) !important; }
+        /* Logros */
+        .lg-wrap { padding: 20px; max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
+        .lg-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .lg-stats div { background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 14px; padding: 12px; text-align: center; }
+        .lg-stats b { display: block; font-size: 1.6rem; font-weight: 900; color: var(--text-main); }
+        .lg-stats span { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+        .lg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .lg-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 16px 14px 12px; border-radius: 18px; background: linear-gradient(170deg, color-mix(in srgb, var(--ac) 22%, var(--bg-surface)), var(--bg-surface) 70%); border: 1px solid color-mix(in srgb, var(--ac) 45%, var(--border-color)); }
+        .lg-badge { font-size: 0.68rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--ac) 25%, transparent); color: var(--text-main); }
+        .lg-ico { font-size: 2.6rem; line-height: 1.1; margin-top: 4px; }
+        .lg-name { font-weight: 900; font-size: 1rem; color: var(--text-main); }
+        .lg-big { font-size: 2rem; font-weight: 900; color: var(--text-main); line-height: 1.1; }
+        .lg-big small { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+        .lg-meta { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+        .lg-btns { display: flex; gap: 6px; width: 100%; margin-top: 6px; }
+        .lg-btns button { flex: 1; padding: 8px; border-radius: 10px; font-weight: 800; font-size: 0.78rem; background: var(--bg-body); border: 0.5px solid var(--border-color); color: var(--text-main); }
+        .lg-btns button:last-child:not(:first-child) { flex: 0 0 40px; }
+        .lg-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        .lg-empty div { font-size: 3.4rem; }
+        .lg-empty b { display: block; color: var(--text-main); font-size: 1.1rem; margin: 8px 0; }
+        /* Compartir */
+        .sh-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .sh-img { height: min(56vh, 460px); border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+        .sh-btns { display: flex; gap: 8px; width: 100%; }
+        .sh-btns > * { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; }
+        .sh-dl { border: 0.5px solid var(--border-color); background: var(--bg-surface); border-radius: 12px; padding: 12px; font-weight: 700; color: var(--text-main); text-decoration: none; }
+        /* Festejo de día completo */
+        #dayWin { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -20px) scale(.9); z-index: 9500; opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s cubic-bezier(.2,1.4,.4,1); }
+        #dayWin.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        .dw-in { background: linear-gradient(135deg, #1fa37a, #30d158); color: #fff; padding: 16px 28px; border-radius: 22px; text-align: center; box-shadow: 0 14px 40px rgba(48,209,88,.45); }
+        .dw-ico { font-size: 2.4rem; line-height: 1; }
+        .dw-in b { display: block; font-size: 1.4rem; font-weight: 900; margin-top: 4px; }
+        .dw-in span { font-size: 0.85rem; font-weight: 600; opacity: .9; }
+        .fb-card { background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 16px; padding: 14px 16px; }
+        .fb-title { font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+        .fb-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--border-color); color: var(--text-main); font-size: 0.9rem; }
+        .fb-card p { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; }
+        /* Mascota */
+        .w-pet { display: flex; flex-direction: column; padding: 12px !important; background: linear-gradient(160deg, #2a3a2a, #162016) !important; color: #fff; cursor: pointer; }
+        .pet-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 800; }
+        .pet-top b { font-size: 0.72rem; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.15); }
+        .pet-art { flex: 1; display: flex; align-items: center; justify-content: center; }
+        .pet-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
+        .pet-bar i { display: block; height: 100%; background: #30d158; border-radius: 99px; }
+        .pet-bar.big { height: 8px; background: var(--bg-surface-hover); }
+        .pet-bob { animation: petBob 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+        .pet-bob.feliz { animation: petJump .9s ease-in-out infinite; }
+        .pet-bob.triste { animation: petBob 4s ease-in-out infinite; }
+        @keyframes petBob { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.04, .96); } }
+        @keyframes petJump { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-7px); } 60% { transform: translateY(-7px) scale(1.03, .97); } }
+        .pet-blink { animation: petBlink 4s infinite; transform-origin: 50% 47px; }
+        @keyframes petBlink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+        .pet-hearts { animation: petHearts 1.8s ease-in-out infinite; }
+        @keyframes petHearts { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
+        .pet-modal { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+        .pet-big { padding: 10px; border-radius: 24px; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, #30d158 18%, transparent), transparent 70%); }
+        .pet-name { text-align: center; font-weight: 800; max-width: 240px; }
+        .pet-mood { font-weight: 700; color: var(--text-main); font-size: 0.92rem; }
+        .pet-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+        .pet-rows div { background: var(--bg-body); border: 0.5px solid var(--border-color); border-radius: 12px; padding: 8px; }
+        .pet-rows span { display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .pet-rows b { color: var(--text-main); font-size: 1rem; }
+        .pet-xp { width: 100%; }
+        .pet-xp small { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 6px; }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -1621,6 +1688,7 @@
                 <div class="mnu-row" onclick="openSection('perfil')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Perfil</span></div>
                 <div class="mnu-row" onclick="openSection('metas')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Metas</span></div>
                 <div class="mnu-row" onclick="openSection('progreso')"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>Progreso</span></div>
+                <div class="mnu-row" onclick="openSection('logros')"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Logros</span></div>
                 <div class="mnu-row" onclick="openSection('pagos')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Pagos</span></div>
                 <div class="mnu-row" onclick="openSection('tienda')"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Tienda</span></div>
                 <div class="mnu-row" onclick="openSection('jardin')"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7z"/><path d="M12 14c0-4 3-6 7-6 0 3-2 6-7 6z"/></svg><span>Jardín</span></div>
@@ -1938,6 +2006,7 @@
             merged.categories = mergeList(local.categories, cloud.categories, localIsNewer, deleted);
             merged.metas = mergeList(local.metas, cloud.metas, localIsNewer, deleted);
             merged.pagosServices = mergeList(local.pagosServices, cloud.pagosServices, localIsNewer, deleted);
+            merged.achievements = mergeList(local.achievements, cloud.achievements, localIsNewer, deleted);
             merged.pagosMonthly = {};
             [older.pagosMonthly || {}, newer.pagosMonthly || {}].forEach(pm => {
                 Object.keys(pm).forEach(m => { merged.pagosMonthly[m] = Object.assign({}, merged.pagosMonthly[m] || {}, pm[m]); });
@@ -2346,6 +2415,7 @@
 
         function saveData() {
             state._ts = Date.now();
+            try { markFeedbackCheck(); } catch (e) {}
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
             if (currentUser && cloudReady && !isInitializing) {
                 clearTimeout(syncTimeout);
@@ -2743,8 +2813,10 @@
                     </div>
                     </div>${hdMotivHTML(h)}
                     <div class="hd-headbtns">
-                        <button onclick="hdArchive()" title="${h.archived ? 'Volver a mostrarlo' : 'Ocultarlo sin borrar su historial'}">📦 ${h.archived ? 'Desarchivar' : 'Archivar'}</button>
-                        <button class="danger" onclick="hdDelete()" title="Borrar el hábito y su historial">🗑️ Eliminar</button>
+                        <button onclick="shareHabit('${h.id}')" title="Crear una imagen para compartir">📸</button>
+                        ${h.archived ? '' : `<button class="gold" onclick="hdAchieve()" title="Lo lograste: pasa a la sección Logros (no se borra nada)">🏆 Logrado</button>`}
+                        <button onclick="hdArchive()" title="${h.archived ? 'Desarchivar: volver a mostrarlo' : 'Archivar: ocultarlo sin borrar su historial'}">📦${h.archived ? ' Desarchivar' : ''}</button>
+                        <button class="danger" onclick="hdDelete()" title="Eliminar: borrar el hábito y su historial">🗑️</button>
                     </div>
                 </div>
                 <div class="hd-wrap"><div class="hd-left">
@@ -3267,11 +3339,219 @@
         }
 
 
+
+        // ======== LOGROS ========
+        function achList() { if (!Array.isArray(state.achievements)) state.achievements = []; return state.achievements; }
+        function habitStatsRange(h, from, to) {
+            let done = 0, run = 0, best = 0; const d = new Date(from + 'T12:00:00');
+            while (localISO(d) <= to) { const st = (h.history || {})[localISO(d)]; if (st === 'done' || st === 'skip') { run++; best = Math.max(best, run); if (st === 'done') done++; } else run = 0; d.setDate(d.getDate() + 1); }
+            return { done, best, total: isQty(h) ? qtySum(h, from, to) : 0 };
+        }
+        function habitFirstISO(h) { const k = Object.keys(h.history || {}).concat(Object.keys(h.amounts || {})).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort(); return k[0] || localISO(new Date()); }
+        function makeAchievement(h, kind, from, to, extra) {
+            const st = habitStatsRange(h, from, to);
+            return Object.assign({ id: 'ach_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), _ts: Date.now(), kind, habitId: h.id, name: habitLabel(h), icon: habitIcon(h), color: (h.category && h.category.color) || h.color || '#30d158', from, to, done: st.done, best: st.best, streak: habitStreak(h), total: st.total, unit: h.unit || '', qty: isQty(h), date: localISO(new Date()) }, extra || {});
+        }
+        function hdAchieve() {
+            const h = hdHabit(); if (!h) return;
+            showConfirm(`¿Marcar "${habitLabel(h)}" como logrado? Pasa a Logros y deja de aparecer en tus hábitos (no se borra nada, lo podés restaurar).`, () => {
+                const a = makeAchievement(h, 'logrado', habitFirstISO(h), localISO(new Date()));
+                achList().unshift(a); h.archived = true; h.achievedId = a.id;
+                saveData(); renderCalendar(); closeGenericModal();
+                triggerConfetti(); playSound('win');
+                showToast('🏆 ¡Logro guardado!');
+                setTimeout(() => openSection('logros'), 700);
+            });
+        }
+        // Al empezar un año nuevo, cada hábito del año anterior queda guardado como logro del año
+        function yearEndAchievements() {
+            const y = new Date().getFullYear() - 1;
+            if ((state.settings.yearAchDone || 0) >= y) return;
+            (state.habits || []).forEach(h => {
+                if (achList().some(a => a.kind === 'anual' && a.habitId === h.id && a.year === y)) return;
+                const st = habitStatsRange(h, `${y}-01-01`, `${y}-12-31`);
+                if (st.done < 1 && !st.total) return;
+                achList().push(makeAchievement(h, 'anual', `${y}-01-01`, `${y}-12-31`, { year: y }));
+            });
+            state.settings.yearAchDone = y; saveData();
+        }
+        function achRestore(id) {
+            const a = achList().find(x => x.id === id); if (!a) return;
+            showConfirm(`¿Volver a poner "${a.name}" en tus hábitos? El logro se quita de esta lista.`, () => {
+                const h = (state.habits || []).find(x => x.id === a.habitId);
+                if (h) { h.archived = false; delete h.achievedId; }
+                state.achievements = achList().filter(x => x.id !== id);
+                state.deletedIds = [...new Set([...(state.deletedIds || []), String(id)])];
+                saveData(); renderCalendar(); renderLogros(); showToast('Hábito restaurado');
+            });
+        }
+        function achRemove(id) {
+            const a = achList().find(x => x.id === id); if (!a) return;
+            showConfirm('¿Quitar este logro de la lista? (El hábito y su historial no se tocan)', () => {
+                state.achievements = achList().filter(x => x.id !== id);
+                state.deletedIds = [...new Set([...(state.deletedIds || []), String(id)])];
+                saveData(); renderLogros();
+            });
+        }
+        function fmtD(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }); }
+        function achHeadline(a) { return a.qty ? [fmtNum(a.total), a.unit || 'en total'] : [fmtNum(a.done), a.done === 1 ? 'día cumplido' : 'días cumplidos']; }
+        function renderLogros() {
+            const container = document.getElementById('customSectionBody');
+            const list = achList().slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.year || 0) - (a.year || 0));
+            const best = list.reduce((m, a) => Math.max(m, a.best || 0), 0);
+            container.innerHTML = `<div class="lg-wrap">
+                <div class="lg-stats"><div><b>${list.length}</b><span>Logros</span></div><div><b>${list.filter(a => a.kind === 'logrado').length}</b><span>Hábitos logrados</span></div><div><b>${fmtNum(best)}</b><span>Mejor racha</span></div></div>
+                ${list.length ? `<div class="lg-grid">${list.map(a => { const hl = achHeadline(a); return `
+                    <div class="lg-card" style="--ac:${a.color}">
+                        <div class="lg-badge">${a.kind === 'anual' ? '📅 Año ' + a.year : '🏆 Logrado'}</div>
+                        <div class="lg-ico">${escapeHTML(a.icon || '🏆')}</div>
+                        <div class="lg-name">${escapeHTML(a.name)}</div>
+                        <div class="lg-big">${hl[0]}<small>${escapeHTML(hl[1])}</small></div>
+                        <div class="lg-meta">🔥 Mejor racha: ${fmtNum(a.best || 0)} días<br>${fmtD(a.from)} → ${fmtD(a.to)}</div>
+                        <div class="lg-btns"><button onclick="shareAch('${a.id}')">📸 Compartir</button>${a.kind === 'logrado' ? `<button onclick="achRestore('${a.id}')" title="Volver a ponerlo en tus hábitos">↩️</button>` : `<button onclick="achRemove('${a.id}')" title="Quitar de la lista">✕</button>`}</div>
+                    </div>`; }).join('')}</div>`
+                : `<div class="lg-empty"><div>🏆</div><b>Todavía no tenés logros</b><p>Cuando cumplas un hábito para siempre, abrilo y tocá <b>"🏆 Logrado"</b>. Además, cada fin de año tus hábitos se guardan solos acá.</p></div>`}
+            </div>`;
+        }
+
+        // ======== COMPARTIR (imagen para historias / WhatsApp) ========
+        function shareHabit(hid) {
+            const h = (state.habits || []).find(x => x.id === hid); if (!h) return;
+            const y = new Date().getFullYear(), st = habitStreak(h);
+            const data = isQty(h)
+                ? { big: fmtNum(qtySum(h, `${y}-01-01`, `${y}-12-31`)), line: (h.unit || 'en total') + ' en ' + y, sub: habitLabel(h) }
+                : { big: fmtNum(st), line: st === 1 ? 'día seguido' : 'días seguidos', sub: habitLabel(h) };
+            makeShareImage(Object.assign(data, { icon: habitIcon(h), color: (h.category && h.category.color) || '#30d158', tag: isQty(h) ? '💪 Mi año' : '🔥 Mi racha' }));
+        }
+        function shareAch(id) {
+            const a = achList().find(x => x.id === id); if (!a) return;
+            const hl = achHeadline(a);
+            makeShareImage({ big: hl[0], line: hl[1], sub: a.name, icon: a.icon, color: a.color, tag: a.kind === 'anual' ? '📅 Mi ' + a.year : '🏆 ¡Logrado!' });
+        }
+        function makeShareImage(d) {
+            const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+            const col = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '#30d158';
+            const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0d0d14'); g.addColorStop(1, '#1b1b2a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+            const rg = x.createRadialGradient(W / 2, 760, 50, W / 2, 760, 760); rg.addColorStop(0, col + 'aa'); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+            x.globalAlpha = 0.07; x.fillStyle = '#fff'; for (let i = 0; i < 14; i++) for (let j = 0; j < 26; j++) x.fillRect(40 + i * 72, 40 + j * 72, 52, 52); x.globalAlpha = 1;
+            x.textAlign = 'center';
+            const font = (w, sz) => `${w} ${sz}px "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif`;
+            x.font = font(800, 54); x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(d.tag, W / 2, 330);
+            x.font = font(400, 230); x.fillStyle = '#fff'; x.fillText(d.icon || '🏆', W / 2, 640);
+            let sz = 330; x.font = font(900, sz); while (x.measureText(d.big).width > W - 120 && sz > 120) { sz -= 10; x.font = font(900, sz); } x.fillText(d.big, W / 2, 1010);
+            x.font = font(800, 76); x.fillStyle = col; x.fillText(d.line, W / 2, 1120);
+            x.fillStyle = '#fff'; let s2 = 90; x.font = font(900, s2); while (x.measureText(d.sub).width > W - 120 && s2 > 40) { s2 -= 4; x.font = font(900, s2); } x.fillText(d.sub, W / 2, 1290);
+            x.font = font(600, 46); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText('Habit Tracker', W / 2, 1720);
+            x.font = font(500, 34); x.fillText('evolucionaar.github.io/habitracker.github.io', W / 2, 1775);
+            const url = c.toDataURL('image/png');
+            window._shareURL = url;
+            openGenericModal('Compartir', `<div class="sh-wrap"><img src="${url}" class="sh-img" alt="Imagen para compartir">
+                <div class="sh-btns"><button class="primary-btn" onclick="shareImageNow()">📤 Compartir</button><a class="sh-dl" href="${url}" download="mi-logro.png">⬇️ Descargar</a></div></div>`);
+        }
+        async function shareImageNow() {
+            try {
+                const blob = await (await fetch(window._shareURL)).blob();
+                const file = new File([blob], 'mi-logro.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '¡Mirá mi progreso en Habit Tracker! 💪' }); return; }
+            } catch (e) { if (e && e.name === 'AbortError') return; }
+            const a = document.createElement('a'); a.href = window._shareURL; a.download = 'mi-logro.png'; a.click();
+            showToast('Imagen descargada: ya la podés subir 📸');
+        }
+
+        // ======== SONIDO, VIBRACIÓN Y FESTEJO AL COMPLETAR EL DÍA ========
+        var lastTapTs = 0, prevDoneToday = null, audioCtx = null;
+        document.addEventListener('pointerdown', () => { lastTapTs = Date.now(); }, true);
+        function todayDoneCount() {
+            const t = localISO(new Date()), act = (state.habits || []).filter(h => !h.archived);
+            const ok = act.filter(h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) || (h.history || {})[t] === 'skip' : ['done', 'skip'].includes((h.history || {})[t]));
+            return [ok.length, act.length];
+        }
+        function playSound(kind) {
+            if (state.settings.sound === false) return;
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const notes = kind === 'win' ? [523, 659, 784, 1047] : [880];
+                notes.forEach((f, i) => {
+                    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + i * 0.11;
+                    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (kind === 'win' ? 0.35 : 0.12));
+                    o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.4);
+                });
+            } catch (e) {}
+        }
+        function buzz(ms) { if (state.settings.vibrate !== false && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+        function markFeedbackCheck() {
+            const [n, tot] = todayDoneCount();
+            const prev = prevDoneToday; prevDoneToday = n;
+            if (prev === null || Date.now() - lastTapTs > 2500 || n <= prev) return; // solo cuando el usuario marca algo
+            if (tot && n === tot) { playSound('win'); buzz([30, 60, 30, 60, 80]); dayCelebrate(); }
+            else { playSound('tick'); buzz(15); }
+        }
+        function dayCelebrate() {
+            let el = document.getElementById('dayWin');
+            if (!el) { el = document.createElement('div'); el.id = 'dayWin'; document.body.appendChild(el); }
+            el.innerHTML = '<div class="dw-in"><div class="dw-ico">🎉</div><b>¡Día completo!</b><span>Cumpliste todos tus hábitos de hoy</span></div>';
+            el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+            triggerConfetti();
+            clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600);
+        }
+        function setFeedbackOpt(k, v) { state.settings[k] = v; saveData(); renderApariencia(); if (v && k === 'sound') playSound('tick'); if (v && k === 'vibrate') buzz(20); }
+        function feedbackSettingsHTML() {
+            return `<div style="padding: 0 24px 40px; max-width: 760px; margin: 0 auto;"><div class="fb-card"><div class="fb-title">🔊 Sonido y vibración</div>
+                <div class="fb-row"><span>Sonidito al marcar un hábito</span><div class="switch-toggle ${state.settings.sound !== false ? 'active' : ''}" onclick="setFeedbackOpt('sound', ${state.settings.sound === false})"></div></div>
+                <div class="fb-row"><span>Vibración (celular)</span><div class="switch-toggle ${state.settings.vibrate !== false ? 'active' : ''}" onclick="setFeedbackOpt('vibrate', ${state.settings.vibrate === false})"></div></div>
+                <p>Al completar todos los hábitos del día suena un festejo 🎉</p></div></div>`;
+        }
+
+        // ======== MASCOTA ========
+        function petState() {
+            let total = 0; (state.habits || []).forEach(h => Object.values(h.history || {}).forEach(v => { if (v === 'done') total++; }));
+            const lvl = Math.floor(Math.sqrt(total / 15));
+            const stage = lvl < 1 ? 0 : lvl < 4 ? 1 : lvl < 8 ? 2 : lvl < 14 ? 3 : 4;
+            const next = Math.pow(lvl + 1, 2) * 15, cur = Math.pow(lvl, 2) * 15;
+            const [n, tot] = todayDoneCount();
+            const y = new Date(); y.setDate(y.getDate() - 1); const yi = localISO(y);
+            const failedY = (state.habits || []).some(h => !h.archived && (h.history || {})[yi] === 'fail');
+            const hr = new Date().getHours();
+            const mood = tot && n === tot ? 'feliz' : (n / (tot || 1) >= 0.5 ? 'contento' : (failedY ? 'triste' : (hr >= 20 && n < tot ? 'preocupado' : 'tranqui')));
+            return { total, lvl, stage, next, cur, mood, n, tot };
+        }
+        var PET_STAGES = ['Huevo', 'Bebé', 'Chiquito', 'Grande', 'Rey'];
+        var PET_MOODS = { feliz: '¡Está feliz! Cumpliste todo hoy 💚', contento: 'Está contento, vas bien hoy', tranqui: 'Está tranquilo, esperando que marques tus hábitos', preocupado: 'Está preocupado: se termina el día y faltan hábitos', triste: 'Está triste porque ayer fallaste algo. ¡Hoy lo ponés contento!' };
+        function petSVG(P, size) {
+            const col = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage];
+            if (P.stage === 0) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="88" rx="22" ry="5" fill="rgba(0,0,0,.25)"/><g class="pet-bob"><path d="M50 14 C72 14 80 48 80 62 C80 80 67 88 50 88 C33 88 20 80 20 62 C20 48 28 14 50 14Z" fill="${col}" stroke="#d8c6a0" stroke-width="2"/><circle cx="38" cy="40" r="5" fill="#e8d3a8"/><circle cx="62" cy="58" r="7" fill="#e8d3a8"/><circle cx="44" cy="70" r="4" fill="#e8d3a8"/>${P.total ? '<path d="M30 50 L38 46 L44 52 L52 45 L58 51" fill="none" stroke="#a88f62" stroke-width="2"/>' : ''}</g></svg>`;
+            const eyes = P.mood === 'feliz' ? '<path d="M34 48 q5 -6 10 0 M56 48 q5 -6 10 0" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+                : '<g class="pet-blink"><circle cx="39" cy="47" r="4.5" fill="#222"/><circle cx="61" cy="47" r="4.5" fill="#222"/><circle cx="40.5" cy="45.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="45.5" r="1.4" fill="#fff"/></g>';
+            const mouth = { feliz: '<path d="M38 58 q12 14 24 0 Z" fill="#a33" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>', contento: '<path d="M40 59 q10 8 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', tranqui: '<path d="M43 61 h14" stroke="#222" stroke-width="3" stroke-linecap="round"/>', preocupado: '<path d="M41 63 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', triste: '<path d="M40 64 q10 -9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 52 q3 6 0 9 q-3 -3 0 -9Z" fill="#5ac8fa"/>' }[P.mood];
+            const s = [0, 0.78, 0.88, 0.96, 1][P.stage];
+            const crown = P.stage === 4 ? '<path d="M34 22 L40 10 L50 20 L60 10 L66 22 Z" fill="#ffd700" stroke="#c99a00" stroke-width="2"/>' : P.stage >= 2 ? '<path d="M50 20 q-4 -10 4 -14" stroke="' + col + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="55" cy="6" r="4" fill="#ff6b9a"/>' : '';
+            const hearts = P.mood === 'feliz' ? '<g class="pet-hearts"><path d="M84 30 c-3-5-10-2-7 3l7 7 7-7c3-5-4-8-7-3z" fill="#ff4f7b"/><path d="M14 40 c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z" fill="#ff4f7b"/></g>' : '';
+            return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="90" rx="${24 * s}" ry="5" fill="rgba(0,0,0,.25)"/>${hearts}<g class="pet-bob ${P.mood}"><g transform="translate(50 90) scale(${s}) translate(-50 -90)">${crown}
+                <path d="M50 18 C76 18 86 42 86 62 C86 82 70 90 50 90 C30 90 14 82 14 62 C14 42 24 18 50 18Z" fill="${col}"/>
+                <ellipse cx="50" cy="72" rx="20" ry="13" fill="rgba(255,255,255,.35)"/>
+                <ellipse cx="18" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? -40 : 15} 18 66)"/><ellipse cx="82" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? 40 : -15} 82 66)"/>
+                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity=".55"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity=".55"/>${eyes}${mouth}</g></g></svg>`;
+        }
+        function petHTML() {
+            const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
+            return `<div class="pet-top"><span>${escapeHTML(state.settings.petName || 'Mascota')}</span><b>Nv ${P.lvl}</b></div><div class="pet-art">${petSVG(P, 92)}</div><div class="pet-bar"><i style="width:${pct}%"></i></div>`;
+        }
+        function openPet() {
+            const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
+            openGenericModal('Tu mascota', `<div class="pet-modal">
+                <div class="pet-big">${petSVG(P, 170)}</div>
+                <input class="modern-input pet-name" value="${escapeHTML(state.settings.petName || '')}" placeholder="Ponele un nombre" maxlength="16" onchange="state.settings.petName=this.value.trim(); saveData(); renderWidgets();">
+                <div class="pet-mood">${PET_MOODS[P.mood]}</div>
+                <div class="pet-rows"><div><span>Etapa</span><b>${PET_STAGES[P.stage]}</b></div><div><span>Nivel</span><b>${P.lvl}</b></div><div><span>Hoy</span><b>${P.n}/${P.tot}</b></div></div>
+                <div class="pet-xp"><div class="pet-bar big"><i style="width:${pct}%"></i></div><small>${fmtNum(P.total - P.cur)} / ${fmtNum(P.next - P.cur)} para el nivel ${P.lvl + 1} · crece con cada hábito cumplido</small></div>
+            </div>`);
+        }
+
         // ======== Al tener los datos listos: semana perfecta del jardín y resumen del mes ========
         var afterReadyDone = false;
         function afterDataReady() {
             if (afterReadyDone) return; afterReadyDone = true;
-            try { applySkins(); checkPerfectWeeks(); } catch (e) { console.warn(e); }
+            try { applySkins(); checkPerfectWeeks(); yearEndAchievements(); } catch (e) { console.warn(e); }
             setTimeout(() => { try { maybeShowWrapped(); } catch (e) { console.warn(e); } }, 900);
         }
         // ¿Un día fue perfecto? (todos los hábitos que ya existían, cumplidos o salteados)
@@ -3887,7 +4167,8 @@
             note:     { name: 'Nota',           icon: '📝', multi: true },
             stats:    { name: 'Progreso diario', icon: '⭕', multi: false },
             pomodoro: { name: 'Pomodoro',       icon: '🍅', multi: false },
-            water:    { name: 'Salud',          icon: '💧', multi: true }
+            water:    { name: 'Salud',          icon: '💧', multi: true },
+            pet:      { name: 'Mascota',        icon: '🐣', multi: false }
         };
         var widgetsLoaded, tickerTimer;
 
@@ -3926,6 +4207,7 @@
                     <div class="ios-widget-card w-ticker" data-wid="${id}" onclick="promptFinanceSymbol('${id}')" title="Tocá para cambiar el activo">
                         <div class="tk-box"><div class="tk-loading">Cargando…</div></div>
                     </div>`;
+                case 'pet': return `<div class="ios-widget-card w-pet" data-wid="${id}" onclick="openPet()" title="Tu mascota">${petHTML()}</div>`;
                 case 'note': {
                     const T = noteTexts(w), n = T.length, long = n === 1 && T[0].length > 70;
                     return `<div class="ios-widget-card w-note ${n > 1 ? 'multi' : long ? 'wide' : ''}" style="${n > 1 ? 'width:' + (n * 210) + 'px' : ''}" data-wid="${id}" onclick="editQuote('${id}')" title="Nota">
@@ -4870,6 +5152,9 @@
             } else if (type === 'jardin') {
                 title.innerText = 'Jardín';
                 renderJardin();
+            } else if (type === 'logros') {
+                title.innerText = 'Logros';
+                renderLogros();
             }
         }
 
@@ -5059,7 +5344,7 @@
 
                 </div>
             `;
-            container.innerHTML = html;
+            container.innerHTML = html + feedbackSettingsHTML();
         }
 
         // ==========================================
