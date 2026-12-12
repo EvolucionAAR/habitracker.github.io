@@ -1632,6 +1632,7 @@
         #gCrit.happy .cr-tail { animation-duration: .15s !important; }
         @keyframes critHappy { 0%,100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.1, .88); } 50% { transform: translateY(-16px) scale(.95, 1.06); } 85% { transform: translateY(0) scale(1.08, .92); } }
         .crit-heart { animation: petAct 1.6s ease-out forwards; }
+        .deco-obj { cursor: pointer; }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -3542,6 +3543,12 @@
             if (document.getElementById('customSectionOverlay').classList.contains('hidden') || !document.getElementById('zenSvg')) openSection('jardin'); else renderJardin();
         }
         function cancelPlaceDeco() { window._placingDeco = null; renderJardin(); }
+        function openDecoPanel(id) {
+            if (window._plantingType || window._placingDeco || (window._movingTree !== null && window._movingTree !== undefined)) return;
+            const it = (STORE_ITEMS.decoraciones || []).find(x => x.id === id) || { name: id };
+            openGenericModal(it.name, `<div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;"><svg width="90" height="80" viewBox="-80 -110 160 125">${decoSVG(id, false)}</svg><p style="font-size:0.85rem; color:var(--text-muted);">${it.desc || ''}</p></div>
+                <button class="primary-btn" onclick="closeGenericModal(); startPlaceDeco('${id}')">📍 Mover</button>`);
+        }
         function startMoveTree(idx) { window._movingTree = idx; window._placingDeco = null; window._plantingType = null; closeGenericModal(); gardenSelected = -1; renderJardin(); }
         function cancelMoveTree() { window._movingTree = null; renderJardin(); }
 
@@ -7381,7 +7388,7 @@
             placedDecos(zone).forEach(d => {
                 if (window._placingDeco === d.id) return;
                 const sc = 0.75 + d.fy * 0.6;
-                objs.push({ y: d.fy, html: `<g class="deco-obj" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
+                objs.push({ y: d.fy, html: `<g class="deco-obj" onclick="event.stopPropagation(); openDecoPanel('${d.id}')" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
             });
             g.fruits = []; // (se quitaron los frutos que daban monedas)
             (g.fruits || []).filter(f => f.zone === zone).forEach(f => {
