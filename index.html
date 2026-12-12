@@ -1624,6 +1624,14 @@
         @keyframes crHead { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
         #gCrit:not(.walking) .cr-body { animation: crBreath 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
         @keyframes crBreath { 50% { transform: scale(1.03, .97); } }
+
+        .pet-tap { cursor: pointer; }
+        .garden-tree.shake > *:not(rect) { animation: treeShake .35s ease-in-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
+        @keyframes treeShake { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+        #gCrit.happy #gCritBody { animation: critHappy .4s ease-in-out 4; transform-box: fill-box; transform-origin: 50% 100%; }
+        #gCrit.happy .cr-tail { animation-duration: .15s !important; }
+        @keyframes critHappy { 50% { transform: translateY(-6px); } }
+        .crit-heart { animation: petAct 1.6s ease-out forwards; }
     </style>
     <style id="tw-utilities">
         /* Utilidades de estilo ya armadas (antes se generaban en vivo y causaban lag) */
@@ -3548,6 +3556,19 @@
             const pt = window._pet; pt.fromRight = pt.zone > z; pt.zone = z; pt.x = pt.fromRight ? (pt.W || 1000) + 60 : -60; pt.arrive = 0; pt.target = null; pt.wait = 0; pt.picks = 0; pt.say = '❤️';
             const chip = document.getElementById('petChip'); if (chip) chip.textContent = '🐾 Tu mascota está acá';
         }
+        // Acariciar: tocá al Chuli o a su compañero
+        function petTap() {
+            const pt = window._pet; if (!pt) return;
+            if (petState().stage === 0) { showToast('🥚 Todavía es un huevo… pero se movió un poquito'); return; }
+            pt.say = '💕'; pt.tapAt = window._petFrame || 0; pt.wait = Math.max(pt.wait || 0, 110); pt.target = null; pt.sit = 0;
+            buzz(12);
+        }
+        function critTap() {
+            const ce = document.getElementById('gCrit'); if (!ce) return;
+            ce.classList.remove('happy'); void ce.getBBox(); ce.classList.add('happy'); buzz(10);
+            const h = document.createElementNS('http://www.w3.org/2000/svg', 'g'); h.setAttribute('class', 'crit-heart'); h.innerHTML = '<text x="0" y="-44" font-size="18" text-anchor="middle">💕</text>';
+            ce.appendChild(h); setTimeout(() => { h.remove(); ce.classList.remove('happy'); }, 1600);
+        }
         function playBall() {
             const pt = window._pet, sp = (window._gSpots || []).find(x => x.kind === 'pelota'); if (!pt || !sp) return;
             if (petState().stage === 0) return showToast('🥚 Todavía es un huevo');
@@ -3590,7 +3611,7 @@
                     else pet.target = outside({ x: W * (0.2 + Math.random() * 0.6), y: gy(0.6 + Math.random() * 0.35), activity: actv.a, ev2: actv });
                     return;
                 }
-                const fr = (g.fruits || []).filter(f => f.zone === zone);
+                const fr = [];
                 if (fr.length && Math.random() < 0.5) { const f = fr[Math.floor(Math.random() * fr.length)]; pet.target = { x: W * f.fx + (W * f.fx > pet.x ? -22 : 22), y: gy(f.fy) + 4, fruit: f.id }; return; }
                 pet.picks++;
                 if (false) {
@@ -3606,13 +3627,14 @@
                     else if (sp.kind === 'pelota') pet.target = { x: sp.x + (sp.x > pet.x ? -30 : 30), y: sp.y + 4, act: 'pelota' };
                     else pet.target = { x: sp.x + (sp.x > W / 2 ? -60 : 60), y: Math.min(gy(1), sp.y + 14), act: sp.kind };
                 }
-                else if (trees.length && r < 0.7) pet.target = spot(trees[Math.floor(Math.random() * trees.length)]);
+                else if (trees.length && r < 0.62) { const o = trees[Math.floor(Math.random() * trees.length)]; pet.target = Object.assign(spot(o), { treeAct: o.i }); }
+                else if (r < 0.78) pet.target = { x: pet.x, y: pet.y, idle: ['baile', 'cielo', 'mariposa', 'companero', 'estirar'][Math.floor(Math.random() * 5)] };
                 else pet.target = { x: W * (0.1 + Math.random() * 0.8), y: gy(0.25 + Math.random() * 0.7) };
             };
             let frame = 0;
             const step = () => {
                 if (!document.body.contains(el)) return;
-                frame++;
+                frame++; window._petFrame = frame;
                 const here = pet.zone === zone;
                 if (!here) {
                     el.style.display = 'none';
@@ -3630,7 +3652,7 @@
                         if (!pet.target) pick();
                         const t = pet.target, dx = t.x - pet.x, dy = t.y - pet.y, d = Math.hypot(dx, dy), sp = 1.5;
                         if (d <= sp) {
-                            pet.x = t.x; pet.y = t.y;
+                            pet.x = t.x; pet.y = t.y; pet.bestD = undefined; pet.noProg = 0;
                             if (t.leave !== undefined) {
                                 // Sale por un costado y entra a la zona vecina por el costado opuesto
                                 pet.leftZone = zone; pet.leftAt = Date.now();
@@ -3665,16 +3687,41 @@
                                 pet.wait = t.act === 'rock' || t.act === 'bench' || t.act === 'incense' ? 260 : 150;
                                 face({ lantern: 'curioso', pond: 'curioso', fountain: 'sereno', rock: 'dormido', bench: 'dormido', flowers: 'amor', incense: 'sereno', torii: 'sereno', tronco: 'sereno', hongos: 'curioso', roca: 'dormido', oasis: 'sereno' }[t.act] || 'curioso', pet.wait * 16);
                             }
+                            else if (t.treeAct !== undefined) {
+                                const tr = g.trees[t.treeAct], night = new Date().getHours() >= 21 || new Date().getHours() < 7;
+                                const tEl = document.querySelectorAll('#zenSvg .garden-tree')[[...document.querySelectorAll('#zenSvg .garden-tree')].findIndex(e => (e.getAttribute('onclick') || '').includes('(' + t.treeAct + ')'))];
+                                const opt = night ? ['siesta', 'abrazo'] : ['abrazo', 'sacudir', 'sombra', 'mirar'];
+                                const k = opt[Math.floor(Math.random() * opt.length)];
+                                pet.dir = tr && (tr.x / 100 * W) > pet.x ? 1 : -1;
+                                if (k === 'abrazo') { say('🤗'); face('amor', 2500); pet.wait = 160; }
+                                else if (k === 'sacudir') { say('🍃'); face('risa', 2000); pet.wait = 130; if (tEl) { tEl.classList.remove('shake'); void tEl.getBBox(); tEl.classList.add('shake'); setTimeout(() => tEl.classList.remove('shake'), 1300); } }
+                                else if (k === 'sombra' || k === 'siesta') { say('💤', '', 4000); face('dormido', 4500); pet.wait = 280; }
+                                else { say(tr && (tr.growth || 0) >= 100 ? '😮' : '🌱'); face('curioso', 2000); pet.wait = 120; }
+                            }
+                            else if (t.idle) {
+                                const night = new Date().getHours() >= 21 || new Date().getHours() < 7, k = t.idle;
+                                if (k === 'baile') { say('🎵', '<text x="22" y="-60" font-size="16">🎶</text>', 3000); face('risa', 3000); pet.dance = frame; pet.wait = 180; }
+                                else if (k === 'cielo') { say(night ? '🌙' : '☁️'); face(night ? 'sereno' : 'curioso', 2500); pet.wait = 170; }
+                                else if (k === 'mariposa' && !night) { say('🦋'); face('sorpresa', 900); pet.wait = 20; pet.target = outside({ x: Math.max(W * 0.08, Math.min(W * 0.92, pet.x + (Math.random() - 0.5) * 220)), y: gy(0.3 + Math.random() * 0.6), run: true }); }
+                                else if (k === 'companero' && gardenData().companion && pet.crit) { pet.dir = pet.crit.x > pet.x ? 1 : -1; say('💕'); face('amor', 2500); pet.wait = 150; const ce = document.getElementById('gCrit'); if (ce) { ce.classList.add('happy'); setTimeout(() => ce.classList.remove('happy'), 2500); } }
+                                else { say('🙆'); face('bostezo', 1800); pet.wait = 110; }
+                            }
                             else { pet.wait = 70 + Math.random() * 150; if (Math.random() < 0.12) face(['guino', 'bostezo', 'risa', 'curioso'][Math.floor(Math.random() * 4)], 1800); }
-                            if (!(pet.target && pet.target !== t && (pet.target.chase || t.then))) pet.target = null;
+                            if (!(pet.target && pet.target !== t && (pet.target.chase || pet.target.run || pet.target.ghostEscape || t.then))) pet.target = null;
                             if (pet.target && pet.target.chase) { const sp = (window._gSpots || []).find(x => x.kind === 'pelota'); setTimeout(() => { if (window._pet && window._pet.target && window._pet.target.chase && sp) { const b = window._ballPos; window._pet.target = { x: W * b.fx + (W * b.fx > window._pet.x ? -30 : 30), y: gy(b.fy) + 4, act: 'pelota' }; } }, 1000); }
                         } else {
                             let nx = pet.x + dx / d * sp, ny = pet.y + dy / d * sp;
                             // Rodea las cosas en vez de pasarles por encima
-                            (window._gObs || []).forEach(o => { if (Math.hypot(o.x - t.x, o.y - t.y) < 60 && ['banco', 'casita', 'tronco'].includes(t.act)) return; const ex = (nx - o.x) / o.rx, ey = (ny - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1 && q > 0.001) { nx = o.x + ex / q * o.rx * 1.01; ny = o.y + ey / q * o.ry * 1.01; } });
-                            const moved = Math.hypot(nx - pet.x, ny - pet.y);
-                            pet.stuck = moved < 0.35 ? (pet.stuck || 0) + 1 : 0;
-                            if (pet.stuck > 50) { pet.target = null; pet.stuck = 0; pet.wait = 20; }
+                            if (!(pet.ghost > 0)) (window._gObs || []).forEach(o => { if (Math.hypot(o.x - t.x, o.y - t.y) < 60 && ['banco', 'casita', 'tronco'].includes(t.act)) return; const ex = (nx - o.x) / o.rx, ey = (ny - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1 && q > 0.001) { nx = o.x + ex / q * o.rx * 1.01; ny = o.y + ey / q * o.ry * 1.01; } });
+                            else pet.ghost--;
+                            // Si no se acerca al destino por un rato (quedó encerrado entre cosas), sale caminando "por detrás" y elige otro lugar libre
+                            const dNew = Math.hypot(t.x - nx, t.y - ny);
+                            if (pet.bestD === undefined || dNew < pet.bestD - 1) { pet.bestD = dNew; pet.noProg = 0; } else pet.noProg = (pet.noProg || 0) + 1;
+                            if (pet.noProg > 70) {
+                                pet.noProg = 0; pet.bestD = undefined; pet.ghost = 90;
+                                let free = null; for (let i = 0; i < 25 && !free; i++) { const c = { x: W * (0.1 + Math.random() * 0.8), y: gy(0.3 + Math.random() * 0.65) }; if (!(window._gObs || []).some(o => Math.hypot((c.x - o.x) / o.rx, (c.y - o.y) / o.ry) < 1.3)) free = c; }
+                                pet.target = free || { x: W * 0.5, y: gy(0.95) };
+                            }
                             if (Math.abs(nx - pet.x) > 0.3) pet.dir = nx < pet.x ? -1 : 1;
                             pet.x = nx; pet.y = ny;
                         }
@@ -3684,7 +3731,8 @@
                 // Se dibuja detrás de lo que está más adelante y delante de lo que está atrás
                 if (frame % 8 === 0) { const svg = el.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > f) { before = o; break; } if (before ? el.nextSibling !== before : el !== svg.lastElementChild) svg.insertBefore(el, before); }
                 const big = pet.bigUntil && Date.now() < pet.bigUntil ? 1.75 : 1; pet.bigS = (pet.bigS || 1) + (big - (pet.bigS || 1)) * 0.12;
-                const sc = (0.62 + f * 0.55) * 1.7 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : 0;
+                const dancing = pet.dance && frame - pet.dance < 170, tapped = pet.tapAt && frame - pet.tapAt < 24;
+                const sc = (0.62 + f * 0.55) * 1.7 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : dancing ? Math.abs(Math.sin(frame / 7)) * 9 : tapped ? Math.sin((frame - pet.tapAt) / 24 * Math.PI) * 14 : 0;
                 el.style.opacity = pet.hidden ? '0' : '';
                 // El compañero sigue al Chuli de cerca
                 const ce = document.getElementById('gCrit');
@@ -3753,7 +3801,7 @@
                 const moving = P.stage > 0 && pet.wait <= 0 && pet.target && !pet.workout && !pet.sit;
                 el.classList.toggle('walking', !!moving);
                 const feet = document.getElementById('gPetFeet'); if (feet) feet.style.display = (P.stage === 0 || pet.workout || pet.sit || pet.hidden) ? 'none' : '';
-                const wad = moving ? Math.sin(frame / 5) * 7 : 0;
+                const wad = moving ? Math.sin(frame / 5) * 7 : (pet.dance && frame - pet.dance < 170) ? Math.sin(frame / 7) * 14 : 0;
                 body.setAttribute('transform', `scale(${pet.dir},1) rotate(${wad.toFixed(1)} 0 -4)`);
                 if (feet && moving) { const st = Math.sin(frame / 5); feet.children[0].setAttribute('transform', `translate(${(st * 4).toFixed(1)},${(Math.min(0, st) * 4).toFixed(1)})`); feet.children[1].setAttribute('transform', `translate(${(-st * 4).toFixed(1)},${(Math.min(0, -st) * 4).toFixed(1)})`); }
                 else if (feet) { feet.children[0].removeAttribute('transform'); feet.children[1].removeAttribute('transform'); }
@@ -7282,7 +7330,7 @@
                 const sc = 0.75 + d.fy * 0.6;
                 objs.push({ y: d.fy, html: `<g class="deco-obj" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
             });
-            growFruits();
+            g.fruits = []; // (se quitaron los frutos que daban monedas)
             (g.fruits || []).filter(f => f.zone === zone).forEach(f => {
                 const fxp = W * f.fx, fyp = groundTop + 20 + f.fy * (H - groundTop - 40), sc = 0.62 + f.fy * 0.55;
                 objs.push({ y: f.fy, html: `<g id="fr_${f.id}" class="fruit" transform="translate(${fxp.toFixed(1)},${fyp.toFixed(1)}) scale(${sc.toFixed(2)})" onclick="event.stopPropagation(); collectFruit('${f.id}')"><g class="fr-in ${f.isNew ? 'drop' : ''}"><ellipse cx="0" cy="2" rx="10" ry="3" fill="rgba(0,0,0,.2)"/><text x="0" y="0" font-size="22" text-anchor="middle">${FRUIT[f.type] || '🍎'}</text></g></g>` });
@@ -7310,9 +7358,9 @@
                 s += `<g id="gBall" class="ball-tap" onclick="event.stopPropagation(); playBall()" transform="translate(${(W * bp.fx).toFixed(1)},${(groundTop + 20 + bp.fy * (H - groundTop - 40)).toFixed(1)}) scale(${(0.62 + bp.fy * 0.55).toFixed(2)})">${decoSVG('pelota')}</g>`;
                 window._gSpots.push({ x: W * bp.fx, y: groundTop + 20 + bp.fy * (H - groundTop - 40), kind: 'pelota' });
             }
-            if (g.companion) s += `<g id="gCrit" class="crit-${g.companion}" pointer-events="none"><g id="gCritBody">${critterSVG(g.companion)}</g></g>`;
+            if (g.companion) s += `<g id="gCrit" class="crit-${g.companion} pet-tap" onclick="event.stopPropagation(); critTap()"><rect x="-22" y="-36" width="44" height="40" fill="transparent"/><g id="gCritBody">${critterSVG(g.companion)}</g></g>`;
             const pcol = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][petState().stage], pfoot = hexMix(pcol, '#000000', 0.18);
-            s += `<g id="gPet" pointer-events="none"><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetBub"></g></g>`;
+            s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
             // Pájaros de día / luciérnagas de noche
             if (!sky.night && wx.dark < 0.5) s += `<g pointer-events="none">${[0, 1, 2].map(i => `<g class="bird" style="--by:${70 + i * 28}px; --bd:${22 + i * 7}s; --bdl:${-i * 6}s"><path d="M-9,0 Q-4,-6 0,0 Q4,-6 9,0" stroke="#2b3340" stroke-width="2" fill="none" class="wing"/></g>`).join('')}</g>`;
