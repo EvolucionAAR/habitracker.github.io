@@ -1628,7 +1628,6 @@
         .pet-tap { cursor: pointer; }
         .garden-tree.shake > *:not(rect) { animation: treeShake .35s ease-in-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
         @keyframes treeShake { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-        #gCrit.happy .crit-hop { animation: critHappy .45s cubic-bezier(.3,.7,.4,1) 3; transform-box: fill-box; transform-origin: 50% 100%; }
         #gCrit.happy .cr-tail { animation-duration: .15s !important; }
         @keyframes critHappy { 0%,100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.1, .88); } 50% { transform: translateY(-16px) scale(.95, 1.06); } 85% { transform: translateY(0) scale(1.08, .92); } }
         .crit-heart { animation: petAct 1.6s ease-out forwards; }
@@ -3599,6 +3598,7 @@
         function critTap() {
             const ce = document.getElementById('gCrit'); if (!ce) return;
             ce.classList.remove('happy'); void ce.getBBox(); ce.classList.add('happy'); buzz(10);
+            if (window._pet) window._pet.critJump = performance.now();
             const h = document.createElementNS('http://www.w3.org/2000/svg', 'g'); h.setAttribute('class', 'crit-heart'); h.innerHTML = '<text x="0" y="-44" font-size="18" text-anchor="middle">💕</text>';
             ce.appendChild(h); setTimeout(() => { h.remove(); ce.classList.remove('happy'); }, 1600);
         }
@@ -3787,11 +3787,14 @@
                 if (ce) {
                     const cr = pet.crit || (pet.crit = { x: pet.x - 50, y: pet.y + 6, dir: 1 });
                     const gx = pet.x - pet.dir * 60, gy2 = pet.y + 8, cdx = gx - cr.x, cdy = gy2 - cr.y, cd = Math.hypot(cdx, cdy);
-                    if (cd > 6) { const v = Math.min(1.9, cd * 0.05); cr.x += cdx / cd * v; cr.y += cdy / cd * v; if (Math.abs(cdx) > 1) cr.dir = cdx < 0 ? -1 : 1; }
+                    if (cd > 6 && !(pet.critJump && performance.now() - pet.critJump < 1600)) { const v = Math.min(1.9, cd * 0.05); cr.x += cdx / cd * v; cr.y += cdy / cd * v; if (Math.abs(cdx) > 1) cr.dir = cdx < 0 ? -1 : 1; }
                     const cf = Math.max(0, Math.min(1, (cr.y - groundTop - 20) / (H - groundTop - 40))), csc = (0.62 + cf * 0.55) * 1.6;
                     const cw = cd > 6; ce.classList.toggle('walking', cw);
                     const hopC = cw ? (gardenData().companion === 'conejo' ? Math.abs(Math.sin(frame / 5)) * 9 : Math.abs(Math.sin(frame / 4)) * 1.6) : 0;
-                    ce.setAttribute('transform', `translate(${cr.x.toFixed(1)},${(cr.y - hopC).toFixed(1)}) scale(${csc.toFixed(3)})`);
+                    // Al acariciarlo: un solo saltito suave de alegría
+                    const jt = pet.critJump ? (performance.now() - pet.critJump) / 550 : 2;
+                    const jump = jt < 1 ? Math.sin(jt * Math.PI) * 18 : 0;
+                    ce.setAttribute('transform', `translate(${cr.x.toFixed(1)},${(cr.y - hopC - jump).toFixed(1)}) scale(${csc.toFixed(3)})`);
                     const cb = document.getElementById('gCritBody'); if (cb) cb.setAttribute('transform', `scale(${cr.dir},1)`);
                     if (frame % 8 === 4) { const svg = ce.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > cf) { before = o; break; } if (before ? ce.nextSibling !== before : ce !== svg.lastElementChild) svg.insertBefore(ce, before); }
                 }
