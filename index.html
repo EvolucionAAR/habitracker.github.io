@@ -803,6 +803,7 @@
         .water-flow { stroke-dasharray: 6 5; animation: waterFlow .8s linear infinite; }
         @keyframes waterFlow { to { stroke-dashoffset: -11; } }
         .zen-hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+        .zen-pin { border: 0; cursor: pointer; font-family: inherit; } .zen-pin.on { background: rgba(46,160,90,.75); cursor: default; }
         .zen-chip { background: rgba(0,0,0,.45); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; }
         .zen-plant-btn { position: absolute; right: 14px; bottom: 16px; background: #2f8f4e; color: #fff; font-weight: 800; font-size: 0.95rem; padding: 12px 18px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.3); border: 1.5px solid rgba(255,255,255,.35); }
         .zen-banner { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(20,90,45,.92); color: #fff; padding: 10px 12px 10px 16px; border-radius: 14px; font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 12px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
@@ -849,6 +850,22 @@
         @keyframes sheetUp { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
         .zen-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: var(--text-main); font-size: 1rem; }
         .zen-sheet-head button { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-surface-hover); color: var(--text-main); }
+        .inv-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: var(--bg-body); padding: 4px; border-radius: 12px; }
+        .inv-tabs button { flex: 1; padding: 8px; border-radius: 9px; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); }
+        .inv-tabs button.on { background: var(--bg-surface); color: var(--text-main); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+        .inv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+        .inv-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--bg-body); border: 1px solid var(--border-color); }
+        .inv-ico { width: 52px; height: 44px; flex-shrink: 0; }
+        .inv-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .inv-txt b { font-size: 0.85rem; color: var(--text-main); } .inv-txt span { font-size: 0.72rem; color: var(--text-muted); }
+        .inv-btns { display: flex; gap: 6px; } .inv-b { padding: 7px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; background: var(--bg-surface-hover); color: var(--text-main); white-space: nowrap; } .inv-b.main { background: #2f8f4e; color: #fff; }
+        .inv-empty { font-size: 0.85rem; color: var(--text-muted); padding: 14px 4px; text-align: center; }
+        /* En PC el inventario va como panel al costado, así se sigue viendo el jardín */
+        @media (min-width: 900px) {
+            .zen-sheet-bg { background: transparent; }
+            .zen-sheet { left: auto; right: 12px; top: 12px; bottom: auto; max-height: calc(100% - 24px); overflow-y: auto; scrollbar-width: none; transform: none; width: 360px; border-radius: 18px; border-bottom: 0.5px solid var(--border-color); animation: sheetSide .22s ease-out; }
+            .zen-sheet .zen-seeds { grid-template-columns: repeat(3, 1fr); } .zen-sheet .inv-list { grid-template-columns: 1fr; }
+        }
+        @keyframes sheetSide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
         .zen-sheet-full { font-size: 0.8rem; color: var(--danger); font-weight: 600; margin-bottom: 10px; }
         .zen-seeds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
         .zen-seed { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 10px; border-radius: 14px; background: var(--bg-body); border: 1px solid var(--border-color); }
@@ -889,6 +906,14 @@
         @keyframes birdFly { from { transform: translate(-60px, var(--by, 80px)); } to { transform: translate(2000px, calc(var(--by, 80px) - 40px)); } }
         .wing { transform-box: fill-box; transform-origin: center; animation: wingFlap .5s ease-in-out infinite alternate; }
         @keyframes wingFlap { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+        #gCrit.peck.peck .cr-body { animation: crPeck .5s ease-in-out infinite; transform-origin: 30% 100%; }
+        @keyframes crPeck { 0%, 60%, 100% { transform: rotate(0); } 30% { transform: rotate(28deg); } }
+        .ins-wing { transform-box: fill-box; animation: insFlap .22s ease-in-out infinite alternate; }
+        .ins-wing.l { transform-origin: 100% 50%; } .ins-wing.r { transform-origin: 0% 50%; }
+        @keyframes insFlap { to { transform: scaleX(.25); } }
+        .ins-dfw { transform-box: fill-box; transform-origin: 50% 50%; animation: insBuzz .06s linear infinite alternate; }
+        @keyframes insBuzz { to { transform: scaleY(.8); } }
+        .ins-gold { filter: drop-shadow(0 0 3px #ffe680); }
         .firefly { animation: fireflyGlow var(--fd, 4s) ease-in-out infinite alternate; animation-delay: var(--fdl, 0s); }
         @keyframes fireflyGlow { 0% { opacity: .1; transform: translate(0,0); } 50% { opacity: 1; } 100% { opacity: .2; transform: translate(14px,-12px); } }
         .raindrop { animation: rainFall var(--rd, .7s) linear infinite; animation-delay: var(--rdl, 0s); }
@@ -1785,7 +1810,7 @@
                 <div class="mnu-row" onclick="openSection('logros')"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Logros</span></div>
                 <div class="mnu-row" onclick="openSection('pagos')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Pagos</span></div>
                 <div class="mnu-row" onclick="openSection('tienda')"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Tienda</span></div>
-                <div class="mnu-row" onclick="openSection('jardin')"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7z"/><path d="M12 14c0-4 3-6 7-6 0 3-2 6-7 6z"/></svg><span>Jardín</span></div>
+                <div class="mnu-row" onclick="openJardinDefault()"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7z"/><path d="M12 14c0-4 3-6 7-6 0 3-2 6-7 6z"/></svg><span>Jardín</span></div>
             </div>
 
             <div class="mnu-group">
@@ -3823,7 +3848,7 @@
                     else if (cr.mode === 'wander') {
                         if (!cr.tgt) {
                             const spots = (window._gSpots || []).filter(x => ['flowers', 'fountain', 'pond', 'oasis', 'lantern', 'casita', 'pelota', 'rock', 'hongos', 'tronco', 'banco'].includes(x.kind));
-                            if (spots.length && Math.random() < 0.45) { const sp = spots[Math.floor(Math.random() * spots.length)]; cr.tgt = { x: sp.x + (sp.x > W / 2 ? -55 : 55), y: Math.min(gy(1), sp.y + 18), act: sp.kind }; }
+                            if (spots.length && Math.random() < 0.45) { const sp = spots[Math.floor(Math.random() * spots.length)]; cr.tgt = sp.kind === 'tronco' ? { x: sp.x - 50 + Math.random() * 90, y: sp.y + 2, act: 'tronco' } : { x: sp.x + (sp.x > W / 2 ? -55 : 55), y: Math.min(gy(1), sp.y + 18), act: sp.kind }; }
                             else if (Math.random() < 0.2) cr.tgt = { x: pet.x + (Math.random() < 0.5 ? -45 : 45), y: pet.y + 6, act: 'chuli' };
                             else cr.tgt = { x: W * (0.08 + Math.random() * 0.84), y: gy(0.2 + Math.random() * 0.78) };
                             (window._gObs || []).forEach(o => { const ex = (cr.tgt.x - o.x) / o.rx, ey = (cr.tgt.y - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1.15 && q > 0.001) { cr.tgt.x = o.x + ex / q * o.rx * 1.25; cr.tgt.y = o.y + ey / q * o.ry * 1.25; } });
@@ -3843,7 +3868,8 @@
                     } else if (cr.mode === 'wander' && cr.tgt && !paused) {
                         // Llegó: hace algo según el lugar
                         const a = cr.tgt.act, em = { flowers: '🌸', fountain: '💧', pond: '🐟', oasis: '💧', lantern: '✨', casita: '💤', pelota: '⚽', rock: '🪨', hongos: '🍄', tronco: '🪵', banco: '😌', chuli: '💕' }[a];
-                        if (em) { critSay(em); cr.pauseUntil = nowC + (a === 'casita' ? 4000 : 2200); if (a === 'chuli') pet.say = '💕'; }
+                        if (a === 'tronco') { cr.perchUntil = nowC + 5500; cr.pauseUntil = nowC + 5500; critSay(cid === 'pollito' ? '🪵' : '😌'); if (cid === 'pollito') { ce.classList.add('peck'); setTimeout(() => ce.classList.remove('peck'), 5200); } }
+                        else if (em) { critSay(em); cr.pauseUntil = nowC + (a === 'casita' ? 4000 : 2200); if (a === 'chuli') pet.say = '💕'; if (cid === 'pollito' && (a === 'flowers' || a === 'hongos')) { ce.classList.add('peck'); setTimeout(() => ce.classList.remove('peck'), 2000); } }
                         else cr.pauseUntil = nowC + 600 + Math.random() * 1600;
                         cr.tgt = null;
                     }
@@ -3854,7 +3880,8 @@
                     // Al acariciarlo: un solo saltito suave de alegría
                     const jt = pet.critJump ? (performance.now() - pet.critJump) / 550 : 2;
                     const jump = jt < 1 ? Math.sin(jt * Math.PI) * 18 : 0;
-                    ce.setAttribute('transform', `translate(${cr.x.toFixed(1)},${(cr.y - hopC - jump).toFixed(1)}) scale(${csc.toFixed(3)})`);
+                    const perchT = cr.perchUntil && nowC < cr.perchUntil ? 30 : 0; cr.perchY = (cr.perchY || 0) + (perchT - (cr.perchY || 0)) * 0.15;
+                    ce.setAttribute('transform', `translate(${cr.x.toFixed(1)},${(cr.y - hopC - jump - cr.perchY).toFixed(1)}) scale(${csc.toFixed(3)})`);
                     const cb = document.getElementById('gCritBody'); if (cb) cb.setAttribute('transform', `scale(${cr.dir},1)`);
                     if (frame % 8 === 4) zSortChar(ce, cf);
                 }
@@ -7105,6 +7132,29 @@
         }
 
         // ---------- Dibujo ----------
+        // Insectos del jardín: cada uno con su propia (y baja) chance de aparecer; cambian cada 10 minutos
+        function gardenInsects(W, H, gt, zone) {
+            const r = rng(zone * 7919 + Math.floor(Date.now() / 600000)), bio = ZONE_BIOME[zone], wet = zone === 1 || bio === 'desierto';
+            const gY = () => gt + 20 + r() * (H - gt - 50), fx = () => W * (0.08 + r() * 0.84);
+            const fly = (d, dur, inner, cls = '') => `<g class="${cls}"><animateMotion dur="${dur}s" begin="${(-r() * dur).toFixed(1)}s" repeatCount="indefinite" rotate="${cls === 'ins-df' ? 'auto' : '0'}" path="${d}"/>${inner}</g>`;
+            const loop = (cx, cy, rx, ry) => `M${cx},${cy} C${cx + rx},${cy - ry} ${cx + rx * 1.4},${cy + ry} ${cx},${cy + ry * 0.4} C${cx - rx * 1.4},${cy - ry * 0.2} ${cx - rx},${cy - ry * 1.2} ${cx},${cy}`;
+            let out = '';
+            const butterfly = (c1, c2, sz) => `<g transform="scale(${sz})"><g class="ins-wing l"><path d="M0,0 C-9,-11 -15,-4 -10,2 C-14,6 -6,10 0,2Z" fill="${c1}" stroke="${c2}" stroke-width=".8"/></g><g class="ins-wing r"><path d="M0,0 C9,-11 15,-4 10,2 C14,6 6,10 0,2Z" fill="${c1}" stroke="${c2}" stroke-width=".8"/></g><rect x="-.9" y="-5" width="1.8" height="10" rx=".9" fill="#2b2118"/></g>`;
+            // Mariposas (las más comunes)
+            const BF = [['#ffb347', '#a0522d'], ['#ffffff', '#9aa4b1'], ['#8ec5ff', '#2d5f9a'], ['#f7a1d0', '#a14a7f']];
+            if (r() < 0.6) { const n = 1 + Math.floor(r() * 2.4); for (let i = 0; i < n; i++) { const c = BF[Math.floor(r() * BF.length)], cx = fx(), cy = gt - 10 + r() * (H - gt) * 0.6; out += fly(loop(cx, cy, 60 + r() * 70, 25 + r() * 30), 9 + r() * 6, butterfly(c[0], c[1], 1.1)); } }
+            // Mariposa dorada (muy rara)
+            if (r() < 0.04) { const cx = fx(), cy = gt + r() * 60; out += fly(loop(cx, cy, 90, 40), 12, `<g class="ins-gold">${butterfly('#ffd84a', '#b8860b', 1.3)}</g>`); }
+            // Libélula (más común cerca del agua)
+            if (r() < (wet ? 0.4 : 0.12)) { const cx = fx(), cy = gt + 10 + r() * 50, d = `M${cx},${cy} L${cx + 120},${cy - 20} L${cx + 100},${cy + 30} L${cx - 60},${cy + 10} L${cx - 110},${cy - 25} Z`; out += fly(d, 7, `<g class="ins-dfb"><g class="ins-dfw"><ellipse cx="-2" cy="-7" rx="2.3" ry="8" fill="rgba(200,235,255,.55)" stroke="rgba(120,170,200,.7)" stroke-width=".5" transform="rotate(-10)"/><ellipse cx="-2" cy="7" rx="2.3" ry="8" fill="rgba(200,235,255,.55)" stroke="rgba(120,170,200,.7)" stroke-width=".5" transform="rotate(10)"/><ellipse cx="3" cy="-6" rx="2" ry="7" fill="rgba(200,235,255,.55)" stroke="rgba(120,170,200,.7)" stroke-width=".5" transform="rotate(15)"/><ellipse cx="3" cy="6" rx="2" ry="7" fill="rgba(200,235,255,.55)" stroke="rgba(120,170,200,.7)" stroke-width=".5" transform="rotate(-15)"/></g><rect x="-16" y="-1" width="20" height="2" rx="1" fill="#1f8a8a"/><circle cx="6" cy="0" r="2.6" fill="#16606a"/></g>`, 'ins-df'); }
+            // Abejita
+            if (r() < (bio === 'desierto' ? 0.08 : 0.25)) { const cx = fx(), cy = gY() - 30; out += fly(`M${cx},${cy} q20,-14 40,0 t40,0 q-20,18 -40,4 t-40,-4`, 4.5, `<g class="ins-wing l"><ellipse cx="-1" cy="-5" rx="3" ry="4" fill="rgba(255,255,255,.75)"/></g><ellipse rx="5" ry="3.6" fill="#ffc83d"/><path d="M-1.5,-3.4 v6.8 M1.5,-3.4 v6.8" stroke="#2b2118" stroke-width="1.3"/><circle cx="5" cy="0" r="1.8" fill="#2b2118"/>`); }
+            // Vaquita de San Antonio (camina por el suelo)
+            if (bio !== 'desierto' && r() < 0.18) { const x = fx(), y = gY(); out += fly(`M${x},${y} q30,-8 60,0 t60,4 q-30,8 -60,0 t-60,-4`, 26, `<ellipse rx="4.5" ry="3.8" fill="#e23b2e"/><path d="M0,-3.8 v7.6" stroke="#1a1a1a" stroke-width=".7"/><circle cx="-2" cy="-1" r=".9" fill="#1a1a1a"/><circle cx="2" cy="1.3" r=".9" fill="#1a1a1a"/><circle cx="4.6" cy="0" r="1.8" fill="#1a1a1a"/>`); }
+            // Escarabajo (solo en el desierto)
+            if (bio === 'desierto' && r() < 0.25) { const x = fx(), y = gY(); out += fly(`M${x},${y} q40,-6 80,0 t-80,0`, 30, `<ellipse rx="5" ry="3.6" fill="#3a2a1c"/><path d="M-3,-3 l-2,-2 M0,-3.5 l0,-2.5 M3,-3 l2,-2 M-3,3 l-2,2 M0,3.5 l0,2.5 M3,3 l2,2" stroke="#3a2a1c" stroke-width=".8"/><circle cx="5" cy="0" r="1.8" fill="#2a1d12"/>`); }
+            return out ? `<g pointer-events="none">${out}</g>` : '';
+        }
         function rng(seed) { let s = Math.abs(Math.floor(seed * 9973)) % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 
         // Devuelve el SVG de un árbol con la base en (0,0), creciendo hacia arriba (y negativa)
@@ -7392,17 +7442,41 @@
             const big = bg === 'mountains' ? 1.9 : 1;
             const biome = ZONE_BIOME[zone];
             if (biome === 'desierto') {
-                // Mesetas rojizas en el horizonte
-                const mc = sky.night ? ['#4a3a4a', '#5a4450'] : ['#c9764a', '#d99060'];
-                [[0.08, 120, 70], [0.3, 170, 95], [0.62, 140, 60], [0.86, 190, 110]].forEach((m, i) => { const x = W * m[0]; s += `<path d="M${x - m[1] / 2 - 30},${horizon + 12} L${x - m[1] / 2},${horizon - m[2]} L${x + m[1] / 2},${horizon - m[2]} L${x + m[1] / 2 + 30},${horizon + 12} Z" fill="${mc[i % 2]}"/><rect x="${x - m[1] / 2}" y="${horizon - m[2]}" width="${m[1]}" height="6" fill="rgba(255,255,255,.15)"/>`; });
+                // Mesetas del desierto: una cadena lejana con bruma y mesetas cercanas con luz y sombra
+                const N = sky.night, far = N ? '#3e3346' : '#e3b48e', farS = N ? '#352b3d' : '#d6a27c';
+                const lit = N ? ['#5a4552', '#4d3b47'] : ['#d98a5a', '#c97a4c'], shd = N ? '#3d2f3a' : '#a85a38', top = N ? '#6a5260' : '#eaa775', strata = N ? 'rgba(0,0,0,.12)' : 'rgba(120,50,25,.18)';
+                const mr = rng(301 + zone);
+                // Cadena lejana
+                let fd = `M0,${horizon + 10}`; for (let x = 0; x <= W + 60; x += 60) { const h = 30 + mr() * 35; fd += ` L${x},${horizon - h} L${x + 30 + mr() * 20},${horizon - h + (mr() < 0.5 ? 0 : 6)}`; }
+                s += `<path d="${fd} L${W},${horizon + 10} Z" fill="${far}" opacity=".75"/><path d="${fd} L${W},${horizon + 10} Z" fill="${farS}" opacity=".25" transform="translate(6,4)"/>`;
+                // Mesetas cercanas
+                [[0.12, 150, 78], [0.47, 120, 112], [0.83, 210, 92]].forEach(([fx, w, h]) => {
+                    const x = W * fx, y0 = horizon + 14, yt = horizon - h, l = x - w / 2, r = x + w / 2, j = () => (mr() - 0.5) * 6;
+                    const body = `M${l - 34},${y0} C${l - 22},${y0 - 18} ${l - 8},${yt + h * 0.45} ${l - 4},${yt + 10} L${l + 2},${yt + 2} L${x - w * 0.15},${yt + j()} L${x + w * 0.2},${yt + 1 + j()} L${r - 2},${yt + 3} L${r + 4},${yt + 12} C${r + 8},${yt + h * 0.45} ${r + 22},${y0 - 18} ${r + 38},${y0} Z`;
+                    const shadow = `M${x + w * 0.18},${yt + 3} L${r - 2},${yt + 3} L${r + 4},${yt + 12} C${r + 8},${yt + h * 0.45} ${r + 22},${y0 - 18} ${r + 38},${y0} L${x + w * 0.05},${y0} C${x + w * 0.12},${y0 - h * 0.4} ${x + w * 0.1},${yt + h * 0.3} ${x + w * 0.18},${yt + 3} Z`;
+                    let st = ''; for (let k = 1; k <= 3; k++) { const yy = yt + h * k * 0.22; st += `<path d="M${l - 4 + k * 3},${yy} Q${x},${yy + 3} ${r + 2 + k * 3},${yy - 1}" stroke="${strata}" stroke-width="2.5" fill="none"/>`; }
+                    s += `<g><path d="${body}" fill="${lit[0]}"/><path d="${shadow}" fill="${shd}" opacity=".55"/>${st}<path d="M${l + 2},${yt + 2} L${x - w * 0.15},${yt} L${x + w * 0.2},${yt + 1} L${r - 2},${yt + 3} L${r - 6},${yt + 7} L${l + 6},${yt + 6} Z" fill="${top}"/>
+                        <path d="M${l - 34},${y0} Q${x},${y0 - 10} ${r + 38},${y0} Z" fill="${N ? '#4a3c44' : '#d9a06e'}" opacity=".6"/></g>`;
+                });
+                s += `<rect x="0" y="${horizon + 8}" width="${W}" height="${groundTop - horizon}" fill="${N ? '#5e4e3e' : '#e2b977'}"/>`;
+                // Bruma de calor en la base
+                if (!N) s += `<rect x="0" y="${horizon - 6}" width="${W}" height="22" fill="rgba(255,236,200,.15)"/>`;
             } else if (biome === 'bosque') {
                 s += mtn(horizon, 60, sky.mount[0], 11 + zone * 7);
                 // Bosque lejano
                 const fr = rng(77 + zone), fc = sky.night ? ['#1f3326', '#24402c'] : ['#3f7a4a', '#4f8f58'];
-                for (let i = 0, x = -20; x < W + 40; i++, x += 26 + fr() * 22) { const h = 50 + fr() * 50; s += `<path d="M${x},${horizon + 14} L${x + 18},${horizon - h} L${x + 36},${horizon + 14} Z" fill="${fc[i % 2]}"/>`; }
+                // Pinos con ramas en pisos, luz de un lado y sombra del otro; la fila de atrás más clara por la distancia
+                const pine = (x, base, h, lit, dark) => { const tiers = 4, w = h * 0.42; let d = '', dd = '';
+                    for (let t = 0; t < tiers; t++) { const ty = base - h * (t / tiers) * 0.85, tw = w * (1 - t / tiers * 0.75), th = h * 0.42, tip = ty - th;
+                        d += `M${x - tw / 2},${ty} L${x - tw * 0.32},${ty - 3} L${x - tw * 0.2},${ty} L${x},${tip} L${x + tw * 0.2},${ty} L${x + tw * 0.32},${ty - 3} L${x + tw / 2},${ty} Z `;
+                        dd += `M${x},${tip} L${x + tw * 0.2},${ty} L${x + tw * 0.32},${ty - 3} L${x + tw / 2},${ty} L${x},${ty - 2} Z `; }
+                    return `<rect x="${x - 1.5}" y="${base - 4}" width="3" height="8" fill="${N2 ? '#2a1d14' : '#5a3d24'}"/><path d="${d}" fill="${lit}"/><path d="${dd}" fill="${dark}" opacity=".6"/>`; };
+                const N2 = sky.night, back = N2 ? ['#22382a', '#1a2c20'] : ['#7fa88a', '#6a9478'], front = N2 ? ['#24402c', '#152a1c'] : ['#3f7d4a', '#2c5e36'];
+                for (let x = -10; x < W + 30; x += 18 + fr() * 16) s += pine(x, horizon + 8, 40 + fr() * 30, back[0], back[1]);
+                for (let x = -20; x < W + 40; x += 28 + fr() * 24) s += pine(x, horizon + 16, 55 + fr() * 50, front[0], front[1]);
             } else s += mtn(horizon, 90 * big, sky.mount[0], 11 + zone * 7) + mtn(horizon + 10, 55 * big, sky.mount[1], 23 + zone * 5);
             if (bg === 'mountains' && !sky.night) s += `<rect x="0" y="${horizon - 40}" width="${W}" height="60" fill="rgba(255,255,255,.25)"/>`;
-            if (bg === 'beach') s += `<rect x="0" y="${horizon - 6}" width="${W}" height="${groundTop - horizon + 26}" fill="url(#gSea)"/>` +
+            if (bg === 'beach' && biome === 'zen') s += `<rect x="0" y="${horizon - 6}" width="${W}" height="${groundTop - horizon + 26}" fill="url(#gSea)"/>` +
                 Array.from({ length: 8 }, (_, i) => `<path d="M${(i * W / 8) + 20},${horizon + 8 + (i % 3) * 7} h40" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round" class="sea-glint"/>`).join('');
 
             if (biome === 'bosque') {
@@ -7446,10 +7520,45 @@
             const at = (fx, fy, sc, inner) => ({ y: fy, html: `<g transform="translate(${W * fx},${groundTop + 20 + fy * (H - groundTop - 40)}) scale(${sc})">${inner}</g>` });
             if (zone === 0) objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', lit)}</g>` });
             if (zone === 1) { objs.push(at(0.3, 0.45, 1.25, zonePond(sky.night))); objs.push(at(0.08, 0.15, 0.85, decoSVG('lantern', lit))); }
-            if (zone === 3) { objs.push(at(0.2, 0.6, 1, `<g><ellipse cx="0" cy="4" rx="84" ry="12" fill="rgba(0,0,0,.18)"/><rect x="-80" y="-26" width="160" height="28" rx="14" fill="#7a5233"/><ellipse cx="80" cy="-12" rx="12" ry="14" fill="#c9a06a" stroke="#7a5233" stroke-width="3"/><circle cx="80" cy="-12" r="5" fill="none" stroke="#a07a45" stroke-width="1.5"/><path d="M-60,-20 h40 M-10,-8 h50" stroke="#5e3f25" stroke-width="2"/><ellipse cx="-30" cy="-26" rx="16" ry="4" fill="#5d8f4e"/></g>`));
-                objs.push(at(0.74, 0.28, 1, `<g>${[[-18, 0, 1], [6, 4, 1.3], [24, -2, 0.9]].map(m => `<g transform="translate(${m[0]},${m[1]}) scale(${m[2]})"><rect x="-4" y="-18" width="8" height="18" rx="3" fill="#f5ecd8"/><path d="M-16,-16 Q0,-36 16,-16 Z" fill="#e2452c"/><circle cx="-6" cy="-22" r="2.5" fill="#fff"/><circle cx="5" cy="-25" r="2" fill="#fff"/></g>`).join('')}</g>`)); }
-            if (zone === 4) { objs.push(at(0.76, 0.34, 1, `<g><ellipse cx="0" cy="4" rx="74" ry="12" fill="rgba(0,0,0,.18)"/><path d="M-66,4 Q-70,-40 -30,-56 Q10,-70 40,-50 Q70,-30 66,4 Z" fill="#b8835a"/><path d="M-40,-40 Q-10,-58 30,-44" stroke="#d9a77a" stroke-width="5" fill="none" stroke-linecap="round"/></g>`));
-                objs.push(at(0.24, 0.68, 1, `<g><ellipse cx="0" cy="0" rx="110" ry="30" fill="${sky.night ? '#1d3550' : '#3fa0c4'}"/><ellipse cx="-20" cy="-6" rx="50" ry="7" fill="rgba(255,255,255,.25)"/><g transform="translate(-95,-8)"><path d="M0,0 Q4,-60 -8,-110" stroke="#8a6a3a" stroke-width="7" fill="none"/>${[0, 1, 2, 3, 4].map(i => `<path d="M-8,-110 q${-40 + i * 20},${-10 + Math.abs(i - 2) * 8} ${-60 + i * 30},${20 + Math.abs(i - 2) * 6}" stroke="#4a9a3a" stroke-width="8" fill="none" stroke-linecap="round"/>`).join('')}</g></g>`)); }
+            if (zone === 3) {
+                const N = sky.night;
+                // Tronco caído: corteza con relieve, corte con anillos, musgo y una rama cortada
+                let bark = ''; const br = rng(17);
+                for (let i = 0; i < 9; i++) { const x = -70 + i * 16 + br() * 6, w = 18 + br() * 22; bark += `<path d="M${x},${-24 + br() * 4} q${w / 2},${2 + br() * 3} ${w},0" stroke="rgba(40,22,10,.45)" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${x + 4},${-6 - br() * 6} q${w / 2},${2} ${w * 0.8},0" stroke="rgba(40,22,10,.35)" stroke-width="1.4" fill="none" stroke-linecap="round"/>`; }
+                objs.push(at(0.2, 0.6, 1, `<g><defs><linearGradient id="logG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${N ? '#5a4030' : '#9a6a42'}"/><stop offset=".45" stop-color="${N ? '#4a3324' : '#7a5233'}"/><stop offset="1" stop-color="${N ? '#2e2016' : '#4e3220'}"/></linearGradient>
+                    <radialGradient id="logEnd"><stop offset="0" stop-color="#e8cc98"/><stop offset=".8" stop-color="#cfa66c"/><stop offset="1" stop-color="#a87c48"/></radialGradient></defs>
+                    <ellipse cx="0" cy="6" rx="90" ry="11" fill="rgba(0,0,0,.25)"/>
+                    <path d="M-78,-30 Q-86,-14 -78,2 L76,2 L76,-30 Z" fill="url(#logG)"/>${bark}
+                    <path d="M-30,-30 q-6,-14 4,-22 l6,4 q-8,6 -2,18 Z" fill="url(#logG)"/><ellipse cx="-24" cy="-50" rx="4" ry="3" fill="#cfa66c" transform="rotate(-30 -24 -50)"/>
+                    <ellipse cx="76" cy="-14" rx="12" ry="16.5" fill="#5e3f25"/><ellipse cx="77" cy="-14" rx="10" ry="14.5" fill="url(#logEnd)"/>
+                    <ellipse cx="77" cy="-14" rx="6.5" ry="9.5" fill="none" stroke="#a87c48" stroke-width="1.1"/><ellipse cx="77" cy="-14" rx="3.5" ry="5" fill="none" stroke="#a87c48" stroke-width="1"/><path d="M77,-14 l7,-8" stroke="#8a6034" stroke-width="1"/>
+                    <path d="M-60,-30 q12,-7 26,-2 q10,-5 18,1 q-20,5 -44,1 Z" fill="${N ? '#2f4a2a' : '#5c9a3e'}"/><path d="M20,-30 q10,-5 22,-1 q-12,4 -22,1 Z" fill="${N ? '#2f4a2a' : '#6aa84a'}"/>
+                    <path d="M-50,-29 q4,-3 8,0 M30,-30 q3,-2 6,0" stroke="${N ? '#3f6a38' : '#8cc46f'}" stroke-width="1.4" fill="none"/>
+                    <g transform="translate(50,2)"><path d="M-2,0 v-7" stroke="#efe2c8" stroke-width="2.6"/><path d="M-7,-6 q5,-6 10,0 Z" fill="#c9884a"/></g><g transform="translate(58,2)"><path d="M0,0 v-5" stroke="#efe2c8" stroke-width="2"/><path d="M-4,-4 q4,-5 8,0 Z" fill="#c9884a"/></g></g>`));
+                // Hongos: sombrero con relieve, láminas por debajo, pie que se afina y lunares irregulares
+                const mush = (x, y, sc, tilt) => `<g transform="translate(${x},${y}) rotate(${tilt}) scale(${sc})"><ellipse cx="0" cy="1" rx="11" ry="3" fill="rgba(0,0,0,.22)"/>
+                    <path d="M-4.5,0 C-5,-8 -3.6,-14 -3,-19 L3,-19 C3.6,-14 5,-8 4.5,0 Z" fill="url(#mStem)"/><path d="M-3.2,-15 q3.2,2 6.4,0" stroke="rgba(150,130,100,.5)" stroke-width="1" fill="none"/>
+                    <path d="M-16,-18 Q-15,-21 -11,-21 L11,-21 Q15,-21 16,-18 Q0,-14 -16,-18 Z" fill="#e8d6b4"/><path d="M-10,-18.5 l-1,-2 M-5,-18 l-.5,-2.6 M0,-17.8 v-2.8 M5,-18 l.5,-2.6 M10,-18.5 l1,-2" stroke="#c9b28c" stroke-width=".7"/>
+                    <path d="M-16.5,-18.5 C-17,-30 -9,-36 0,-36 C9,-36 17,-30 16.5,-18.5 Q0,-22 -16.5,-18.5 Z" fill="url(#mCap)"/>
+                    <ellipse cx="-7" cy="-29" rx="2.6" ry="2" fill="#fff8ee"/><ellipse cx="2" cy="-32.5" rx="2" ry="1.6" fill="#fff8ee"/><ellipse cx="9" cy="-26" rx="2.2" ry="1.7" fill="#fff8ee"/><ellipse cx="-11" cy="-23" rx="1.5" ry="1.2" fill="#fff8ee"/><ellipse cx="4" cy="-25" rx="1.3" ry="1" fill="#fff8ee"/>
+                    <path d="M-10,-31 Q-4,-35 3,-35" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+                const gt2 = (x, y) => `<path d="M${x},${y} q-3,-7 -7,-9 M${x},${y} q0,-8 2,-12 M${x},${y} q3,-6 8,-8" stroke="${N ? '#2f4a2a' : '#4e8a42'}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+                objs.push(at(0.74, 0.28, 1, `<g><defs><radialGradient id="mCap" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="${N ? '#a8443a' : '#ff6b4f'}"/><stop offset=".6" stop-color="${N ? '#7a2a24' : '#d93a26'}"/><stop offset="1" stop-color="${N ? '#4a1814' : '#9a2216'}"/></radialGradient>
+                    <linearGradient id="mStem" x1="0" x2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#efe2c8"/><stop offset="1" stop-color="#cdbb98"/></linearGradient></defs>
+                    ${mush(-30, 2, 1.45, -6)}${mush(36, -2, 1.1, 8)}${mush(4, 6, 1.9, 0)}${gt2(-34, 4)}${gt2(36, 4)}${gt2(14, 8)}</g>`)); }
+            if (zone === 4) {
+                const N = sky.night;
+                objs.push(at(0.76, 0.34, 1, `<g><ellipse cx="0" cy="4" rx="74" ry="12" fill="rgba(0,0,0,.2)"/><path d="M-66,4 Q-72,-34 -38,-54 Q-6,-72 34,-56 Q70,-38 66,4 Z" fill="${N ? '#5a4234' : '#b8835a'}"/><path d="M8,-62 Q52,-48 66,4 L20,4 Q30,-30 8,-62 Z" fill="${N ? '#4a362a' : '#9c6a44'}" opacity=".8"/><path d="M-50,-30 Q-30,-56 0,-58" stroke="${N ? '#6e5444' : '#dcae82'}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M-44,-6 q10,-16 4,-30 M24,-46 q6,8 4,16" stroke="rgba(60,35,20,.22)" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`));
+                const tuft = (x, y, sc) => `<g transform="translate(${x},${y}) scale(${sc})"><path d="M0,0 q-6,-12 -12,-16 M0,0 q-1,-14 2,-20 M0,0 q5,-10 12,-14 M0,0 q-3,-9 -6,-18" stroke="${N ? '#2f4a2a' : '#5f9a3e'}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+                objs.push(at(0.24, 0.68, 1, `<g><defs><radialGradient id="oasisW" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="${N ? '#2a4a6a' : '#6fd0e6'}"/><stop offset="1" stop-color="${N ? '#16304a' : '#2c8fb5'}"/></radialGradient>
+                    <linearGradient id="palmT" x1="0" x2="1"><stop offset="0" stop-color="#a07c4c"/><stop offset=".6" stop-color="#8a6a3c"/><stop offset="1" stop-color="#6b5030"/></linearGradient>
+                    <linearGradient id="palmL" x1="0" x2="1"><stop offset="0" stop-color="${N ? '#2a5228' : '#3f8f36'}"/><stop offset="1" stop-color="${N ? '#3a6a32' : '#7cc254'}"/></linearGradient></defs>
+                    <ellipse cx="0" cy="2" rx="122" ry="36" fill="${N ? '#5e4e3e' : '#cfa86a'}"/><ellipse cx="0" cy="0" rx="112" ry="30" fill="url(#oasisW)"/>
+                    <ellipse cx="-24" cy="-8" rx="46" ry="6" fill="rgba(255,255,255,.28)"/><ellipse cx="34" cy="8" rx="22" ry="3" fill="rgba(255,255,255,.18)"/>
+                    ${tuft(-108, 6, 1)}${tuft(-80, -26, 0.8)}${tuft(96, -16, 0.9)}${tuft(112, 10, 1.1)}${tuft(60, 30, 0.8)}
+                    <g transform="translate(-92,-14)"><ellipse cx="4" cy="4" rx="20" ry="5" fill="rgba(0,0,0,.18)"/>
+                        <g transform="rotate(8)"><path d="M-6,0 C-6,-40 -2,-80 6,-112 L14,-112 C8,-80 6,-40 6,0 Z" fill="url(#palmT)"/><path d="M-4.4,-13 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/><path d="M-4.3,-26 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/><path d="M-4.2,-39 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/><path d="M-4.1,-52 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/><path d="M-4.0,-65 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/><path d="M-3.9,-78 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/><path d="M-3.8,-91 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/><path d="M-3.7,-104 q5,3 10,0" stroke="#6b4e2a" stroke-width="1.6" fill="none"/></g>
+                        <g transform="translate(22,-110)"><g transform="scale(-1,1) rotate(-60)"><path d="M0,-2 Q23.400000000000002,-15.6 52,16.64 Q26.0,-1.04 0,5 Z" fill="url(#palmL)"/><path d="M15.6,-10.3 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M23.4,-10.5 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M31.2,-7.5 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M39.0,-1.2 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M45.8,7.0 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q23.400000000000002,-11.44 52,16.64" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="scale(-1,1) rotate(-30)"><path d="M0,-2 Q31.5,-21.0 70,22.400000000000002 Q35.0,-1.4000000000000001 0,5 Z" fill="url(#palmL)"/><path d="M21.0,-13.9 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M31.5,-14.2 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M42.0,-10.1 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M52.5,-1.6 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M61.6,9.4 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q31.5,-15.4 70,22.400000000000002" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="scale(-1,1) rotate(0)"><path d="M0,-2 Q33.300000000000004,-22.2 74,23.68 Q37.0,-1.48 0,5 Z" fill="url(#palmL)"/><path d="M22.2,-14.7 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M33.3,-15.0 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M44.4,-10.7 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M55.5,-1.7 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M65.1,9.9 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q33.300000000000004,-16.28 74,23.68" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="scale(-1,1) rotate(25)"><path d="M0,-2 Q27.0,-18.0 60,19.2 Q30.0,-1.2 0,5 Z" fill="url(#palmL)"/><path d="M18.0,-11.9 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M27.0,-12.2 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M36.0,-8.6 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M45.0,-1.4 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M52.8,8.0 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q27.0,-13.2 60,19.2" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="rotate(-60)"><path d="M0,-2 Q23.400000000000002,-15.6 52,16.64 Q26.0,-1.04 0,5 Z" fill="url(#palmL)"/><path d="M15.6,-10.3 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M23.4,-10.5 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M31.2,-7.5 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M39.0,-1.2 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M45.8,7.0 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q23.400000000000002,-11.44 52,16.64" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="rotate(-30)"><path d="M0,-2 Q31.5,-21.0 70,22.400000000000002 Q35.0,-1.4000000000000001 0,5 Z" fill="url(#palmL)"/><path d="M21.0,-13.9 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M31.5,-14.2 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M42.0,-10.1 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M52.5,-1.6 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M61.6,9.4 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q31.5,-15.4 70,22.400000000000002" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="rotate(0)"><path d="M0,-2 Q33.300000000000004,-22.2 74,23.68 Q37.0,-1.48 0,5 Z" fill="url(#palmL)"/><path d="M22.2,-14.7 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M33.3,-15.0 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M44.4,-10.7 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M55.5,-1.7 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M65.1,9.9 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q33.300000000000004,-16.28 74,23.68" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="rotate(25)"><path d="M0,-2 Q27.0,-18.0 60,19.2 Q30.0,-1.2 0,5 Z" fill="url(#palmL)"/><path d="M18.0,-11.9 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M27.0,-12.2 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M36.0,-8.6 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M45.0,-1.4 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M52.8,8.0 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q27.0,-13.2 60,19.2" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><g transform="rotate(-80)"><path d="M0,-2 Q20.7,-13.799999999999999 46,14.72 Q23.0,-0.92 0,5 Z" fill="url(#palmL)"/><path d="M13.8,-9.1 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M20.7,-9.3 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M27.6,-6.6 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M34.5,-1.0 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M40.5,6.2 l4,7" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M0,1 Q20.7,-10.12 46,14.72" stroke="#2f6e2a" stroke-width="1.3" fill="none"/></g><circle cx="-3" cy="6" r="4.5" fill="#6b4a26"/><circle cx="4" cy="8" r="4.5" fill="#5a3c1e"/><circle cx="0" cy="11" r="4" fill="#7a5530"/></g></g></g>`)); }
             if (zone === 2) { objs.push(at(0.5, 0.05, 1.4, zoneTorii())); objs.push(at(0.78, 0.6, 1.1, zoneBench())); objs.push(at(0.5, 0.42, 1.3, zoneIncense())); objs.push(at(0.22, 0.2, 0.85, decoSVG('lantern', lit))); objs.push(at(0.78, 0.2, 0.85, decoSVG('lantern', lit))); }
             placedDecos(zone).forEach(d => {
                 if (window._placingDeco === d.id) return;
@@ -7490,6 +7599,7 @@
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
             // Pájaros de día / luciérnagas de noche
             if (!sky.night && wx.dark < 0.5) s += `<g pointer-events="none">${[0, 1, 2].map(i => `<g class="bird" style="--by:${70 + i * 28}px; --bd:${22 + i * 7}s; --bdl:${-i * 6}s"><path d="M-9,0 Q-4,-6 0,0 Q4,-6 9,0" stroke="#2b3340" stroke-width="2" fill="none" class="wing"/></g>`).join('')}</g>`;
+            if (!sky.night && !wx.rain && !wx.snow) s += gardenInsects(W, H, groundTop, zone);
             if (sky.night && !wx.rain) { const fr = rng(99 + zone); s += `<g pointer-events="none">${Array.from({ length: 14 }, () => `<circle class="firefly" cx="${fr() * W}" cy="${groundTop + 10 + fr() * (H - groundTop - 30)}" r="2.6" fill="#f6ff9a" style="--fd:${(3 + fr() * 4).toFixed(1)}s; --fdl:${(-fr() * 5).toFixed(1)}s"/>`).join('')}</g>`; }
             // Lluvia o nieve según el clima real del lugar
             if (wx.rain || wx.snow) {
@@ -7510,6 +7620,7 @@
                         <span class="zen-chip">🪙 ${coins}</span>
                         <span class="zen-chip">${ZONE_NAMES[zone]} · ${zoneCount(zone)} / ${MAX_TREES}</span>
                         <span class="zen-chip">${sky.label}</span>
+                        ${zoneOwned(zone) ? (+(gardenData().defaultZone || 0) === zone ? `<span class="zen-chip zen-pin on" title="Se abre esta pantalla al entrar">📌 Inicio</span>` : `<button class="zen-chip zen-pin" onclick="setDefaultZone()" title="Abrir esta pantalla al entrar al jardín">📌 Fijar como inicio</button>`) : ''}
                     </div>
                     <button class="zen-arrow left" ${zone === 0 ? 'disabled' : ''} onclick="changeGardenZone(-1)" aria-label="Zona anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
                     <button class="zen-arrow right" ${zone === ZONE_NAMES.length - 1 ? 'disabled' : ''} onclick="changeGardenZone(1)" aria-label="Zona siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -7519,8 +7630,8 @@
                         ? `<div class="zen-banner">Tocá el suelo donde quieras poner: ${(STORE_ITEMS.decoraciones.find(x => x.id === window._placingDeco) || {}).name || ''} <button onclick="cancelPlaceDeco()">Cancelar</button></div>`
                         : isPlanting
                         ? `<div class="zen-banner">Tocá la arena para plantar tu ${plantName} <button onclick="cancelPlanting()">Cancelar</button></div>`
-                        : (window._plantSheet ? '' : `<button class="zen-plant-btn" onclick="togglePlantSheet(true)">🌱 Plantar</button>`)}
-                    ${(zoneOwned(zone) && !zoneCount(zone) && !isPlanting && !window._plantSheet) ? `<div class="zen-empty">${zone === 0 ? 'Tu jardín está vacío.' : 'Esta parte del jardín está vacía.'}<br>Tocá "Plantar" para sembrar con las monedas que ganás cumpliendo hábitos.</div>` : ''}
+                        : (window._plantSheet ? '' : `<button class="zen-plant-btn" onclick="togglePlantSheet(true)">🎒 Inventario</button>`)}
+                    ${(zoneOwned(zone) && !zoneCount(zone) && !isPlanting && !window._plantSheet) ? `<div class="zen-empty">${zone === 0 ? 'Tu jardín está vacío.' : 'Esta parte del jardín está vacía.'}<br>Abrí el Inventario para plantar con las monedas que ganás cumpliendo hábitos.</div>` : ''}
                     ${window._plantSheet && !isPlanting ? plantSheetHTML(coins, zone) : ''}
                 </div>`;
             if (zone === 1) startKoiLoop();
@@ -7541,6 +7652,8 @@
                 saveData(); renderJardin(); showToast(`🎉 ¡${ZONE_NAMES[z]} desbloqueado!`);
             });
         }
+        function openJardinDefault() { const z = +(gardenData().defaultZone || 0); window._gardenZone = zoneOwned(z) ? z : 0; openSection('jardin'); }
+        function setDefaultZone() { const g = gardenData(), z = gardenZone(); g.defaultZone = z; saveData(); renderJardin(); showToast(`📌 ${ZONE_NAMES[z]} se abrirá al entrar al jardín`); }
         function gardenZone() { const z = window._gardenZone || 0; return Math.max(0, Math.min(ZONE_NAMES.length - 1, z)); }
         function zoneCount(z) { return gardenData().trees.filter(t => (t.zone || 0) === z).length; }
         function changeGardenZone(d) {
@@ -7554,16 +7667,30 @@
             const full = zoneCount(zone) >= MAX_TREES;
             return `<div class="zen-sheet-bg" onclick="togglePlantSheet(false)"></div>
                 <div class="zen-sheet">
-                    <div class="zen-sheet-head"><b>¿Qué querés plantar?</b><button onclick="togglePlantSheet(false)" aria-label="Cerrar">✕</button></div>
+                    <div class="zen-sheet-head"><b>🎒 Inventario</b><button onclick="togglePlantSheet(false)" aria-label="Cerrar">✕</button></div>
+                    <div class="inv-tabs"><button class="${window._invTab !== 'obj' ? 'on' : ''}" onclick="window._invTab='plant'; renderJardin()">🌱 Plantar</button><button class="${window._invTab === 'obj' ? 'on' : ''}" onclick="window._invTab='obj'; renderJardin()">🪑 Mis objetos</button></div>
+                    ${window._invTab === 'obj' ? invObjectsHTML(zone) : `
                     ${full ? `<div class="zen-sheet-full">Esta parte está llena. Usá las flechas para ir a otra parte del jardín.</div>` : ''}
                     <div class="zen-seeds">${STORE_ITEMS.semillas.map(it => {
                         const fits = treeFits(it.id, zone), can = !full && fits && coins >= it.price;
                         return `<button class="zen-seed ${can ? '' : 'off'}" ${can ? `onclick="startPlanting('${it.id}', ${it.price})"` : 'disabled'}>
                             <div class="zen-seed-ico">${treeIcon(it.id, 70, 54)}</div><div class="zen-seed-name">${it.name}</div><div class="zen-seed-price">${fits ? '🪙 ' + it.price : (it.id === 'cactus' ? 'Solo en Desierto' : 'No crece acá')}</div></button>`;
-                    }).join('')}</div>
-                    <button class="zen-sheet-link" onclick="window._storeTab='decoraciones'; openSection('tienda')">Decoraciones y fondos en la Tienda ›</button>
+                    }).join('')}</div>`}
+                    <button class="zen-sheet-link" onclick="window._storeTab='decoraciones'; openSection('tienda')">Comprar más objetos en la Tienda ›</button>
                 </div>`;
         }
+        // Objetos comprados: dónde está cada uno, y botones para ponerlo en esta pantalla o guardarlo
+        function invObjectsHTML(zone) {
+            const own = (gardenData().ownedDecos || []).filter(id => DECO_DEF[id]);
+            if (!own.length) return `<div class="inv-empty">Todavía no compraste objetos. En la Tienda hay bancos, fuentes, flores y más.</div>`;
+            return `<div class="inv-list">${own.map(id => {
+                const it = (STORE_ITEMS.decoraciones || []).find(x => x.id === id) || { name: id }, pl = decoPlace(id), here = pl.zone === zone, saved = pl.zone < 0;
+                return `<div class="inv-item"><svg class="inv-ico" viewBox="-80 -110 160 125">${decoSVG(id, false)}</svg>
+                    <div class="inv-txt"><b>${it.name}</b><span>${saved ? 'Guardado' : here ? 'En esta pantalla' : 'En ' + ZONE_NAMES[pl.zone]}</span></div>
+                    <div class="inv-btns"><button class="inv-b main" onclick="startPlaceDeco('${id}')">${here ? '📍 Mover' : '📍 Poner acá'}</button>${saved ? '' : `<button class="inv-b" onclick="storeDeco('${id}')" title="Guardar en el inventario">📦</button>`}</div></div>`;
+            }).join('')}</div>`;
+        }
+        function storeDeco(id) { const g = gardenData(); g.decoPlace = g.decoPlace || {}; g.decoPlace[id] = Object.assign({}, decoPlace(id), { zone: -1 }); saveData(); renderJardin(); showToast('📦 Guardado en el inventario'); }
         function startPlanting(type, price) {
             window._plantSheet = false;
             window._plantingType = type; window._plantingPrice = price; window._plantingIsAdmin = false;
@@ -7913,7 +8040,7 @@
                     <div class="store-tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="window._storeTab='${t[0]}'; renderTienda();">${t[1]}</button>`).join('')}</div>
                     ${tab === 'semillas' ? `<div class="store-slot"><span>Árboles en el jardín</span><b>${n} / ${CAP}</b></div>` : ''}
                     <div class="store-list" style="display:flex;flex-direction:column;gap:9px;">${itemsHTML}</div>
-                    <button class="secondary-btn" style="border:0.5px solid var(--border-color); background:var(--bg-surface);" onclick="openSection('jardin')">Ver mi jardín</button>
+                    <button class="secondary-btn" style="border:0.5px solid var(--border-color); background:var(--bg-surface);" onclick="openJardinDefault()">Ver mi jardín</button>
                 </div>`;
         }
         function buyStoreItem(category, itemId, price) {
