@@ -1628,9 +1628,9 @@
         .pet-tap { cursor: pointer; }
         .garden-tree.shake > *:not(rect) { animation: treeShake .35s ease-in-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
         @keyframes treeShake { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-        #gCrit.happy .crit-hop { animation: critHappy .4s ease-in-out 4; }
+        #gCrit.happy .crit-hop { animation: critHappy .45s cubic-bezier(.3,.7,.4,1) 3; transform-box: fill-box; transform-origin: 50% 100%; }
         #gCrit.happy .cr-tail { animation-duration: .15s !important; }
-        @keyframes critHappy { 50% { transform: translateY(-6px); } }
+        @keyframes critHappy { 0%,100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.1, .88); } 50% { transform: translateY(-16px) scale(.95, 1.06); } 85% { transform: translateY(0) scale(1.08, .92); } }
         .crit-heart { animation: petAct 1.6s ease-out forwards; }
     </style>
     <style id="tw-utilities">
@@ -2106,12 +2106,38 @@
                 Object.keys(pm).forEach(m => { merged.pagosMonthly[m] = Object.assign({}, merged.pagosMonthly[m] || {}, pm[m]); });
             });
             merged.settings = Object.assign({}, older.settings || {}, newer.settings || {});
+            if ((local.settings && local.settings.garden) || (cloud.settings && cloud.settings.garden)) merged.settings.garden = mergeGarden((local.settings || {}).garden, (cloud.settings || {}).garden, localIsNewer);
             merged.deletedIds = [...deleted];
             merged._ts = Math.max(localTs, cloudTs);
             if (!merged.categories.length) merged.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
             return merged;
         }
 
+        // El jardín se combina árbol por árbol: nunca se achica un árbol ni se pierde algo comprado,
+        // aunque un dispositivo viejo guarde datos atrasados
+        function mergeGarden(a, b, aIsNewer) {
+            if (!a) return b; if (!b) return a;
+            const newer = aIsNewer ? a : b, older = aIsNewer ? b : a;
+            const out = Object.assign({}, older, newer);
+            const removed = new Set([...(a.removedTrees || []), ...(b.removedTrees || [])]);
+            const key = t => t.id || `${t.type}_${t.zone || 0}_${Math.round(t.x || 0)}_${Math.round((t.y || 0) * 100)}`;
+            const map = new Map();
+            [older.trees || [], newer.trees || []].forEach((list, isNew) => list.forEach(t => {
+                const k = key(t); if (removed.has(k)) return;
+                const prev = map.get(k);
+                if (!prev) { map.set(k, Object.assign({}, t, { id: k })); return; }
+                const m = Object.assign({}, prev, isNew ? t : {}, { id: k });
+                m.growth = Math.max(prev.growth || 0, t.growth || 0);
+                if ((t.lastWaterCheck || 0) > (prev.lastWaterCheck || 0)) { m.water = t.water; m.lastWaterCheck = t.lastWaterCheck; } else { m.water = prev.water; m.lastWaterCheck = prev.lastWaterCheck; }
+                m.lastTimeGrow = Math.max(prev.lastTimeGrow || 0, t.lastTimeGrow || 0) || undefined;
+                map.set(k, m);
+            }));
+            out.trees = [...map.values()];
+            out.removedTrees = [...removed].slice(-200);
+            ['ownedDecos', 'ownedBgs', 'ownedPets', 'ownedZones'].forEach(f => { const u = [...new Set([...(a[f] || []), ...(b[f] || [])])]; if (u.length) out[f] = u; });
+            out.perfectWeeks = Math.max(a.perfectWeeks || 0, b.perfectWeeks || 0);
+            return out;
+        }
         function uploadState(force) {
             if (!currentUser || !db || !cloudReady) return;
             const stateStr = JSON.stringify(state);
@@ -3594,7 +3620,12 @@
             let exprT = null;
             const face = (ex, ms) => { body.innerHTML = petSVG(P, 70, ex).replace('<svg ', '<svg x="-35" y="-64" '); clearTimeout(exprT); if (ex) exprT = setTimeout(() => face(null), ms || 2500); };
             let sayT = null;
-            const say = (txt, extra, ms) => { bub.innerHTML = `<g class="pet-act" style="--pa:${(ms || 1800) / 1000}s"><text x="0" y="-78" font-size="30" text-anchor="middle">${txt}</text>${extra || ''}</g>`; clearTimeout(sayT); sayT = setTimeout(() => { if (bub) bub.innerHTML = ''; }, ms || 1800); };
+            // Globito con emoji: aparece con un "pop", flota suave y se desvanece (animado a mano para que no se trabe)
+            const say = (txt, extra, ms) => {
+                bub.innerHTML = `<g id="bubIn"><circle cx="0" cy="-90" r="17" fill="rgba(255,255,255,.92)"/><path d="M-6,-76 L-1,-68 L4,-75 Z" fill="rgba(255,255,255,.92)"/><text x="0" y="-89" font-size="20" text-anchor="middle" dominant-baseline="central">${txt}</text></g>${extra || ''}`;
+                pet.bub = { start: performance.now(), ms: ms || 1800 };
+                clearTimeout(sayT); sayT = setTimeout(() => { if (bub) bub.innerHTML = ''; pet.bub = null; }, ms || 1800);
+            };
             const showCare = k => say(k === 'agua' ? '🚿' : '🧪', k === 'agua' ? [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${(pet.dir > 0 ? 34 : -34) + i * 5 * pet.dir}" cy="-50" r="3" fill="#4fb3ff" style="--dd:${i * 0.15}s"/>`).join('') : '<text x="0" y="-108" font-size="16" text-anchor="middle" class="pet-plus">+</text>', 6000);
             const outside = t => { (window._gObs || []).forEach(o => { const ex = (t.x - o.x) / o.rx, ey = (t.y - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1.15) { const k = q > 0.001 ? q : 1, ux = q > 0.001 ? ex / k : 1, uy = q > 0.001 ? ey / k : 0.4; t.x = o.x + ux * o.rx * 1.25; t.y = o.y + Math.max(0.2, uy) * o.ry * 1.6; } }); t.y = Math.min(gy(1), Math.max(gy(0.02), t.y)); return t; };
             const pick = () => { pick0(); const t = pet.target; if (t && t.leave === undefined && !t.then && !t.activity && !['banco', 'casita', 'tronco'].includes(t.act)) outside(t); else if (t && t.then) outside(t); };
@@ -3731,6 +3762,16 @@
                 // Se dibuja detrás de lo que está más adelante y delante de lo que está atrás
                 if (frame % 8 === 0) { const svg = el.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > f) { before = o; break; } if (before ? el.nextSibling !== before : el !== svg.lastElementChild) svg.insertBefore(el, before); }
                 const big = pet.bigUntil && Date.now() < pet.bigUntil ? 1.75 : 1; pet.bigS = (pet.bigS || 1) + (big - (pet.bigS || 1)) * 0.12;
+                if (pet.bub) {
+                    const bi = document.getElementById('bubIn');
+                    if (bi) {
+                        const tt = (performance.now() - pet.bub.start) / pet.bub.ms, a = Math.min(1, tt / 0.12);
+                        const pop = a < 1 ? 1 + 0.25 * Math.sin(a * Math.PI) * (1 - a) + (a - 1) * 0.6 * (1 - a) : 1;
+                        const sc2 = Math.max(0.01, a < 1 ? a * pop : 1), fade = tt > 0.85 ? Math.max(0, 1 - (tt - 0.85) / 0.15) : 1;
+                        bi.setAttribute('transform', `translate(0,${(Math.sin(tt * 6) * 2 - 0).toFixed(1)}) translate(0,-80) scale(${sc2.toFixed(3)}) translate(0,80)`);
+                        bi.setAttribute('opacity', fade.toFixed(2));
+                    }
+                }
                 const dancing = pet.dance && frame - pet.dance < 170, tapped = pet.tapAt && frame - pet.tapAt < 24;
                 const sc = (0.62 + f * 0.55) * 1.7 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : dancing ? Math.abs(Math.sin(frame / 7)) * 9 : tapped ? Math.sin((frame - pet.tapAt) / 24 * Math.PI) * 14 : 0;
                 el.style.opacity = pet.hidden ? '0' : '';
@@ -7248,7 +7289,19 @@
                 s += `<circle cx="${sp.x}" cy="${sp.y}" r="95" fill="url(#gSun)"/><circle cx="${sp.x}" cy="${sp.y}" r="30" fill="${sky.sun}"/>`;
             } else {
                 const mp = arc(Math.max(0, Math.min(1, skyInfo.moonT)));
-                s += `<circle cx="${mp.x}" cy="${mp.y}" r="80" fill="rgba(220,228,255,.12)"/><circle cx="${mp.x}" cy="${mp.y}" r="22" fill="#e8ecff"/><circle cx="${mp.x + 9}" cy="${mp.y - 6}" r="19" fill="${sky.top}" opacity=".9"/>`;
+                // Fase real de la luna (ciclo de 29,5 días desde una luna nueva conocida)
+                const ph = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.53 + 29.53) % 29.53 / 29.53;
+                const R = 24, k = Math.cos(ph * 2 * Math.PI), wane = ph > 0.5;
+                const lit = ph < 0.03 || ph > 0.97 ? '' : `M0,${-R} A${R},${R} 0 0,${wane ? 0 : 1} 0,${R} A${Math.abs(k * R).toFixed(1)},${R} 0 0,${(k > 0) !== wane ? 1 : 0} 0,${-R} Z`;
+                s += `<defs><radialGradient id="gMoonGlow"><stop offset="0" stop-color="rgba(220,230,255,.32)"/><stop offset=".35" stop-color="rgba(200,215,255,.12)"/><stop offset="1" stop-color="rgba(200,215,255,0)"/></radialGradient>
+                    <clipPath id="moonClip"><circle r="${R}"/></clipPath></defs>
+                    <circle cx="${mp.x}" cy="${mp.y}" r="${R * 4}" fill="url(#gMoonGlow)"/>
+                    <g transform="translate(${mp.x.toFixed(1)},${mp.y.toFixed(1)})">
+                        <circle r="${R}" fill="#3b4566" opacity=".55"/>
+                        <g clip-path="url(#moonClip)"><path d="${lit}" fill="#eef1ff"/>
+                            <circle cx="-7" cy="-6" r="5" fill="#d9deef" opacity=".7"/><circle cx="8" cy="7" r="3.5" fill="#d9deef" opacity=".7"/><circle cx="4" cy="-12" r="2.2" fill="#d9deef" opacity=".7"/><circle cx="-10" cy="10" r="2.6" fill="#d9deef" opacity=".6"/></g>
+                        <circle r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+                    </g>`;
             }
             // Nubes (más y más grises si está nublado o llueve)
             {
@@ -7676,6 +7729,7 @@
         }
         function removeTree(idx) {
             const g = gardenData(); if (!g.trees[idx]) return;
+            const rt = g.trees[idx]; if (rt) { if (!rt.id) rt.id = `${rt.type}_${rt.zone || 0}_${Math.round(rt.x || 0)}_${Math.round((rt.y || 0) * 100)}`; g.removedTrees = [...(g.removedTrees || []), rt.id]; }
             g.trees.splice(idx, 1); gardenSelected = -1;
             saveData(); renderJardinIfOpen();
         }
