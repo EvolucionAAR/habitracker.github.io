@@ -1628,7 +1628,7 @@
         .pet-tap { cursor: pointer; }
         .garden-tree.shake > *:not(rect) { animation: treeShake .35s ease-in-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
         @keyframes treeShake { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-        #gCrit.happy #gCritBody { animation: critHappy .4s ease-in-out 4; transform-box: fill-box; transform-origin: 50% 100%; }
+        #gCrit.happy .crit-hop { animation: critHappy .4s ease-in-out 4; }
         #gCrit.happy .cr-tail { animation-duration: .15s !important; }
         @keyframes critHappy { 50% { transform: translateY(-6px); } }
         .crit-heart { animation: petAct 1.6s ease-out forwards; }
@@ -7358,7 +7358,7 @@
                 s += `<g id="gBall" class="ball-tap" onclick="event.stopPropagation(); playBall()" transform="translate(${(W * bp.fx).toFixed(1)},${(groundTop + 20 + bp.fy * (H - groundTop - 40)).toFixed(1)}) scale(${(0.62 + bp.fy * 0.55).toFixed(2)})">${decoSVG('pelota')}</g>`;
                 window._gSpots.push({ x: W * bp.fx, y: groundTop + 20 + bp.fy * (H - groundTop - 40), kind: 'pelota' });
             }
-            if (g.companion) s += `<g id="gCrit" class="crit-${g.companion} pet-tap" onclick="event.stopPropagation(); critTap()"><rect x="-22" y="-36" width="44" height="40" fill="transparent"/><g id="gCritBody">${critterSVG(g.companion)}</g></g>`;
+            if (g.companion) s += `<g id="gCrit" class="crit-${g.companion} pet-tap" onclick="event.stopPropagation(); critTap()"><rect x="-22" y="-36" width="44" height="40" fill="transparent"/><g id="gCritBody"><g class="crit-hop">${critterSVG(g.companion)}</g></g></g>`;
             const pcol = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][petState().stage], pfoot = hexMix(pcol, '#000000', 0.18);
             s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
