@@ -3518,7 +3518,7 @@
         // ======== Compañeros de los Chulis ========
         function critterSVG(id) {
             const leg = (cls, x, y, len, w, col) => `<g class="cr-leg ${cls}"><path d="M${x},${y} v${len}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/></g>`;
-            if (id === 'pollito') return `<ellipse cx="0" cy="2" rx="12" ry="3" fill="rgba(0,0,0,.2)"/>${leg('a', -4, -6, 6, 2.2, '#f39c12')}${leg('b', 4, -6, 6, 2.2, '#f39c12')}<g class="cr-body"><circle cx="0" cy="-14" r="11" fill="#ffd93b"/><circle cx="4" cy="-17" r="1.8" fill="#222"/><path d="M10,-15 l6,2 l-6,2z" fill="#f39c12"/><g class="cr-wing"><path d="M-8,-14 q-7,-1 -6,6 q4,-1 6,-6" fill="#f1c40f"/></g></g>`;
+            if (id === 'pollito') return `<defs><radialGradient id="polG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6c4"/><stop offset=".55" stop-color="#ffd84a"/><stop offset="1" stop-color="#e9a917"/></radialGradient><radialGradient id="polH" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff8d2"/><stop offset=".6" stop-color="#ffdc55"/><stop offset="1" stop-color="#ecb220"/></radialGradient></defs><ellipse cx="0" cy="2" rx="12" ry="2.6" fill="rgba(0,0,0,.22)"/>${leg('a', -3.5, -4, 3.5, 1.6, '#e8891a')}${leg('b', 3.5, -4, 3.5, 1.6, '#e8891a')}<g class="cr-leg a"><path d="M-3.5,-.5 l-2.6,1.8 M-3.5,-.5 l.6,2.4 M-3.5,-.5 l3.2,1.4" stroke="#e8891a" stroke-width="1.3" stroke-linecap="round" fill="none"/></g><g class="cr-leg b"><path d="M3.5,-.5 l-2.6,1.8 M3.5,-.5 l.6,2.4 M3.5,-.5 l3.2,1.4" stroke="#e8891a" stroke-width="1.3" stroke-linecap="round" fill="none"/></g><g class="cr-body"><ellipse cx="-1" cy="-11" rx="11.3" ry="9.8" fill="none" stroke="#f0bd2c" stroke-width="2.2" stroke-dasharray=".1 2.1" stroke-linecap="round"/><ellipse cx="-1" cy="-11" rx="11" ry="9.5" fill="url(#polG)"/><path d="M-12,-11 l-4,-1.5 l3,3 l-3.5,1 l4,1" fill="#f2c232"/><g class="cr-wing"><path d="M-7,-15 q-6,2 -5,9 q5,0 8,-5 z" fill="#f3c534"/><path d="M-9,-12 q0,3 -1,5 M-6.5,-12.5 q0,3 -1,5" stroke="#d99d14" stroke-width=".7" fill="none"/></g><circle cx="6" cy="-21" r="7.8" fill="none" stroke="#f2c53a" stroke-width="2" stroke-dasharray=".1 2" stroke-linecap="round"/><circle cx="6" cy="-21" r="7.5" fill="url(#polH)"/><path d="M4,-28 q1,-4 3,-1 q1,-4 2.5,0" stroke="#f2c232" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="8.5" cy="-22.5" r="1.9" fill="#1b1208"/><circle cx="9.1" cy="-23.2" r=".7" fill="#fff"/><circle cx="8" cy="-18.6" r="1.6" fill="#ffab8a" opacity=".55"/><path d="M12.5,-22 l4.2,1.3 l-4.2,1 z" fill="#f39c12"/><path d="M12.5,-20 l3.6,.4 l-3.6,1 z" fill="#d9800c"/></g>`;
             if (id === 'tortuga') return `<ellipse cx="0" cy="2" rx="18" ry="3.5" fill="rgba(0,0,0,.2)"/>${leg('a', -10, -4, 4, 6, '#7cb860')}${leg('b', 9, -4, 4, 6, '#7cb860')}<g class="cr-body"><g class="cr-head"><circle cx="18" cy="-8" r="6" fill="#7cb860"/><circle cx="20" cy="-9" r="1.4" fill="#222"/></g><path d="M-16,-4 Q-14,-22 0,-22 Q14,-22 16,-4 Z" fill="#5e8c3a"/><path d="M-8,-8 l4,-8 l8,0 l4,8 Z" fill="#79a94e"/></g>`;
             if (id === 'conejo') return `<ellipse cx="0" cy="2" rx="13" ry="3" fill="rgba(0,0,0,.2)"/>${leg('a', -6, -4, 4, 5, '#e8e3db')}${leg('b', 6, -4, 4, 5, '#e8e3db')}<g class="cr-body"><ellipse cx="0" cy="-10" rx="11" ry="10" fill="#f4f1ec"/><circle cx="7" cy="-18" r="7" fill="#f4f1ec"/><g class="cr-ear"><ellipse cx="5" cy="-32" rx="2.6" ry="9" fill="#f4f1ec"/><ellipse cx="10" cy="-31" rx="2.6" ry="9" fill="#f4f1ec"/><ellipse cx="10" cy="-31" rx="1.2" ry="6" fill="#ffb3c6"/></g><circle cx="9" cy="-19" r="1.4" fill="#222"/><circle cx="-11" cy="-8" r="3.5" fill="#fff"/></g>`;
             if (id === 'gatito') return `<ellipse cx="0" cy="2" rx="14" ry="3" fill="rgba(0,0,0,.2)"/>${leg('b', -9, -7, 7, 3.2, '#d98a3c')}${leg('a', 5, -7, 7, 3.2, '#d98a3c')}<g class="cr-body"><g class="cr-tail"><path d="M-12,-10 q-9,-3 -8,-14" stroke="#f0a050" stroke-width="3.4" fill="none" stroke-linecap="round"/></g><ellipse cx="-1" cy="-9" rx="12" ry="7" fill="#f0a050"/>${leg('a', -6, -6, 6, 3.2, '#f0a050')}${leg('b', 8, -6, 6, 3.2, '#f0a050')}<circle cx="10" cy="-16" r="7" fill="#f0a050"/><path d="M5,-21 l1,-7 l4,5 Z M12,-21 l3,-6 l2,6 Z" fill="#f0a050"/><circle cx="12" cy="-17" r="1.3" fill="#222"/><path d="M15,-14 l5,-1 M15,-13 l5,1" stroke="#7a4a1a" stroke-width=".8"/></g>`;
@@ -3594,6 +3594,15 @@
             if (petState().stage === 0) { showToast('🥚 Todavía es un huevo… pero se movió un poquito'); return; }
             pt.say = '💕'; pt.tapAt = window._petFrame || 0; pt.wait = Math.max(pt.wait || 0, 110); pt.target = null; pt.sit = 0;
             buzz(12);
+        }
+        // Ordena al Chuli y al compañero entre los objetos según su profundidad; solo los mueve si de verdad quedaron mal ubicados (evita que parpadeen al estar juntos)
+        function zSortChar(el, f) {
+            el.dataset.f = f; const svg = el.parentNode; if (!svg) return;
+            const list = [...svg.querySelectorAll(':scope > .zobj, :scope > #gPet, :scope > #gCrit')], i = list.indexOf(el), e = 0.02;
+            const prev = list[i - 1], next = list[i + 1];
+            if ((!prev || +prev.dataset.f <= f + e) && (!next || +next.dataset.f >= f - e)) return;
+            let before = null; for (const o of list) if (o !== el && +o.dataset.f > f) { before = o; break; }
+            svg.insertBefore(el, before);
         }
         function critSay(txt) {
             const ce = document.getElementById('gCrit'); if (!ce) return;
@@ -3787,7 +3796,7 @@
                 }
                 const f = Math.max(0, Math.min(1, (pet.y - groundTop - 20) / (H - groundTop - 40)));
                 // Se dibuja detrás de lo que está más adelante y delante de lo que está atrás
-                if (frame % 8 === 0) { const svg = el.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > f) { before = o; break; } if (before ? el.nextSibling !== before : el !== svg.lastElementChild) svg.insertBefore(el, before); }
+                if (frame % 8 === 0) zSortChar(el, f);
                 const big = pet.bigUntil && Date.now() < pet.bigUntil ? 1.75 : 1; pet.bigS = (pet.bigS || 1) + (big - (pet.bigS || 1)) * 0.12;
                 if (pet.bub) {
                     const bi = document.getElementById('bubIn');
@@ -3847,7 +3856,7 @@
                     const jump = jt < 1 ? Math.sin(jt * Math.PI) * 18 : 0;
                     ce.setAttribute('transform', `translate(${cr.x.toFixed(1)},${(cr.y - hopC - jump).toFixed(1)}) scale(${csc.toFixed(3)})`);
                     const cb = document.getElementById('gCritBody'); if (cb) cb.setAttribute('transform', `scale(${cr.dir},1)`);
-                    if (frame % 8 === 4) { const svg = ce.parentNode, objs = svg.querySelectorAll(':scope > .zobj'); let before = null; for (const o of objs) if (+o.dataset.f > cf) { before = o; break; } if (before ? ce.nextSibling !== before : ce !== svg.lastElementChild) svg.insertBefore(ce, before); }
+                    if (frame % 8 === 4) zSortChar(ce, cf);
                 }
                 el.setAttribute('transform', `translate(${pet.x.toFixed(1)},${(pet.y - hop - (pet.sit || 0) * sc).toFixed(1)}) scale(${sc.toFixed(3)})`);
                 if (pet.workout) {
