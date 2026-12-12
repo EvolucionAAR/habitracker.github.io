@@ -3595,12 +3595,19 @@
             pt.say = '💕'; pt.tapAt = window._petFrame || 0; pt.wait = Math.max(pt.wait || 0, 110); pt.target = null; pt.sit = 0;
             buzz(12);
         }
+        function critSay(txt) {
+            const ce = document.getElementById('gCrit'); if (!ce) return;
+            let b = ce.querySelector('.cbub'); if (b) b.remove();
+            b = document.createElementNS('http://www.w3.org/2000/svg', 'g'); b.setAttribute('class', 'cbub');
+            b.innerHTML = `<circle cx="0" cy="-50" r="13" fill="rgba(255,255,255,.92)"/><path d="M-4,-38 L0,-32 L3,-38 Z" fill="rgba(255,255,255,.92)"/><text x="0" y="-49" font-size="15" text-anchor="middle" dominant-baseline="central">${txt}</text>`;
+            ce.appendChild(b); b._t0 = performance.now();
+        }
         function critTap() {
             const ce = document.getElementById('gCrit'); if (!ce) return;
             ce.classList.remove('happy'); void ce.getBBox(); ce.classList.add('happy'); buzz(10);
             if (window._pet) window._pet.critJump = performance.now();
-            const h = document.createElementNS('http://www.w3.org/2000/svg', 'g'); h.setAttribute('class', 'crit-heart'); h.innerHTML = '<text x="0" y="-44" font-size="18" text-anchor="middle">💕</text>';
-            ce.appendChild(h); setTimeout(() => { h.remove(); ce.classList.remove('happy'); }, 1600);
+            critSay('💕'); setTimeout(() => ce.classList.remove('happy'), 1600);
+            if (window._pet && window._pet.crit) { window._pet.crit.pauseUntil = performance.now() + 1600; }
         }
         function playBall() {
             const pt = window._pet, sp = (window._gSpots || []).find(x => x.kind === 'pelota'); if (!pt || !sp) return;
@@ -3619,7 +3626,8 @@
             if (!pet) pet = window._pet = { zone, x: W * 0.3, y: gy(0.7), dir: 1, wait: 10, target: null, picks: 0, arrive: 0 };
             pet.W = W; pet.H = H;
             // El Chuli siempre está en la pantalla que mirás: si cambiás, entra caminando por el costado correspondiente
-            if (pet.zone !== zone) { pet.fromRight = pet.zone > zone; pet.zone = zone; pet.x = pet.fromRight ? W + 50 : -50; pet.target = null; pet.wait = 0; pet.sit = 0; pet.hidden = false; pet.workout = null; }
+            if (pet.zone !== zone) { pet.fromRight = pet.zone > zone; pet.zone = zone; pet.x = pet.fromRight ? W + 50 : -50; pet.target = null; pet.wait = 0; pet.sit = 0; pet.hidden = false; pet.workout = null;
+                pet.crit = { x: pet.fromRight ? W + 110 : -110, y: pet.y + 8, dir: pet.fromRight ? -1 : 1, mode: 'follow', modeUntil: performance.now() + 5000 }; }
             const treesIn = z => g.trees.map((t, i) => ({ t, i })).filter(o => (o.t.zone || 0) === z);
             const spot = o => { const tx = (o.t.x !== undefined ? o.t.x : 10 + (o.i / Math.max(g.trees.length - 1, 1)) * 80) / 100 * W; const ty = o.t.y !== undefined ? o.t.y : 0.55; return { x: tx + (tx > W / 2 ? -55 : 55), y: gy(Math.min(1, ty + 0.04)) }; };
             const chipTxt = () => { if (chip) chip.textContent = P.stage === 0 ? '🥚 Tu mascota todavía es un huevo' : pet.zone === gardenZone() ? '🐾 Tu mascota está acá' : `🐾 Está en ${ZONE_NAMES[pet.zone]} · Llamar`; };
@@ -3666,7 +3674,7 @@
                     else pet.target = { x: sp.x + (sp.x > W / 2 ? -60 : 60), y: Math.min(gy(1), sp.y + 14), act: sp.kind };
                 }
                 else if (trees.length && r < 0.62) { const o = trees[Math.floor(Math.random() * trees.length)]; pet.target = Object.assign(spot(o), { treeAct: o.i }); }
-                else if (r < 0.78) pet.target = { x: pet.x, y: pet.y, idle: ['baile', 'cielo', 'mariposa', 'companero', 'estirar'][Math.floor(Math.random() * 5)] };
+                else if (r < 0.8) { const opts = ['baile', 'cielo', 'companero', 'estirar']; if (window._gWx && window._gWx.rain) opts.push('charco', 'charco'); if (window._gNight) opts.push('luciernaga'); else opts.push('mariposa'); pet.target = { x: pet.x, y: pet.y, idle: opts[Math.floor(Math.random() * opts.length)] }; }
                 else pet.target = { x: W * (0.1 + Math.random() * 0.8), y: gy(0.25 + Math.random() * 0.7) };
             };
             let frame = 0;
@@ -3720,6 +3728,16 @@
                                 }
                                 pet.wait = 60; if (Math.random() < 0.6) pet.target = { x: W * 0.5, y: gy(0.8), act: 'pelota', chase: true };
                             }
+                            else if (t.act && ['flowers', 'fountain', 'oasis', 'rock', 'hongos', 'torii', 'pond', 'lantern'].includes(t.act) && Math.random() < 0.55) {
+                                pet.dir = t.x > W / 2 ? 1 : -1;
+                                if (t.act === 'flowers') { say('🌸'); face('amor', 2500); pet.flowerUntil = Date.now() + 30000; pet.wait = 150; }
+                                else if (t.act === 'fountain' || t.act === 'oasis') { say('💦', [0, 1, 2, 3, 4].map(i => `<circle class="pet-drop" cx="${-16 + i * 8}" cy="-40" r="3" fill="#4fb3ff" style="--dd:${i * 0.1}s"/>`).join(''), 2000); face('risa', 2000); pet.bounce = frame; pet.wait = 130; }
+                                else if (t.act === 'rock') { say('😎'); face('sereno', 5000); pet.sit = 30; pet.wait = 300; setTimeout(() => { if (window._pet) window._pet.sit = 0; }, 5000); }
+                                else if (t.act === 'hongos') { say('🍄'); face('risa', 2500); pet.bounce = frame; pet.wait = 150; }
+                                else if (t.act === 'torii') { say('🙇'); face('sereno', 2000); pet.bow = frame; pet.wait = 140; }
+                                else if (t.act === 'pond') { say('🍞', '<text x="26" y="-30" font-size="14">🐟</text>', 2200); face('risa', 2200); pet.wait = 140; }
+                                else { say(window._gNight ? '🕯️' : '👀'); face(window._gNight ? 'sereno' : 'curioso', 2000); pet.wait = 130; }
+                            }
                             else if (t.act) {
                                 const a = SPOT_ACT[t.act] || ['👀']; pet.dir = t.x > W / 2 ? 1 : -1; say(a[0]);
                                 pet.wait = t.act === 'rock' || t.act === 'bench' || t.act === 'incense' ? 260 : 150;
@@ -3742,6 +3760,8 @@
                                 else if (k === 'cielo') { say(night ? '🌙' : '☁️'); face(night ? 'sereno' : 'curioso', 2500); pet.wait = 170; }
                                 else if (k === 'mariposa' && !night) { say('🦋'); face('sorpresa', 900); pet.wait = 20; pet.target = outside({ x: Math.max(W * 0.08, Math.min(W * 0.92, pet.x + (Math.random() - 0.5) * 220)), y: gy(0.3 + Math.random() * 0.6), run: true }); }
                                 else if (k === 'companero' && gardenData().companion && pet.crit) { pet.dir = pet.crit.x > pet.x ? 1 : -1; say('💕'); face('amor', 2500); pet.wait = 150; const ce = document.getElementById('gCrit'); if (ce) { ce.classList.add('happy'); setTimeout(() => ce.classList.remove('happy'), 2500); } }
+                                else if (k === 'charco') { say('💦', [0, 1, 2, 3].map(i => `<circle class="pet-drop" cx="${-12 + i * 8}" cy="-30" r="3" fill="#4fb3ff" style="--dd:${i * 0.12}s"/>`).join(''), 2400); face('risa', 2400); pet.bounce = frame; pet.wait = 150; }
+                                else if (k === 'luciernaga') { say('✨'); face('curioso', 900); pet.wait = 20; pet.target = outside({ x: Math.max(W * 0.08, Math.min(W * 0.92, pet.x + (Math.random() - 0.5) * 220)), y: gy(0.3 + Math.random() * 0.6), run: true }); }
                                 else { say('🙆'); face('bostezo', 1800); pet.wait = 110; }
                             }
                             else { pet.wait = 70 + Math.random() * 150; if (Math.random() < 0.12) face(['guino', 'bostezo', 'risa', 'curioso'][Math.floor(Math.random() * 4)], 1800); }
@@ -3779,15 +3799,46 @@
                         bi.setAttribute('opacity', fade.toFixed(2));
                     }
                 }
-                const dancing = pet.dance && frame - pet.dance < 170, tapped = pet.tapAt && frame - pet.tapAt < 24;
-                const sc = (0.62 + f * 0.55) * 1.7 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : dancing ? Math.abs(Math.sin(frame / 7)) * 9 : tapped ? Math.sin((frame - pet.tapAt) / 24 * Math.PI) * 14 : 0;
+                const dancing = pet.dance && frame - pet.dance < 170, tapped = pet.tapAt && frame - pet.tapAt < 24, bouncing = pet.bounce && frame - pet.bounce < 90;
+                const sc = (0.62 + f * 0.55) * 1.7 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : dancing ? Math.abs(Math.sin(frame / 7)) * 9 : tapped ? Math.sin((frame - pet.tapAt) / 24 * Math.PI) * 14 : bouncing ? Math.abs(Math.sin((frame - pet.bounce) / 30 * Math.PI)) * 18 : 0;
                 el.style.opacity = pet.hidden ? '0' : '';
                 // El compañero sigue al Chuli de cerca
                 const ce = document.getElementById('gCrit');
                 if (ce) {
                     const cr = pet.crit || (pet.crit = { x: pet.x - 50, y: pet.y + 6, dir: 1 });
-                    const gx = pet.x - pet.dir * 60, gy2 = pet.y + 8, cdx = gx - cr.x, cdy = gy2 - cr.y, cd = Math.hypot(cdx, cdy);
-                    if (cd > 6 && !(pet.critJump && performance.now() - pet.critJump < 1600)) { const v = Math.min(1.9, cd * 0.05); cr.x += cdx / cd * v; cr.y += cdy / cd * v; if (Math.abs(cdx) > 1) cr.dir = cdx < 0 ? -1 : 1; }
+                    const nowC = performance.now(), cid = gardenData().companion;
+                    // El compañero tiene vida propia: a veces sigue al Chuli, a veces pasea solo o descansa
+                    if (!cr.mode || nowC > cr.modeUntil) { const r = Math.random(); cr.mode = r < 0.35 ? 'follow' : r < 0.82 ? 'wander' : 'rest'; cr.modeUntil = nowC + 7000 + Math.random() * 8000; cr.tgt = null; if (cr.mode === 'rest') critSay('💤'); }
+                    let gx, gy2;
+                    if (cr.mode === 'follow') { gx = pet.x - pet.dir * 60; gy2 = pet.y + 8; }
+                    else if (cr.mode === 'wander') {
+                        if (!cr.tgt) {
+                            const spots = (window._gSpots || []).filter(x => ['flowers', 'fountain', 'pond', 'oasis', 'lantern', 'casita', 'pelota', 'rock', 'hongos', 'tronco', 'banco'].includes(x.kind));
+                            if (spots.length && Math.random() < 0.45) { const sp = spots[Math.floor(Math.random() * spots.length)]; cr.tgt = { x: sp.x + (sp.x > W / 2 ? -55 : 55), y: Math.min(gy(1), sp.y + 18), act: sp.kind }; }
+                            else if (Math.random() < 0.2) cr.tgt = { x: pet.x + (Math.random() < 0.5 ? -45 : 45), y: pet.y + 6, act: 'chuli' };
+                            else cr.tgt = { x: W * (0.08 + Math.random() * 0.84), y: gy(0.2 + Math.random() * 0.78) };
+                            (window._gObs || []).forEach(o => { const ex = (cr.tgt.x - o.x) / o.rx, ey = (cr.tgt.y - o.y) / o.ry, q = Math.hypot(ex, ey); if (q < 1.15 && q > 0.001) { cr.tgt.x = o.x + ex / q * o.rx * 1.25; cr.tgt.y = o.y + ey / q * o.ry * 1.25; } });
+                            cr.best = undefined; cr.np = 0;
+                        }
+                        gx = cr.tgt.x; gy2 = cr.tgt.y;
+                    } else { gx = cr.x; gy2 = cr.y; }
+                    const cdx = gx - cr.x, cdy = gy2 - cr.y, cd = Math.hypot(cdx, cdy);
+                    const paused = (pet.critJump && nowC - pet.critJump < 1600) || (cr.pauseUntil && nowC < cr.pauseUntil);
+                    if (cd > 6 && !paused) {
+                        const v = cr.mode === 'follow' ? Math.min(1.9, cd * 0.05) : (cid === 'tortuga' ? 0.55 : 1.1);
+                        let nx = cr.x + cdx / cd * v, ny = cr.y + cdy / cd * v;
+                        (window._gObs || []).forEach(o => { if (cr.tgt && cr.tgt.act && Math.hypot(o.x - cr.tgt.x, o.y - cr.tgt.y) < 30) return; const ex = (nx - o.x) / (o.rx * 0.8), ey = (ny - o.y) / (o.ry * 0.8), q = Math.hypot(ex, ey); if (q < 1 && q > 0.001) { nx = o.x + ex / q * o.rx * 0.81; ny = o.y + ey / q * o.ry * 0.81; } });
+                        if (Math.abs(nx - cr.x) > 0.2) cr.dir = nx < cr.x ? -1 : 1;
+                        cr.x = nx; cr.y = ny;
+                        if (cr.mode === 'wander') { if (cr.best === undefined || cd < cr.best - 1) { cr.best = cd; cr.np = 0; } else if (++cr.np > 90) cr.tgt = null; }
+                    } else if (cr.mode === 'wander' && cr.tgt && !paused) {
+                        // Llegó: hace algo según el lugar
+                        const a = cr.tgt.act, em = { flowers: '🌸', fountain: '💧', pond: '🐟', oasis: '💧', lantern: '✨', casita: '💤', pelota: '⚽', rock: '🪨', hongos: '🍄', tronco: '🪵', banco: '😌', chuli: '💕' }[a];
+                        if (em) { critSay(em); cr.pauseUntil = nowC + (a === 'casita' ? 4000 : 2200); if (a === 'chuli') pet.say = '💕'; }
+                        else cr.pauseUntil = nowC + 600 + Math.random() * 1600;
+                        cr.tgt = null;
+                    }
+                    const cbub = ce.querySelector('.cbub'); if (cbub) { const tt = (nowC - cbub._t0) / 1800; if (tt >= 1) cbub.remove(); else { const pop = Math.min(1, tt / 0.12); cbub.setAttribute('opacity', (tt > 0.8 ? (1 - tt) / 0.2 : 1).toFixed(2)); cbub.setAttribute('transform', `translate(0,-50) scale(${pop.toFixed(2)}) translate(0,50)`); } }
                     const cf = Math.max(0, Math.min(1, (cr.y - groundTop - 20) / (H - groundTop - 40))), csc = (0.62 + cf * 0.55) * 1.6;
                     const cw = cd > 6; ce.classList.toggle('walking', cw);
                     const hopC = cw ? (gardenData().companion === 'conejo' ? Math.abs(Math.sin(frame / 5)) * 9 : Math.abs(Math.sin(frame / 4)) * 1.6) : 0;
@@ -3852,7 +3903,10 @@
                 const moving = P.stage > 0 && pet.wait <= 0 && pet.target && !pet.workout && !pet.sit;
                 el.classList.toggle('walking', !!moving);
                 const feet = document.getElementById('gPetFeet'); if (feet) feet.style.display = (P.stage === 0 || pet.workout || pet.sit || pet.hidden) ? 'none' : '';
-                const wad = moving ? Math.sin(frame / 5) * 7 : (pet.dance && frame - pet.dance < 170) ? Math.sin(frame / 7) * 14 : 0;
+                const bowing = pet.bow && frame - pet.bow < 80;
+                const wad = moving ? Math.sin(frame / 5) * 7 : (pet.dance && frame - pet.dance < 170) ? Math.sin(frame / 7) * 14 : bowing ? Math.sin((frame - pet.bow) / 80 * Math.PI) * 28 : 0;
+                const acc = document.getElementById('gPetAcc');
+                if (acc) { const on = pet.flowerUntil && Date.now() < pet.flowerUntil && !pet.workout; if (on !== !!acc.firstChild) acc.innerHTML = on ? '<g transform="translate(8,-60)">' + [0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ff8fc8" transform="rotate(${r})"/>`).join('') + '<circle r="3" fill="#ffd43b"/></g>' : ''; }
                 body.setAttribute('transform', `scale(${pet.dir},1) rotate(${wad.toFixed(1)} 0 -4)`);
                 if (feet && moving) { const st = Math.sin(frame / 5); feet.children[0].setAttribute('transform', `translate(${(st * 4).toFixed(1)},${(Math.min(0, st) * 4).toFixed(1)})`); feet.children[1].setAttribute('transform', `translate(${(-st * 4).toFixed(1)},${(Math.min(0, -st) * 4).toFixed(1)})`); }
                 else if (feet) { feet.children[0].removeAttribute('transform'); feet.children[1].removeAttribute('transform'); }
@@ -4148,12 +4202,12 @@
             const X = expr && PET_EXPR[expr];
             if (X) { eyesX = X[0]; mouthX = X[1]; }
             const extra = X ? X[2] : '';
-            const hearts = (P.mood === 'feliz' && !X) || expr === 'amor' ? '<g class="pet-hearts"><path d="M84 30 c-3-5-10-2-7 3l7 7 7-7c3-5-4-8-7-3z" fill="#ff4f7b"/><path d="M14 40 c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z" fill="#ff4f7b"/></g>' : '';
-            return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="90" rx="${24 * s}" ry="5" fill="rgba(0,0,0,.25)"/>${hearts}<g class="pet-bob ${P.mood}"><g transform="translate(50 90) scale(${s}) translate(-50 -90)">${crown}
+            const hearts = (P.mood === 'feliz' && !X) || expr === 'amor' ? '<g class="pet-hearts"><path d="M86 26 c-4-7-14-3-10 4l10 10 10-10c4-7-6-11-10-4z" fill="#ff3b6b" stroke="#fff" stroke-width="1.5"/><path d="M14 36 c-3-5-10-2-8 3l8 8 8-8c2-5-5-8-8-3z" fill="#ff3b6b" stroke="#fff" stroke-width="1.5"/></g>' : '';
+            return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="90" rx="${24 * s}" ry="5" fill="rgba(0,0,0,.25)"/><g class="pet-bob ${P.mood}"><g transform="translate(50 90) scale(${s}) translate(-50 -90)">${crown}
                 <path d="M50 18 C76 18 86 42 86 62 C86 82 70 90 50 90 C30 90 14 82 14 62 C14 42 24 18 50 18Z" fill="${col}"/>
                 <ellipse cx="50" cy="72" rx="20" ry="13" fill="rgba(255,255,255,.35)"/>
                 <ellipse cx="18" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? -40 : 15} 18 66)"/><ellipse cx="82" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? 40 : -15} 82 66)"/>
-                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/>${eyesX || eyes}${mouthX || mouth}${extra}</g></g></svg>`;
+                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/>${eyesX || eyes}${mouthX || mouth}${extra}</g></g>${hearts}</svg>`;
         }
         function petHTML() {
             const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
@@ -7268,7 +7322,7 @@
             const isPlanting = !!window._plantingType;
             const skyInfo = skyNow();
             const P = skyInfo.pal;
-            const wx = gardenWeather();
+            const wx = gardenWeather(); window._gWx = wx; window._gNight = skyNow().night;
             if (wx.dark > 0) ['top', 'mid', 'low', 'm1', 'm2', 'sand'].forEach(k => P[k] = hexMix(P[k], k === 'sand' ? '#8f8a80' : '#7d8794', wx.dark));
             const sky = { top: P.top, mid: P.mid, low: P.low, sun: P.sun, night: skyInfo.night, label: skyInfo.label + (wx.label ? ' · ' + wx.label : ''), mount: [P.m1, P.m2] };
             const lit = skyInfo.night || skyInfo.label === 'Anochecer' || skyInfo.label === 'Atardecer' && new Date().getHours() >= 19 || wx.dark >= 0.5;
@@ -7423,7 +7477,7 @@
             }
             if (g.companion) s += `<g id="gCrit" class="crit-${g.companion} pet-tap" onclick="event.stopPropagation(); critTap()"><rect x="-22" y="-36" width="44" height="40" fill="transparent"/><g id="gCritBody"><g class="crit-hop">${critterSVG(g.companion)}</g></g></g>`;
             const pcol = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][petState().stage], pfoot = hexMix(pcol, '#000000', 0.18);
-            s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetBub"></g></g>`;
+            s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetAcc"></g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
             // Pájaros de día / luciérnagas de noche
             if (!sky.night && wx.dark < 0.5) s += `<g pointer-events="none">${[0, 1, 2].map(i => `<g class="bird" style="--by:${70 + i * 28}px; --bd:${22 + i * 7}s; --bdl:${-i * 6}s"><path d="M-9,0 Q-4,-6 0,0 Q4,-6 9,0" stroke="#2b3340" stroke-width="2" fill="none" class="wing"/></g>`).join('')}</g>`;
