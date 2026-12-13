@@ -2520,13 +2520,19 @@
             (state.habits || []).forEach(h => {
                 if (!h.autoDone || h.archived || !h.autoSince) return;
                 if (!h.history) h.history = {};
-                const d = new Date(h.autoSince + 'T12:00:00');
+                // Solo completa los días nuevos (desde la última vez que lo hizo). Así, si vaciás un día a mano, queda vacío.
+                let from = h.autoSince;
+                if (h.autoFill === undefined) from = today; // hábitos que ya venían contando: desde hoy
+                else if (h.autoFill) { const n = new Date(h.autoFill + 'T12:00:00'); n.setDate(n.getDate() + 1); from = localISO(n); }
+                if (from < h.autoSince) from = h.autoSince;
+                const d = new Date(from + 'T12:00:00');
                 for (let k = 0; k < 3660; k++) {
                     const iso = localISO(d);
                     if (iso > today) break;
                     if (!h.history[iso]) { h.history[iso] = 'done'; changed = true; }
                     d.setDate(d.getDate() + 1);
                 }
+                if (h.autoFill !== today) { h.autoFill = today; changed = true; }
             });
             return changed;
         }
@@ -3246,7 +3252,7 @@
         function hdSetField(f, v) { const h = hdHabit(); if (!h) return; h[f] = v; saveData(); renderCalendar(); renderHabitDetail(); }
         function hdSetAuto(on) {
             const h = hdHabit(); if (!h) return;
-            if (on && !h.autoDone) h.autoSince = streakStartISO(h) || localISO(new Date()); // cuenta desde que empezó la racha
+            if (on && !h.autoDone) { h.autoSince = streakStartISO(h) || localISO(new Date()); h.autoFill = ''; } // cuenta desde que empezó la racha
             h.autoDone = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
             showToast(on ? '🔁 Contador automático activado' : 'Contador automático desactivado');
         }
@@ -3342,7 +3348,7 @@
         function hdSetSince(v) {
             const h = hdHabit(); if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
             const today = localISO(new Date());
-            h.autoSince = v > today ? today : v;
+            h.autoSince = v > today ? today : v; h.autoFill = '';
             applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
             showToast('🔁 Contando desde ' + new Date(h.autoSince + 'T12:00:00').toLocaleDateString('es-ES'));
         }
@@ -5791,7 +5797,7 @@
                 h.showStreak = showStreak; 
                 const autoT = document.getElementById(`autoToggle_${id}`);
                 const autoOn = autoT ? autoT.classList.contains('active') : false;
-                if (autoOn && !h.autoDone) h.autoSince = localISO(new Date());
+                if (autoOn && !h.autoDone) { h.autoSince = localISO(new Date()); h.autoFill = ''; }
                 h.autoDone = autoOn;
                 applyAutoDone();
                 saveData(); renderCalendar(); 
