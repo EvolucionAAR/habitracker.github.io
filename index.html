@@ -3312,6 +3312,24 @@
             e.preventDefault();
             if (t && t.blur) t.blur();
         });
+        // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
+        var APP_VERSION = '2026-12-13b';
+        (function () {
+            let busy = false;
+            const check = () => {
+                if (busy || document.hidden) return; busy = true;
+                fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+                    busy = false; const m = /var APP_VERSION = '([^']+)'/.exec(t || '');
+                    if (!m || m[1] === APP_VERSION) return;
+                    const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+                    if (typing || anythingOpen()) { window._pendingUpdate = true; return; }
+                    showToast('✨ Actualizando a la versión nueva…'); setTimeout(() => location.reload(), 1200);
+                }).catch(() => { busy = false; });
+            };
+            setInterval(check, 3 * 60 * 1000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(check, 1500); });
+            setTimeout(check, 20000);
+        })();
         // Cierra lo que esté abierto arriba de todo (lo usan la tecla ESC y el botón "atrás" del celular)
         function backOpen(id) { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none'; }
         function anythingOpen() { const w = document.getElementById('wrapOv'); return !!(w && w.classList.contains('on')) || ['confirmModal', 'noteModal', 'genericModal', 'adminPanel', 'newHabitModal', 'menuOverlay', 'customSectionOverlay'].some(backOpen); }
