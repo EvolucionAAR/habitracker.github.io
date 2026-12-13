@@ -2518,7 +2518,9 @@
             const today = localISO(new Date());
             let changed = false;
             (state.habits || []).forEach(h => {
-                if (!h.autoDone || h.archived || !h.autoSince) return;
+                // El contador automático ahora se guarda con otro nombre: así una versión vieja abierta en otro dispositivo ya no puede volver a completar los días vacíos
+                if (h['auto'+'Done'] !== undefined) { if (h['auto'+'Done']) h.autoOn = true; delete h['auto'+'Done']; changed = true; }
+                if (!h.autoOn || h.archived || !h.autoSince) return;
                 if (!h.history) h.history = {};
                 // Solo completa los días nuevos (desde la última vez que lo hizo). Así, si vaciás un día a mano, queda vacío.
                 let from = h.autoSince;
@@ -2540,7 +2542,7 @@
         // Redibuja todo lo visible
         function renderAll() {
             applyViewMode();
-            if (applyAutoDone() && !isInitializing) setTimeout(saveData, 0);
+            if (applyAutoDone() && !isInitializing) setTimeout(() => saveData(true), 0);
             applyTheme(); renderCalendar(); renderQuote();
             const tgl = document.getElementById('autoBackupToggle');
             if (tgl) tgl.classList.toggle('active', state.settings.autoBackupMonthly !== false);
@@ -2594,8 +2596,9 @@
             renderAll();
         }
 
-        function saveData() {
-            state._ts = Date.now();
+        // auto = cambio que hizo la app sola (no vos): se guarda, pero no cuenta como "último movimiento", así no pisa lo que hiciste en otro dispositivo
+        function saveData(auto) {
+            if (auto !== true) state._ts = Date.now();
             try { markFeedbackCheck(); } catch (e) {}
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
             if (currentUser && cloudReady && !isInitializing) {
@@ -2719,7 +2722,7 @@
                         let streak = 0; const dNow = new Date();
                         for(let k=0;k<365;k++){ const iso = `${dNow.getFullYear()}-${String(dNow.getMonth()+1).padStart(2,'0')}-${String(dNow.getDate()).padStart(2,'0')}`; if(h.history[iso]==='done') streak++; else if(k>0) break; dNow.setDate(dNow.getDate()-1); }
 
-                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span></div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}${h.autoDone ? '<span class="auto-badge" title="Contador automático">🔁</span>' : ''}<button class="menu-btn-shared" title="Opciones" onclick="event.stopPropagation(); openHabitOptions(${h.id})">⋮</button></div><div class="days-container">`;
+                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span></div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}${h.autoOn ? '<span class="auto-badge" title="Contador automático">🔁</span>' : ''}<button class="menu-btn-shared" title="Opciones" onclick="event.stopPropagation(); openHabitOptions(${h.id})">⋮</button></div><div class="days-container">`;
 
                         let validDaysInMonth = 0;
                         let checks = 0;
@@ -2935,7 +2938,7 @@
                 return `<div class="hc-card" style="--hc:${col}" onclick="openHabitDetail(${h.id})">
                     <div class="hc-head">
                         <div class="hc-ico">${escapeHTML(habitIcon(h))}</div>
-                        <div class="hc-name">${escapeHTML(habitLabel(h))}${h.autoDone ? ' <span class="auto-badge">🔁</span>' : ''}</div>
+                        <div class="hc-name">${escapeHTML(habitLabel(h))}${h.autoOn ? ' <span class="auto-badge">🔁</span>' : ''}</div>
                         ${todaySt === 'done' ? '<span class="hc-today ok">✓ Hoy</span>' : ''}
                         ${qty ? `<div class="hc-badge"><b>${fmtNum(qtySum(h, ...qtyRanges().month))}</b> este mes</div>` : `<div class="hc-badge"><b>${streak}</b> ${streak === 1 ? 'día' : 'días'}</div>`}
                     </div>
@@ -2962,7 +2965,7 @@
             const h = state.habits.find(x => x.id === hdId);
             if (!body || !h) return;
             // Si el contador automático arrancó después de que empezó la racha, se cuenta desde la racha
-            if (h.autoDone && !isQty(h)) { const ss = streakStartISO(h); if (ss && (!h.autoSince || ss < h.autoSince)) { h.autoSince = ss; saveData(); } }
+            if (h.autoOn && !isQty(h)) { const ss = streakStartISO(h); if (ss && (!h.autoSince || ss < h.autoSince)) { h.autoSince = ss; saveData(); } }
             const todayISO = localISO(new Date());
             const st = h.history ? h.history[todayISO] : null;
             const total = Object.values(h.history || {}).filter(v => v === 'done').length;
@@ -3060,9 +3063,9 @@
                     </div>` : ''}
                     <div class="hd-row2">
                         <div class="hd-toggle" title="Mostrar la racha 🔥 en la tabla"><span>🔥 Racha</span><div class="switch-toggle ${h.showStreak !== false ? 'active' : ''}" onclick="hdSetField('showStreak', ${h.showStreak === false})"></div></div>
-                        ${qty ? '<div></div>' : `<div class="hd-toggle" title="Contador automático: se marca cumplido solo cada día"><span>🔁 Auto</span><div class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="hdSetAuto(${!h.autoDone})"></div></div>`}
+                        ${qty ? '<div></div>' : `<div class="hd-toggle" title="Contador automático: se marca cumplido solo cada día"><span>🔁 Auto</span><div class="switch-toggle ${h.autoOn ? 'active' : ''}" onclick="hdSetAuto(${!h.autoOn})"></div></div>`}
                     </div>
-                    ${!qty && h.autoDone ? `<label class="hd-field hd-since" title="Se marcan cumplidos solos todos los días desde esta fecha (los que marcaste como fallados no se tocan)">
+                    ${!qty && h.autoOn ? `<label class="hd-field hd-since" title="Se marcan cumplidos solos todos los días desde esta fecha (los que marcaste como fallados no se tocan)">
                         <span>🔁 Contando desde</span>
                         <input type="date" value="${h.autoSince || todayISO}" max="${todayISO}" onchange="hdSetSince(this.value)">
                     </label>
@@ -3153,7 +3156,7 @@
                 h.type = 'qty';
                 if (!h.goal) h.goal = 10;
                 if (h.unit === undefined) h.unit = '';
-                h.autoDone = false;
+                h.autoOn = false;
                 // Si ya anotabas números en las notas (ej: 20 flexiones), se pasan como cantidades
                 if (!h.amounts) h.amounts = {};
                 Object.keys(h.notes || {}).forEach(k => { const n = parseFloat(String(h.notes[k]).replace(',', '.')); if (!isNaN(n) && n > 0 && !h.amounts[k]) h.amounts[k] = Math.round(n); });
@@ -3252,8 +3255,8 @@
         function hdSetField(f, v) { const h = hdHabit(); if (!h) return; h[f] = v; saveData(); renderCalendar(); renderHabitDetail(); }
         function hdSetAuto(on) {
             const h = hdHabit(); if (!h) return;
-            if (on && !h.autoDone) { h.autoSince = streakStartISO(h) || localISO(new Date()); h.autoFill = ''; } // cuenta desde que empezó la racha
-            h.autoDone = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
+            if (on && !h.autoOn) { h.autoSince = streakStartISO(h) || localISO(new Date()); h.autoFill = ''; } // cuenta desde que empezó la racha
+            h.autoOn = on; applyAutoDone(); saveData(); renderCalendar(); renderHabitDetail();
             showToast(on ? '🔁 Contador automático activado' : 'Contador automático desactivado');
         }
         // Cartelito para motivar según cómo vas hoy: va pasando frases cada 5 segundos
@@ -3313,7 +3316,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-13b';
+        var APP_VERSION = '2026-12-13c';
         (function () {
             let busy = false;
             const check = () => {
@@ -4856,7 +4859,7 @@
             const n = document.getElementById('habitNameInput').value.trim(); 
             if(!n) return showToast('Falta el nombre'); if(!selectedCategory) return showToast('Elige categoría'); 
             const auto = document.getElementById('newHabitAutoToggle').classList.contains('active');
-            state.habits.push({ id: Date.now(), name: n, category: selectedCategory, subcategory: selectedSubcat, history: {}, notes: {}, description: "", archived: false, created: new Date().toISOString(), autoDone: auto, autoSince: auto ? localISO(new Date()) : undefined }); 
+            state.habits.push({ id: Date.now(), name: n, category: selectedCategory, subcategory: selectedSubcat, history: {}, notes: {}, description: "", archived: false, created: new Date().toISOString(), autoOn: auto, autoSince: auto ? localISO(new Date()) : undefined }); 
             applyAutoDone(); saveData(); window.toggleNewHabit(false); renderCalendar(); showToast('Hábito creado'); 
         }
 
@@ -5792,7 +5795,7 @@
                     <div class="input-label" style="margin-bottom:2px; color: var(--text-main);">Contador automático 🔁</div>
                     <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.35;">Se marca cumplido solo cada día. Si un día fallás, lo marcás vos.</div>
                 </div>
-                <div id="autoToggle_${id}" class="switch-toggle ${h.autoDone ? 'active' : ''}" onclick="this.classList.toggle('active')"></div>
+                <div id="autoToggle_${id}" class="switch-toggle ${h.autoOn ? 'active' : ''}" onclick="this.classList.toggle('active')"></div>
             </div>
                 <button onclick="saveHabitEdits(${id})" class="primary-btn" style="margin-bottom:12px;">Guardar Cambios</button>
                 <button onclick="toggleArchiveHabit(${id})" class="secondary-btn" style="margin-bottom:12px; border: 0.5px solid var(--border-color); background: var(--bg-surface);">${isArchived ? 'Desarchivar Hábito' : 'Archivar (Ocultar del Tracker)'}</button>
@@ -5815,8 +5818,8 @@
                 h.showStreak = showStreak; 
                 const autoT = document.getElementById(`autoToggle_${id}`);
                 const autoOn = autoT ? autoT.classList.contains('active') : false;
-                if (autoOn && !h.autoDone) { h.autoSince = localISO(new Date()); h.autoFill = ''; }
-                h.autoDone = autoOn;
+                if (autoOn && !h.autoOn) { h.autoSince = localISO(new Date()); h.autoFill = ''; }
+                h.autoOn = autoOn;
                 applyAutoDone();
                 saveData(); renderCalendar(); 
                 if(document.getElementById('customSectionTitle') && document.getElementById('customSectionTitle').innerText === 'PROGRESO ANUAL') {
