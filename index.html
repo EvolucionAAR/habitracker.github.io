@@ -837,6 +837,8 @@
         .zen-wrap.slide-l .zen-svg { transform: translateX(-6%); opacity: 0; transition: all .18s ease-in; }
         .zen-wrap.slide-r .zen-svg { transform: translateX(6%); opacity: 0; transition: all .18s ease-in; }
         .zen-svg { animation: zenIn .25s ease-out; }
+        .zen-svg.sky-fade { pointer-events: none; animation: skyFadeOut 6s ease-in-out forwards; }
+        @keyframes skyFadeOut { from { opacity: 1; } to { opacity: 0; } }
         @keyframes zenIn { from { opacity: .4; } to { opacity: 1; } }
         .zen-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; background: rgba(0,0,0,.4); border: 1.5px solid rgba(255,255,255,.5); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 4; }
         .zen-arrow svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -846,7 +848,7 @@
         .zen-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.7); }
         .zen-dots span.on { background: #fff; width: 22px; border-radius: 99px; }
         .zen-sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.25); z-index: 8; }
-        .zen-sheet { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 100%); background: var(--bg-surface); border: 0.5px solid var(--border-color); border-bottom: none; border-radius: 22px 22px 0 0; padding: 16px 16px 18px; z-index: 9; box-shadow: 0 -10px 30px rgba(0,0,0,.35); animation: sheetUp .25s ease-out; }
+        .zen-sheet { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 100%); background: linear-gradient(var(--bg-surface), var(--bg-surface)), #1c1c1e; border: 0.5px solid var(--border-color); border-bottom: none; border-radius: 22px 22px 0 0; padding: 16px 16px 18px; z-index: 9; box-shadow: 0 -10px 30px rgba(0,0,0,.35); animation: sheetUp .25s ease-out; }
         @keyframes sheetUp { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
         .zen-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: var(--text-main); font-size: 1rem; }
         .zen-sheet-head button { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-surface-hover); color: var(--text-main); }
@@ -861,6 +863,7 @@
         .hdoor:hover { filter: brightness(1.06); }
         .house-selbar { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); padding: 6px 8px 6px 14px; border-radius: 999px; color: #fff; z-index: 7; white-space: nowrap; }
         .house-selbar b { font-size: 0.85rem; margin-right: 4px; } .house-selbar button { background: rgba(255,255,255,.18); color: #fff; font-weight: 700; font-size: 0.8rem; padding: 6px 10px; border-radius: 999px; }
+        .zen-sheet.noanim { animation: none !important; }
         .hs-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
         .hs-tabs button { padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--bg-body); color: var(--text-muted); border: 1px solid var(--border-color); }
         .hs-tabs button.on { background: #2f8f4e; color: #fff; border-color: #2f8f4e; }
@@ -3914,7 +3917,7 @@
                 }
                 const dancing = pet.dance && frame - pet.dance < 170, tapped = pet.tapAt && frame - pet.tapAt < 24, bouncing = pet.bounce && frame - pet.bounce < 90;
                 const sc = (0.62 + f * 0.55) * 1.7 * pet.bigS, hop = (P.stage > 0 && pet.wait <= 0 && pet.target) ? Math.abs(Math.sin(frame / 6)) * 4 : dancing ? Math.abs(Math.sin(frame / 7)) * 9 : tapped ? Math.sin((frame - pet.tapAt) / 24 * Math.PI) * 14 : bouncing ? Math.abs(Math.sin((frame - pet.bounce) / 30 * Math.PI)) * 18 : 0;
-                el.style.opacity = pet.hidden ? '0' : '';
+                el.style.opacity = pet.hidden ? '0' : ''; el.style.pointerEvents = pet.hidden ? 'none' : '';
                 // El compañero sigue al Chuli de cerca
                 const ce = document.getElementById('gCrit');
                 if (ce) {
@@ -7569,6 +7572,36 @@
             add('lampara_pie', 'Lámpara de pie', 'luces', 70, 'floor', () => `${sh(24, 5)}<ellipse cx="0" cy="-4" rx="22" ry="6" fill="#3a3a44"/><path d="M0,-6 v-130" stroke="#3a3a44" stroke-width="5"/><path d="M-28,-130 l8,-40 h40 l8,40 Z" fill="#f6e2b8"/><ellipse cx="0" cy="-128" rx="40" ry="10" fill="rgba(255,240,180,.35)" class="lamp-glow"/>`, { w: 60 });
             add('lampara_mesa', 'Velador', 'luces', 35, 'floor', c => `${sh(16, 4)}<ellipse cx="0" cy="-4" rx="14" ry="5" fill="#c99560"/><path d="M0,-6 v-30" stroke="#c99560" stroke-width="5"/><path d="M-20,-34 l6,-26 h28 l6,26 Z" fill="${c}"/>`, { w: 40, def: '#f39bb6', paint: 1 });
             add('aplique', 'Aplique de pared', 'luces', 40, 'wall', () => `<rect x="-6" y="-10" width="12" height="20" rx="3" fill="#c9a06a"/><path d="M0,0 q16,0 18,-16" stroke="#c9a06a" stroke-width="3" fill="none"/><path d="M8,-16 l2,-22 h16 l2,22 Z" fill="#fff1d0"/><ellipse cx="18" cy="-24" rx="18" ry="16" fill="rgba(255,240,180,.25)" class="lamp-glow"/>`, { w: 50 });
+            // ---- Más objetos ----
+            add('mesa_ratona', 'Mesa ratona', 'muebles', 60, 'floor', c => `${sh(70)}<rect x="-70" y="-46" width="140" height="12" rx="6" fill="${c}"/><rect x="-62" y="-34" width="124" height="6" fill="${dk(c)}"/><path d="M-56,-30 l-6,30 M56,-30 l6,30" stroke="${dk(c)}" stroke-width="6" stroke-linecap="round"/><rect x="-30" y="-58" width="26" height="12" rx="2" fill="#5b8fd6"/><circle cx="26" cy="-52" r="7" fill="#fff"/><path d="M33,-54 q5,0 5,4 q0,4 -5,4" stroke="#fff" stroke-width="2" fill="none"/>`, { w: 140, def: '#c99560', paint: 1 });
+            add('mecedora', 'Mecedora', 'muebles', 90, 'floor', c => `${sh(46)}<path d="M-50,0 q50,12 100,-6" stroke="${dk(c)}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-30,-2 v-40 M30,-4 v-40" stroke="${dk(c)}" stroke-width="6"/><rect x="-36" y="-50" width="72" height="10" rx="4" fill="${c}"/><path d="M-36,-50 l-12,-70 h20 l8,70 Z" fill="${c}"/><path d="M-44,-110 h16 M-46,-90 h16 M-48,-70 h16" stroke="${dk(c)}" stroke-width="3"/><rect x="-30" y="-60" width="56" height="10" rx="5" fill="#f39bb6"/>`, { seat: 52, w: 100, def: '#a0703f', paint: 1 });
+            add('banqueta', 'Banqueta', 'muebles', 25, 'floor', c => `${sh(22)}<ellipse cx="0" cy="-58" rx="22" ry="8" fill="${c}"/><rect x="-22" y="-58" width="44" height="6" fill="${dk(c)}"/><path d="M-14,-52 l-6,52 M14,-52 l6,52 M-16,-20 h32" stroke="#8a8f96" stroke-width="4" stroke-linecap="round"/>`, { seat: 60, w: 46, def: '#e0574f', paint: 1 });
+            add('hamaca', 'Hamaca paraguaya', 'muebles', 140, 'floor', c => `${sh(110)}<path d="M-110,0 v-110 M110,0 v-110" stroke="#8a5c32" stroke-width="8" stroke-linecap="round"/><path d="M-110,-100 q110,110 220,0" stroke="${dk(c)}" stroke-width="3" fill="none"/><path d="M-96,-80 q96,90 192,0 q-96,60 -192,0 Z" fill="${c}"/><path d="M-80,-66 q80,70 160,0" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="10 8" opacity=".7"/>`, { seat: 40, sleep: 1, w: 230, def: '#f28c45', paint: 1 });
+            add('tocador', 'Tocador con espejo', 'muebles', 110, 'floor', c => `${sh(60)}<ellipse cx="0" cy="-150" rx="34" ry="44" fill="#e6b422"/><ellipse cx="0" cy="-150" rx="28" ry="38" fill="#d6eef8"/><path d="M-12,-166 l16,-10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="-60" y="-104" width="120" height="12" rx="4" fill="${c}"/><rect x="-56" y="-92" width="40" height="40" rx="4" fill="${dk(c)}"/><rect x="16" y="-92" width="40" height="40" rx="4" fill="${dk(c)}"/><path d="M-52,-52 v52 M52,-52 v52" stroke="${dk(c)}" stroke-width="6"/><rect x="-40" y="-116" width="8" height="12" rx="2" fill="#f39bb6"/><circle cx="30" cy="-110" r="6" fill="#9cc8f5"/>`, { w: 120, def: '#f4f1ec', paint: 1 });
+            add('lavarropas', 'Lavarropas', 'muebles', 110, 'floor', () => `${sh(46)}<rect x="-46" y="-108" width="92" height="104" rx="8" fill="#f2f4f6"/><rect x="-46" y="-108" width="92" height="22" rx="8" fill="#e2e6ea"/><circle cx="-30" cy="-97" r="4" fill="#5b8fd6"/><rect x="-14" y="-101" width="40" height="8" rx="3" fill="#2f3640"/><circle cx="0" cy="-48" r="30" fill="#cfd6dc"/><circle cx="0" cy="-48" r="22" fill="#7fc4ea" class="aq-fish"/><path d="M-12,-56 q8,-6 16,0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`, { w: 92 });
+            add('microondas', 'Microondas', 'deco', 70, 'floor', () => `${sh(40, 5)}<rect x="-40" y="-50" width="80" height="48" rx="5" fill="#e8ecef"/><rect x="-34" y="-44" width="50" height="36" rx="3" fill="#2f3640"/><rect x="-30" y="-40" width="42" height="28" rx="2" fill="#4a5462" class="tv-glow"/><rect x="22" y="-44" width="12" height="8" rx="1" fill="#5ac8fa"/><circle cx="28" cy="-26" r="3" fill="#888"/><circle cx="28" cy="-16" r="3" fill="#888"/>`, { w: 80 });
+            add('perchero', 'Perchero', 'muebles', 40, 'floor', () => `${sh(26, 5)}<path d="M0,0 v-170 M-20,0 l20,-14 20,14" stroke="#8a5c32" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M0,-160 l-18,-10 M0,-160 l18,-10 M0,-140 l-16,-6 M0,-140 l16,-6" stroke="#8a5c32" stroke-width="4" stroke-linecap="round"/><path d="M-18,-168 q-14,30 -8,80 h20 q2,-50 -12,-80" fill="#e0574f"/><path d="M14,-146 q10,20 6,50 h-12 q-4,-30 6,-50" fill="#5b8fd6"/><circle cx="18" cy="-176" r="10" fill="#e8b04a"/>`, { w: 50 });
+            add('arbol_navidad', 'Árbol de Navidad', 'deco', 150, 'floor', () => `${sh(54)}<rect x="-8" y="-24" width="16" height="22" fill="#7a5230"/><path d="M0,-170 L-36,-110 h16 L-50,-70 h18 L-64,-24 h128 L32,-70 h18 L20,-110 h16 Z" fill="#2f8f4e"/><path d="M-30,-112 q30,16 60,0 M-46,-72 q46,18 92,0 M-58,-30 q58,16 116,0" stroke="#ffd84a" stroke-width="2" fill="none"/>${[[-14, -126, '#e0574f'], [16, -96, '#5ac8fa'], [-30, -84, '#ffd84a'], [26, -60, '#e0574f'], [-40, -40, '#9c6fd6'], [8, -44, '#ffd84a'], [40, -32, '#5ac8fa'], [-6, -150, '#f39bb6']].map(([x, y, c], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}" class="gl" style="--gd:${(i % 4) * .3}s"/>`).join('')}<path d="M0,-186 l4,9 10,0 -8,6 3,10 -9,-6 -9,6 3,-10 -8,-6 10,0 Z" fill="#ffd34a"/><rect x="-50" y="-20" width="26" height="20" rx="2" fill="#e0574f"/><rect x="-38" y="-20" width="3" height="20" fill="#ffd84a"/><rect x="26" y="-16" width="22" height="16" rx="2" fill="#5b8fd6"/><rect x="36" y="-16" width="3" height="16" fill="#fff"/>`, { w: 130 });
+            add('regalos', 'Pila de regalos', 'deco', 40, 'floor', () => `${sh(36, 5)}<rect x="-34" y="-30" width="36" height="28" rx="2" fill="#e0574f"/><rect x="-18" y="-30" width="4" height="28" fill="#ffd84a"/><rect x="4" y="-24" width="30" height="22" rx="2" fill="#6fb57a"/><rect x="17" y="-24" width="4" height="22" fill="#fff"/><rect x="-20" y="-52" width="28" height="22" rx="2" fill="#9c6fd6"/><rect x="-8" y="-52" width="4" height="22" fill="#f5d76e"/><path d="M-6,-52 q-10,-10 -4,-14 q6,0 4,14 q2,-14 8,-14 q6,4 -8,14" fill="#f5d76e"/>`, { w: 70 });
+            add('caballete', 'Caballete con pintura', 'deco', 65, 'floor', () => `${sh(36, 5)}<path d="M-30,0 l24,-150 M30,0 l-24,-150 M0,-150 v150" stroke="#a0703f" stroke-width="5" stroke-linecap="round"/><rect x="-44" y="-140" width="88" height="70" rx="2" fill="#fff8ee" stroke="#c9a06a" stroke-width="3"/><path d="M-40,-74 l24,-30 18,20 14,-12 24,22 Z" fill="#8cc46f"/><circle cx="20" cy="-120" r="9" fill="#ffd84a"/><rect x="-46" y="-72" width="92" height="6" rx="2" fill="#a0703f"/>`, { w: 92 });
+            add('telescopio', 'Telescopio', 'deco', 80, 'floor', () => `${sh(30, 5)}<path d="M0,-60 l-24,60 M0,-60 l24,60 M0,-60 v60" stroke="#3a3a44" stroke-width="4" stroke-linecap="round"/><g transform="rotate(-30 0 -64)"><rect x="-40" y="-76" width="76" height="22" rx="6" fill="#f2f2f2"/><rect x="34" y="-80" width="14" height="30" rx="3" fill="#5b8fd6"/><rect x="-48" y="-72" width="10" height="14" rx="2" fill="#3a3a44"/></g>`, { w: 60 });
+            add('jaula', 'Jaula con pajarito', 'deco', 70, 'floor', () => `${sh(26, 5)}<path d="M0,0 v-40" stroke="#c9a06a" stroke-width="4"/><ellipse cx="0" cy="-2" rx="18" ry="4" fill="#c9a06a"/><path d="M-26,-44 v-40 q26,-30 52,0 v40" stroke="#c9a06a" stroke-width="2.5" fill="rgba(255,255,255,.15)"/>${[-16, -6, 4, 14].map(x => `<path d="M${x},-44 v-${44 - Math.abs(x) * .4}" stroke="#c9a06a" stroke-width="1.5"/>`).join('')}<rect x="-30" y="-46" width="60" height="6" rx="2" fill="#c9a06a"/><g class="aq-fish b"><ellipse cx="0" cy="-66" rx="9" ry="7" fill="#f5d76e"/><circle cx="5" cy="-70" r="1.5" fill="#222"/><path d="M8,-68 l5,2 -5,2 Z" fill="#f28c45"/></g><path d="M-16,-60 h32" stroke="#a0703f" stroke-width="2"/>`, { w: 60 });
+            add('radio', 'Radio antigua', 'deco', 45, 'floor', () => `${sh(30, 5)}<path d="M-30,0 v-40 q0,-26 30,-26 q30,0 30,26 v40 Z" fill="#a0703f"/><path d="M-22,-8 v-30 q0,-18 22,-18 q22,0 22,18 v30 Z" fill="#e8d6a8"/>${[-14, -6, 2, 10].map(x => `<path d="M${x},-48 v36" stroke="#c9a06a" stroke-width="2"/>`).join('')}<circle cx="-14" cy="-4" r="3" fill="#6b4a2a"/><circle cx="14" cy="-4" r="3" fill="#6b4a2a"/>`, { w: 60 });
+            add('pesas', 'Pesas', 'deco', 55, 'floor', () => `${sh(36, 5)}<rect x="-28" y="-14" width="56" height="5" rx="2" fill="#8a8f96"/>${[-30, -22, 18, 26].map(x => `<rect x="${x}" y="-24" width="6" height="26" rx="2" fill="#2f3640"/>`).join('')}<rect x="-20" y="-4" width="40" height="4" rx="2" fill="#8a8f96"/><rect x="-26" y="-8" width="8" height="10" rx="2" fill="#e0574f"/><rect x="18" y="-8" width="8" height="10" rx="2" fill="#e0574f"/>`, { w: 70 });
+            add('almohadones', 'Pila de almohadones', 'deco', 35, 'floor', () => `${sh(40, 5)}<rect x="-40" y="-20" width="80" height="20" rx="10" fill="#f39bb6"/><rect x="-34" y="-36" width="64" height="18" rx="9" fill="#9cc8f5"/><rect x="-28" y="-50" width="52" height="16" rx="8" fill="#f5d76e"/>`, { seat: 30, w: 82 });
+            add('lampara_lava', 'Lámpara de lava', 'luces', 45, 'floor', () => `${sh(16, 4)}<path d="M-14,0 l4,-16 h20 l4,16 Z" fill="#3a3a44"/><path d="M-10,-16 l-6,-40 q16,-12 32,0 l-6,40 Z" fill="#9c6fd6" opacity=".85"/><ellipse cx="0" cy="-30" rx="5" ry="7" fill="#ff8fc8" class="aq-bub"/><ellipse cx="4" cy="-44" rx="4" ry="5" fill="#ff8fc8" class="aq-bub" style="animation-delay:1s"/><path d="M-10,-58 h20 l-3,-8 h-14 Z" fill="#3a3a44"/>`, { w: 40 });
+            add('velas', 'Velas', 'luces', 25, 'floor', () => `${sh(24, 4)}${[[-14, 34], [2, 24], [16, 16]].map(([x, h]) => `<rect x="${x - 6}" y="-${h}" width="12" height="${h}" rx="2" fill="#fff6e6"/><path d="M${x},-${h} v-4" stroke="#333" stroke-width="1"/><path d="M${x},-${h + 16} q5,8 0,12 q-5,-4 0,-12" fill="#ffb02e" class="fire"/>`).join('')}`, { w: 46 });
+            add('maceta_colgante', 'Maceta colgante', 'techo', 45, 'ceil', () => `<path d="M0,0 v70 M0,70 l-20,24 M0,70 l20,24" stroke="#c9a06a" stroke-width="2"/><path d="M-22,94 h44 l-6,22 h-32 Z" fill="#d9845e"/>${[-18, -8, 4, 16].map((x, i) => `<path d="M${x},100 q${i % 2 ? 8 : -8},30 ${i % 2 ? 2 : -6},${46 + i * 6}" stroke="#4fb35a" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="0" cy="96" rx="22" ry="8" fill="#5cc067"/>`, { w: 60, len: 160 });
+            add('globos', 'Globos', 'techo', 30, 'ceil', () => `${[[-24, 70, '#e0574f'], [4, 56, '#5ac8fa'], [26, 76, '#f5d76e']].map(([x, y, c]) => `<path d="M${x},${y + 24} q${-x / 3},40 0,80" stroke="#999" stroke-width="1" fill="none"/><ellipse cx="${x}" cy="${y}" rx="16" ry="20" fill="${c}"/><path d="M${x - 6},${y - 10} q4,-6 10,-4" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>`).join('')}`, { w: 80, len: 110 });
+            add('bolsa_boxeo', 'Bolsa de boxeo', 'techo', 80, 'ceil', () => `<path d="M0,0 v60 M0,60 l-14,14 M0,60 l14,14" stroke="#555" stroke-width="3"/><rect x="-24" y="74" width="48" height="120" rx="20" fill="#e0574f"/><rect x="-24" y="96" width="48" height="8" fill="#2f3640"/><rect x="-24" y="164" width="48" height="8" fill="#2f3640"/>`, { w: 50, len: 200 });
+            add('cuadro_chuli', 'Retrato del Chuli', 'pared', 80, 'wall', () => `<rect x="-42" y="-52" width="84" height="104" rx="6" fill="#e6b422"/><rect x="-34" y="-44" width="68" height="88" fill="#fff1d6"/><g transform="translate(-30,-36) scale(.6)">${petSVG(petState(), 100).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`, { w: 84 });
+            add('corona', 'Corona navideña', 'pared', 40, 'wall', () => `<circle r="34" fill="none" stroke="#2f8f4e" stroke-width="16"/>${Array.from({ length: 10 }, (_, i) => { const a = i * 36 * Math.PI / 180; return `<circle cx="${(Math.cos(a) * 34).toFixed(1)}" cy="${(Math.sin(a) * 34).toFixed(1)}" r="4" fill="${i % 2 ? '#e0574f' : '#ffd84a'}"/>`; }).join('')}<path d="M-12,30 l12,-8 12,8 -6,12 -6,-6 -6,6 Z" fill="#e0574f"/>`, { w: 90 });
+            add('neon', 'Cartel de neón', 'luces', 70, 'wall', () => `<rect x="-70" y="-26" width="140" height="52" rx="10" fill="rgba(20,20,40,.75)"/><text x="0" y="10" text-anchor="middle" font-size="30" font-weight="900" font-family="sans-serif" fill="#ff7ad9" stroke="#ffd6f4" stroke-width="1" style="filter:drop-shadow(0 0 6px #ff4fc8)" class="lamp-glow">HOGAR</text>`, { w: 140 });
+            add('pizarra', 'Pizarra', 'pared', 35, 'wall', () => `<rect x="-60" y="-40" width="120" height="80" rx="4" fill="#8a5c32"/><rect x="-54" y="-34" width="108" height="68" fill="#2f4a3a"/><text x="0" y="-6" text-anchor="middle" font-size="14" fill="#fff" font-family="sans-serif" opacity=".9">¡Hoy sí! ✓</text><path d="M-40,12 q20,-8 40,0 t40,0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><rect x="20" y="34" width="20" height="5" rx="2" fill="#fff"/>`, { w: 120 });
+            add('repisa_plantas', 'Repisa con plantas', 'pared', 50, 'wall', () => `<rect x="-70" y="0" width="140" height="8" rx="3" fill="#a0703f"/>${[[-46, '#d9845e'], [0, '#e8e2d6'], [44, '#5b8fd6']].map(([x, c], i) => `<path d="M${x - 12},0 l-2,-18 h28 l-2,18 Z" fill="${c}"/>${i === 1 ? `<path d="M${x},-18 q-4,-20 2,-30 M${x},-18 q8,-14 14,-16 M${x},-18 q-12,-8 -14,-18" stroke="#4fb35a" stroke-width="4" fill="none" stroke-linecap="round"/>` : `<ellipse cx="${x}" cy="-26" rx="13" ry="11" fill="${i ? '#5cc067' : '#3f9a46'}"/>`}`).join('')}<path d="M-50,8 q-4,20 2,34 M40,8 q4,16 -2,28" stroke="#4fb35a" stroke-width="3" fill="none"/>`, { w: 140 });
+            add('atrapasuenos', 'Atrapasueños', 'pared', 35, 'wall', () => `<circle r="24" fill="none" stroke="#c9a06a" stroke-width="4"/><path d="M-17,-17 L17,17 M17,-17 L-17,17 M0,-24 V24 M-24,0 H24" stroke="#e8d6a8" stroke-width="1"/>${[-16, 0, 16].map((x, i) => `<path d="M${x},${22 - Math.abs(x) * .3} v${30 + i * 6}" stroke="#c9a06a" stroke-width="1.5"/><path d="M${x},${50 + i * 6} q-6,10 0,20 q6,-10 0,-20" fill="${['#f39bb6', '#9cc8f5', '#f5d76e'][i]}"/>`).join('')}`, { w: 60 });
+            add('alfombra_corazon', 'Alfombra corazón', 'alfombras', 55, 'rug', c => `<path d="M0,26 C-60,4 -110,-10 -86,-26 C-66,-38 -24,-30 0,-14 C24,-30 66,-38 86,-26 C110,-10 60,4 0,26 Z" fill="${c}"/><path d="M0,14 C-40,0 -74,-10 -60,-20 C-44,-28 -16,-22 0,-10 C16,-22 44,-28 60,-20 C74,-10 40,0 0,14 Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>`, { w: 200, def: '#ff6f91', paint: 1 });
+            add('alfombra_arcoiris', 'Alfombra arcoíris', 'alfombras', 70, 'rug', () => `${['#e0574f', '#f28c45', '#f5d76e', '#8bc34a', '#5ac8fa', '#9c6fd6'].map((c, i) => `<ellipse cx="0" cy="0" rx="${120 - i * 16}" ry="${32 - i * 4.4}" fill="${c}"/>`).join('')}`, { w: 240 });
         })();
         var HOUSE_CATS = [['paredes', '🧱 Paredes'], ['pisos', '🪵 Pisos'], ['muebles', '🛋️ Muebles'], ['deco', '🪴 Deco'], ['alfombras', '🧶 Alfombras'], ['pared', '🖼️ Cuadros'], ['luces', '💡 Luces'], ['techo', '🎐 Techo'], ['guardados', '📦 Guardados']];
         var HOUSE_ALIAS = { sofa_azul: ['sofa_rojo', '#5b8fd6'], sofa_verde: ['sofa_rojo', '#6fb57a'], sofa_blanco: ['sofa_rojo', '#f4f1ec'], sillon_rosa: ['sillon_mostaza', '#f39bb6'], cama_rosa: ['cama_azul', '#f5a3bf'] };
@@ -7701,6 +7734,7 @@
             return v;
         }
         function renderCasa() {
+            if (!window._houseSheet) window._hsAnimDone = false;
             cancelAnimationFrame(petWalkRAF); cancelAnimationFrame(window._houseRAF);
             const container = document.getElementById('customSectionBody'), h = houseData(), room = houseRoom(), rd = h.rooms[room];
             const box = container.getBoundingClientRect(), aspect = (box.width || 800) / Math.max(320, box.height || 600);
@@ -7741,6 +7775,7 @@
             startHousePet(VW, VH, floorY, items);
         }
         function houseSheetHTML() {
+            setTimeout(() => { window._hsAnimDone = !!window._houseSheet; }, 300);
             const h = houseData(), room = houseRoom(), cat = window._houseCat || 'paredes', coins = (state.settings.profile || {}).coins || 0;
             let body = '';
             if (cat === 'paredes' || cat === 'pisos') {
@@ -7752,7 +7787,7 @@
             } else {
                 body = `<div class="hs-grid">${HOUSE_ITEMS.filter(d => d.cat === cat).map(d => { const n = h.items.filter(it => it.id === d.id).length; return `<button class="hs-card ${coins < d.price ? 'poor' : ''}" onclick="houseBuy('${d.id}')">${houseThumb(d)}<span class="hs-n">${d.name}${d.paint ? ' 🎨' : ''}</span><span class="hs-p">🪙 ${d.price}${n ? ` · tenés ${n}` : ''}</span></button>`; }).join('')}</div>`;
             }
-            return `${window._housePlacing ? '' : `<div class="zen-sheet-bg" onclick="window._houseSheet=false; renderCasa()"></div>`}<div class="zen-sheet house-sheet">
+            return `${window._housePlacing ? '' : `<div class="zen-sheet-bg" onclick="window._houseSheet=false; renderCasa()"></div>`}<div class="zen-sheet house-sheet ${window._hsAnimDone ? 'noanim' : ''}">
                 <div class="zen-sheet-head"><b>🎨 Decorar · ${HOUSE_ROOMS[room]}</b><button onclick="window._houseSheet=false; renderCasa()" aria-label="Cerrar">✕</button></div>
                 <div class="hs-tabs">${HOUSE_CATS.map(([id, l]) => `<button class="${cat === id ? 'on' : ''}" onclick="window._houseCat='${id}'; renderCasa()">${l}</button>`).join('')}</div>
                 <div class="hs-body">${body}</div></div>`;
@@ -7791,6 +7826,8 @@
             const face = (e, ms) => { expr = e; exprUntil = performance.now() + ms; body.innerHTML = petSVG(P, 120, e).replace('<svg ', '<svg x="-60" y="-110" '); };
             const say = (t, ms = 2000) => { bub.innerHTML = `<g transform="translate(34,-112)"><circle r="17" fill="#fff" stroke="rgba(0,0,0,.12)"/><path d="M-8,12 l-6,10 12,-6 Z" fill="#fff"/><text y="1" font-size="18" text-anchor="middle" dominant-baseline="central">${t}</text></g>`; hp.bubUntil = performance.now() + ms; };
             window._hPetFace = face; window._hPetSay = say;
+            if (!hp.started) { hp.started = true; const bed = items.find(it => houseItem(it.id).sleep && houseItem(it.id).lay === 'floor');
+                if (window._pet && window._pet.hidden && bed) { hp.x = bed.fx * VW; hp.fy = bed.fy + 0.002; hp.liftT = houseItem(bed.id).seat; hp.lift = hp.liftT; hp.sit = 700; setTimeout(() => { face('dormido', 11000); say('💤', 5000); }, 50); } }
             const seats = items.filter(it => houseItem(it.id).lay === 'floor' && (houseItem(it.id).seat || houseItem(it.id).tv));
             const step = () => {
                 if (!document.getElementById('hPet')) return;
@@ -7824,8 +7861,21 @@
             window._houseRAF = requestAnimationFrame(step);
         }
         function housePetTap() { const hp = window._hpet; if (!hp) return; hp.tapReq = true; if (typeof buzz === 'function') buzz(10); if (window._hPetFace) { window._hPetFace('amor', 2000); window._hPetSay('💕'); } }
+        // Cuando el cielo cambia solo (pasa la hora), la imagen vieja se desvanece despacio sobre la nueva en vez de cambiar de golpe
+        function skyCrossfade() {
+            const o = document.querySelector('#customSectionBody .zen-wrap > .zen-svg'); if (!o) return null;
+            const c = o.cloneNode(true); ['gPet', 'gCrit', 'gBall'].forEach(id => { const e = c.querySelector('#' + id); if (e) e.remove(); });
+            let html = c.outerHTML; const ids = [...c.querySelectorAll('[id]')].map(e => e.id).concat(c.id ? [c.id] : []);
+            ids.forEach(id => { const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); html = html.replace(new RegExp('(id="|#)' + esc + '(?=["\\)])', 'g'), '$1' + id + '_sf'); });
+            return html.replace('<svg', '<svg aria-hidden="true"').replace(/class="zen-svg/, 'class="zen-svg sky-fade');
+        }
         function renderJardin() {
             if (window._inHouse) return renderCasa();
+            const fadeHTML = window._skyFade ? skyCrossfade() : null; window._skyFade = false;
+            renderJardinInner();
+            if (fadeHTML) { const w = document.querySelector('#customSectionBody .zen-wrap'), ns = w && w.querySelector('.zen-svg'); if (ns) { ns.style.animation = 'none'; ns.insertAdjacentHTML('afterend', fadeHTML); const f = w.querySelector('.sky-fade'); setTimeout(() => f && f.remove(), 6200); } }
+        }
+        function renderJardinInner() {
             updateTreeGrowthFromTime();
             const container = document.getElementById('customSectionBody');
             const g = gardenData();
@@ -8268,7 +8318,7 @@
                 <rect x="-56" y="-32" width="112" height="13" rx="3" fill="#9a9fa4"/><rect x="-56" y="-32" width="112" height="4" rx="2" fill="rgba(255,255,255,.25)"/></g>`;
         }
         // El cielo se actualiza solo mientras el jardín está abierto
-        setInterval(() => { if (!document.hidden && !window._plantingType && !window._plantSheet) renderJardinIfOpen(); }, 5 * 60 * 1000);
+        setInterval(() => { if (!document.hidden && !window._plantingType && !window._plantSheet && !window._placingDeco && !window._inHouse) { window._skyFade = true; renderJardinIfOpen(); window._skyFade = false; } }, 2 * 60 * 1000);
 
         var _zenResizeT = null;
         window.addEventListener('resize', () => { clearTimeout(_zenResizeT); _zenResizeT = setTimeout(renderJardinIfOpen, 200); });
@@ -8364,6 +8414,7 @@
             renderJardinIfOpen();
         }
         function renderJardinIfOpen() {
+            if (window._inHouse) return; // dentro de la casa no se redibuja sola (así no se cierra ni parpadea el panel)
             const t = document.getElementById('customSectionTitle');
             if (t && /JARD/i.test(t.innerText)) renderJardin();
         }
