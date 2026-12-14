@@ -3323,7 +3323,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14a';
+        var APP_VERSION = '2026-12-14b';
         (function () {
             let busy = false;
             const check = () => {
@@ -3740,14 +3740,14 @@
         }
         // Dibujo del paraguas: k = qué tan abierto está (0 cerrado, 1 abierto)
         function umbrellaSVG(k, hand) {
-            const w = 6 + 52 * k, h = 10 + 24 * k, top = -122, n = 6, col = '#e0574f', col2 = '#ffffff';
+            const w = 5 + 40 * k, h = 8 + 19 * k, top = -100, n = 6, col = '#000000', col2 = '#000000';
             let canopy = '', scal = `M${-w},${top + h}`;
             for (let i = 0; i < n; i++) { const x0 = -w + (2 * w / n) * i, x1 = x0 + 2 * w / n; scal += ` Q${((x0 + x1) / 2).toFixed(1)},${(top + h - 6 * k).toFixed(1)} ${x1.toFixed(1)},${top + h}`; }
             for (let i = 0; i < n; i++) { const x0 = -w + (2 * w / n) * i, x1 = x0 + 2 * w / n; canopy += `<path d="M0,${top} Q${(x0 * 0.55).toFixed(1)},${top + 2} ${x0.toFixed(1)},${top + h} Q${((x0 + x1) / 2).toFixed(1)},${(top + h - 6 * k).toFixed(1)} ${x1.toFixed(1)},${top + h} Q${(x1 * 0.55).toFixed(1)},${top + 2} 0,${top} Z" fill="${i % 2 ? col2 : col}"/>`; }
-            const ribs = k > 0.3 ? Array.from({ length: n + 1 }, (_, i) => { const x = -w + (2 * w / n) * i; return `<path d="M0,${top} Q${(x * 0.55).toFixed(1)},${top + 2} ${x.toFixed(1)},${top + h}" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/>`; }).join('') : '';
-            const strap = k < 0.3 ? `<rect x="-3.5" y="${top + h * 0.45}" width="7" height="3" rx="1.5" fill="#7a2a24"/>` : '';
+            const ribs = k > 0.3 ? Array.from({ length: n + 1 }, (_, i) => { const x = -w + (2 * w / n) * i; return `<path d="M0,${top} Q${(x * 0.55).toFixed(1)},${top + 2} ${x.toFixed(1)},${top + h}" stroke="rgba(255,255,255,.14)" stroke-width="1" fill="none"/>`; }).join('') : '';
+            const strap = k < 0.3 ? `<rect x="-3.5" y="${top + h * 0.45}" width="7" height="3" rx="1.5" fill="#000000"/>` : '';
             // el mango termina en la mano del Chuli (a la altura de la panza), con su gancho de madera
-            return `<g><path d="M0,${top - 6} V-22" stroke="#5a4636" stroke-width="2.4" stroke-linecap="round"/><path d="M0,-22 q0,9 -6,9 q-5,0 -5,-5" stroke="#7a5230" stroke-width="3.4" fill="none" stroke-linecap="round"/>${canopy}${ribs}<path d="${scal}" stroke="rgba(0,0,0,.12)" stroke-width="1" fill="none"/>${strap}<circle cx="0" cy="${top - 6}" r="2.4" fill="#5a4636"/><ellipse cx="0" cy="-30" rx="6.5" ry="5.5" fill="${hand || '#5ac8fa'}" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g>`;
+            return `<g><path d="M0,${top - 5} V-22" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/><path d="M0,-22 q0,8 -5,8 q-4.5,0 -4.5,-4.5" stroke="#000000" stroke-width="3.2" fill="none" stroke-linecap="round"/>${canopy}${ribs}${strap}<circle cx="0" cy="${top - 5}" r="2.2" fill="#000000"/><ellipse cx="0" cy="-30" rx="6.5" ry="5.5" fill="${hand || '#5ac8fa'}" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g>`;
         }
         // Estado del paraguas en el tiempo: lo saca de atrás, lo levanta, lo abre con un rebotecito; al guardar lo cierra, lo sacude y lo baja
         function umbrellaState(u, now, moving, frame) {
