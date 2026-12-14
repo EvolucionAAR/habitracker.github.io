@@ -3335,7 +3335,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14d';
+        var APP_VERSION = '2026-12-14e';
         (function () {
             let busy = false;
             const check = () => {
@@ -3345,7 +3345,12 @@
                     if (!m || m[1] === APP_VERSION) return;
                     const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
                     if (typing || anythingOpen()) { window._pendingUpdate = true; return; }
-                    showToast('✨ Actualizando a la versión nueva…'); setTimeout(() => location.reload(), 1200);
+                    // Solo un intento por versión (así nunca queda recargándose en bucle si la página nueva tarda en llegar)
+                    let tried = ''; try { tried = sessionStorage.getItem('htUpd') || ''; } catch (e) { }
+                    if (tried === m[1]) return;
+                    try { sessionStorage.setItem('htUpd', m[1]); } catch (e) { }
+                    showToast('✨ Actualizando a la versión nueva…');
+                    setTimeout(() => { if (anythingOpen()) { window._pendingUpdate = true; try { sessionStorage.removeItem('htUpd'); } catch (e) { } return; } location.replace(location.pathname + '?v=' + encodeURIComponent(m[1])); }, 1200);
                 }).catch(() => { busy = false; });
             };
             setInterval(check, 3 * 60 * 1000);
@@ -3385,9 +3390,11 @@
         document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.hitem, .deco-obj')) e.preventDefault(); }, { passive: false, capture: true });
         // Botón "atrás" del celular: mientras haya algo abierto, va cerrando de a una cosa en vez de salir de la app
         (function () {
-            const guard = () => { const g = history.state && history.state.hGuard, o = anythingOpen(); if (o && !g) history.pushState({ hGuard: 1 }, ''); else if (!o && g) history.back(); };
-            document.addEventListener('click', () => setTimeout(guard, 260), true);
-            window.addEventListener('popstate', () => { if (backStep()) setTimeout(guard, 260); });
+            let selfBack = false;
+            const guard = () => { const g = history.state && history.state.hGuard, o = anythingOpen(); if (o && !g) history.pushState({ hGuard: 1 }, ''); else if (!o && g) { selfBack = true; history.back(); } };
+            document.addEventListener('click', () => setTimeout(guard, 400), true);
+            // Si el "atrás" lo hizo la app misma (para limpiar), no cierra nada: así no se cierra un menú que acabás de abrir
+            window.addEventListener('popstate', () => { if (selfBack) { selfBack = false; if (anythingOpen()) history.pushState({ hGuard: 1 }, ''); return; } if (backStep()) setTimeout(guard, 400); });
         })();
         function hdSetSince(v) {
             const h = hdHabit(); if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
@@ -4889,7 +4896,7 @@
         }
         window.addEventListener('resize', () => { if (document.getElementById('menuContent').classList.contains('open')) fitMenu(); });
 
-        window.toggleMenu = function(show) { const o = document.getElementById('menuOverlay'), c = document.getElementById('menuContent'); if(show){ o.classList.remove('hidden'); fitMenu(); setTimeout(() => { o.classList.remove('opacity-0'); c.classList.add('open'); }, 10); } else { o.classList.add('opacity-0'); c.classList.remove('open'); setTimeout(() => o.classList.add('hidden'), 300); } }
+        window.toggleMenu = function(show) { const o = document.getElementById('menuOverlay'), c = document.getElementById('menuContent'); if(show){ o.classList.remove('hidden'); try { fitMenu(); } catch (e) { console.warn(e); } setTimeout(() => { o.classList.remove('opacity-0'); c.classList.add('open'); }, 10); } else { o.classList.add('opacity-0'); c.classList.remove('open'); setTimeout(() => o.classList.add('hidden'), 300); } }
         
         function openSubMenu(type) {
             window.toggleMenu(false);
