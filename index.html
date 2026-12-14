@@ -3341,7 +3341,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14g';
+        var APP_VERSION = '2026-12-14h';
         (function () {
             let busy = false;
             const check = () => {
@@ -7908,7 +7908,7 @@
             // Objetos
             const items = h.items.filter(it => it.r === room && houseItem(it.id));
             const k = 1, depth = fy => 0.86 + fy * 0.28;
-            const itemG = (it, inner, cls) => `<g class="hitem ${cls || ''} ${window._houseSel === it.u ? 'sel' : ''}" data-u="${it.u}" ${cls === 'zobj' ? `data-f="${it.fy || 0.3}"` : ''} transform="${houseTf(it)}" onpointerdown="houseDown(event,'${it.u}')">${inner}</g>`;
+            const itemG = (it, inner, cls) => `<g class="hitem ${cls || ''} ${window._houseSel === it.u ? 'sel' : ''}" data-u="${it.u}" ${cls === 'zobj' ? `data-f="${it.fy == null ? 0.3 : it.fy}"` : ''} transform="${houseTf(it)}" onpointerdown="houseDown(event,'${it.u}')">${inner}</g>`;
             const art = (it, d) => ['wall', 'floor'].includes(d.lay) ? `<g transform="scale(${it.fl ? -1 : 1},1)">${d.svg(it.c)}</g>` : d.svg(it.c);
             ['wall', 'ceil', 'rug'].forEach(L => items.filter(it => houseItem(it.id).lay === L).forEach(it => { s += itemG(it, art(it, houseItem(it.id))); }));
             items.filter(it => houseItem(it.id).lay === 'floor').sort((a, b) => a.fy - b.fy).forEach(it => { s += itemG(it, art(it, houseItem(it.id)), 'zobj'); });
