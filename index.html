@@ -3341,7 +3341,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14i';
+        var APP_VERSION = '2026-12-14k';
         (function () {
             let busy = false;
             const check = () => {
@@ -7917,7 +7917,7 @@
             if (night) s += `<rect width="${VW}" height="${VH}" fill="rgba(20,30,70,.16)" pointer-events="none"/>`;
             // El Chuli
             const P = petState();
-            s += `<g id="hPet" onclick="event.stopPropagation(); housePetTap()" style="cursor:pointer"><rect x="-72" y="-170" width="144" height="175" fill="transparent"/><g id="hPetBody">${petSVG(P, 175).replace('<svg ', '<svg x="-87" y="-160" ')}</g><g id="hPetBub"></g></g>`;
+            s += `<g id="hPet" onclick="event.stopPropagation(); housePetTap()" style="cursor:pointer"><rect x="-72" y="-170" width="144" height="175" fill="transparent"/><g id="hPetBody">${petSVG(P, 175).replace('<svg ', '<svg x="-87" y="-160" ')}</g><g id="hPetBlanket"></g><g id="hPetBub"></g></g>`;
             const cid = gardenData().companion;
             if (cid) s += `<g id="hCrit" class="crit-${cid}" onclick="event.stopPropagation(); houseCritTap()" style="cursor:pointer"><rect x="-30" y="-50" width="60" height="55" fill="transparent"/><g id="hCritIn"><g class="crit-hop">${critterSVG(cid)}</g></g><g id="hCritBub"></g></g>`;
             const placing = window._housePlacing, sel = window._houseSel && h.items.find(x => x.u === window._houseSel), selD = sel && houseItem(sel.id);
@@ -7985,7 +7985,7 @@
             const obs = items.filter(it => { const d = houseItem(it.id); return d.lay === 'floor' && (d.w || 0) >= 44; }).map(it => { const d = houseItem(it.id), dp = 0.86 + (it.fy || 0) * 0.28; return { u: it.u, x: it.fx * VW, fy: it.fy || 0, rx: d.w / 2 * dp + 72, ry: 0.07 + d.w / 2400 }; });
             window.hObsPush = (x, fy, ignore, grow) => {
                 // Cada mueble ocupa desde la pared hasta su frente: así nadie queda escondido detrás. Se los rodea por delante o por los costados.
-                for (let k = 0; k < 3; k++) obs.forEach(o => { if (o.u === ignore) return; const rx = o.rx * (grow || 1), front = o.fy + o.ry * (grow || 1); if (Math.abs(x - o.x) < rx && fy < front) { const dF = (front - fy) * 200, dL = x - (o.x - rx), dR = (o.x + rx) - x; if (dF <= dL && dF <= dR) fy = front; else if (dL < dR) x = o.x - rx; else x = o.x + rx; } });
+                if (ignore !== '*') for (let k = 0; k < 3; k++) obs.forEach(o => { if (o.u === ignore) return; const rx = o.rx * (grow || 1), front = o.fy + o.ry * (grow || 1); if (Math.abs(x - o.x) < rx && fy < front) { const dF = (front - fy) * 200, dL = x - (o.x - rx), dR = (o.x + rx) - x; if (dF <= dL && dF <= dR) fy = front; else if (dL < dR) x = o.x - rx; else x = o.x + rx; } });
                 return [Math.max(VW * 0.04, Math.min(VW * 0.96, x)), Math.max(0, Math.min(1, fy))];
             };
             let hp = window._hpet; if (!hp || hp.room !== houseRoom()) hp = window._hpet = { room: houseRoom(), x: VW * 0.45, fy: 0.6, wait: 40, tgt: null, sit: 0, lift: 0 };
@@ -7994,7 +7994,7 @@
             const say = (t, ms = 2000) => { bub.innerHTML = `<g transform="translate(50,-162)"><circle r="17" fill="#fff" stroke="rgba(0,0,0,.12)"/><path d="M-8,12 l-6,10 12,-6 Z" fill="#fff"/><text y="1" font-size="18" text-anchor="middle" dominant-baseline="central">${t}</text></g>`; hp.bubUntil = performance.now() + ms; };
             window._hPetFace = face; window._hPetSay = say;
             if (!hp.started) { hp.started = true; const bed = items.find(it => it.id !== 'camita' && houseItem(it.id).sleep && houseItem(it.id).lay === 'floor');
-                if (window._pet && window._pet.hidden && bed) { hp.x = bed.fx * VW; hp.fy = bed.fy + 0.002; hp.liftT = houseItem(bed.id).seat; hp.lift = hp.liftT; hp.sit = 700; setTimeout(() => { face('dormido', 11000); say('💤', 5000); }, 50); } }
+                if (window._pet && window._pet.hidden && bed) { hp.x = bed.fx * VW; hp.fy = bed.fy + 0.002; hp.liftT = houseItem(bed.id).seat; hp.lift = hp.liftT; hp.sit = 700; hp.lie = bed.fl ? 1 : -1; hp.lieBed = bed; setTimeout(() => { face('dormido', 11000); say('💤', 5000); }, 50); } }
             const seats = items.filter(it => it.id !== 'camita' && houseItem(it.id).lay === 'floor' && (houseItem(it.id).seat || houseItem(it.id).tv));
             const step = () => {
                 if (!document.getElementById('hPet')) return;
@@ -8002,17 +8002,17 @@
                 if (expr && now > exprUntil) { expr = null; body.innerHTML = petSVG(P, 175).replace('<svg ', '<svg x="-87" y="-160" '); }
                 if (hp.bubUntil && now > hp.bubUntil) { bub.innerHTML = ''; hp.bubUntil = 0; }
                 if (P.stage > 0) {
-                    if (hp.sit > 0) { hp.sit--; if (!hp.sit) { hp.liftT = 0; hp.fy = Math.min(1, hp.fy + 0.12); } }
+                    if (hp.sit > 0) { hp.sit--; if (!hp.sit) { hp.liftT = 0; hp.lie = 0; hp.fy = Math.min(1, hp.fy + 0.12); } }
                     else if (hp.tgt) {
                         const tx = hp.tgt.x, dx = tx - hp.x, dfy = hp.tgt.fy - hp.fy, dist = Math.hypot(dx, dfy * 200);
                         if (dist < 4) {
                             const t = hp.tgt; hp.tgt = null;
-                            if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { hp.sit = 420; face('risa', 6000); say('📺', 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { face('dormido', 9500); say('💤', 4000); } else { face('sereno', 6000); say('😌'); } hp.fy = t.seat.fy + 0.002; } }
+                            if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { hp.sit = 420; face('risa', 6000); say('📺', 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { hp.lie = t.seat.fl ? 1 : -1; hp.lieBed = t.seat; face('dormido', 9500); say('💤', 4000); } else { face('sereno', 6000); say('😌'); } hp.fy = t.seat.fy + 0.002; } }
                             else if (t.vest) { face('facha', 2500); say('🪞', 1500); hp.wait = 120; setTimeout(() => openVestidor(), 600); }
                             else if (t.act) { const A = HOUSE_ACT[t.act] || ['✨', 'curioso', 2500]; if (A[0]) { face(A[1], A[2]); say(A[0], A[2]); } hp.wait = Math.round(A[2] / 16); if (A[3]) hp.dance = frame; hp.bounceAct = A[3] === 'bounce'; }
                             else hp.wait = 60 + Math.random() * 120;
                         } else {
-                            const v = 1.6, np = hObsPush(hp.x + dx / dist * v, hp.fy + dfy / dist * v, hp.tgt.seat && hp.tgt.seat.u); hp.x = np[0]; hp.fy = np[1]; hp.dir = dx < 0 ? -1 : 1;
+                            const v = 1.6, np = hObsPush(hp.x + dx / dist * v, hp.fy + dfy / dist * v, hp.tgt.seat ? (dist < 90 ? '*' : hp.tgt.seat.u) : null); hp.x = np[0]; hp.fy = np[1]; hp.dir = dx < 0 ? -1 : 1;
                             if (hp.best === undefined || dist < hp.best - 0.5) { hp.best = dist; hp.np = 0; } else if (++hp.np > 80) { hp.tgt = null; hp.best = undefined; hp.wait = 30; }
                         }
                     } else if (hp.wait > 0) hp.wait--;
@@ -8027,7 +8027,15 @@
                 hp.lift = (hp.lift || 0) + ((hp.liftT || 0) - (hp.lift || 0)) * 0.15;
                 const moving = !!hp.tgt, bob = moving ? Math.abs(Math.sin(frame / 6)) * 5 : (hp.dance && frame - hp.dance < Math.max(110, hp.wait || 0) ? Math.abs(Math.sin(frame / (hp.bounceAct ? 5 : 7))) * (hp.bounceAct ? 16 : 10) : 0) + (hp.tapAt && frame - hp.tapAt < 24 ? Math.sin((frame - hp.tapAt) / 24 * Math.PI) * 16 : 0);
                 const sc = 0.86 + hp.fy * 0.28;
-                el.setAttribute('transform', `translate(${hp.x.toFixed(1)},${(fyY(hp.fy) - hp.lift * sc - bob).toFixed(1)}) scale(${sc.toFixed(3)})`);
+                // Acostado en la cama: de costado, con la cabeza sobre la almohada
+                hp.lieK = (hp.lieK || 0) + ((hp.lie ? 1 : 0) - (hp.lieK || 0)) * 0.12;
+                const lk = hp.lieK, ld = hp.lie || hp.lieLast || -1; if (hp.lie) hp.lieLast = hp.lie;
+                body.setAttribute('transform', lk > 0.01 ? `translate(${(ld * 14 * lk).toFixed(1)},${(52 * lk).toFixed(1)}) rotate(${(ld * 84 * lk).toFixed(1)} 0 -40) scale(${(1 - 0.12 * lk).toFixed(3)})` : '');
+                el.setAttribute('transform', `translate(${hp.x.toFixed(1)},${(fyY(hp.fy) - hp.lift * sc - bob * (1 - lk)).toFixed(1)}) scale(${sc.toFixed(3)})`);
+                // Frazada de la cama por encima del Chuli dormido (solo en camas)
+                const bl = document.getElementById('hPetBlanket'), lb = hp.lie && hp.lieBed && /^cama_/.test(hp.lieBed.id) ? hp.lieBed : null, bk = lb ? lb.u + (lb.c || '') + (lb.fl ? 'f' : '') : '';
+                if (bl && bl.dataset.k !== bk) { bl.dataset.k = bk; if (!lb) bl.innerHTML = ''; else { const c = lb.c || houseItem(lb.id).def, dd = hexMix(c, '#000000', 0.2); bl.innerHTML = `<g transform="scale(${lb.fl ? -1 : 1},1)" class="pet-blanket"><path d="M14,-16 Q8,10 16,40 L106,40 L106,-6 Q60,-22 14,-16 Z" fill="${c}"/><path d="M14,-16 Q8,10 16,40" stroke="${dd}" stroke-width="3" fill="none"/><path d="M16,-15 Q10,8 18,38 L28,38 Q22,8 26,-16 Z" fill="#fff" opacity=".9"/><path d="M40,6 q30,-5 62,0" stroke="${dd}" stroke-width="2" fill="none" opacity=".5"/></g>`; } }
+                if (bl) bl.style.opacity = lk.toFixed(2);
                 if (frame % 8 === 0) zSortChar(el, hp.fy + 0.0005, 0.0001);
                 const ce = document.getElementById('hCrit');
                 if (ce) {
@@ -8057,7 +8065,7 @@
         var HOUSE_VEST = ['espejo', 'tocador', 'ropero', 'perchero', 'comoda'];
         function houseInteract(u) {
             const hp = window._hpet, it = houseData().items.find(x => x.u === u); if (!hp || !it) return;
-            const d = houseItem(it.id), { VW } = window._hGeo; hp.sit = 0; hp.liftT = 0; hp.wait = 0; hp.best = undefined; hp.np = 0;
+            const d = houseItem(it.id), { VW } = window._hGeo; hp.sit = 0; hp.liftT = 0; hp.lie = 0; hp.wait = 0; hp.best = undefined; hp.np = 0;
             if (window._hPetSay) window._hPetSay('❗', 700);
             if (d.lay === 'floor' && (d.seat || d.tv) && it.id !== 'camita') { hp.tgt = d.tv ? { x: it.fx * VW + 50, fy: Math.min(1, it.fy + 0.35), seat: it } : { x: it.fx * VW, fy: it.fy + 0.002, seat: it }; return; }
             const fy = d.lay === 'wall' ? 0.06 : d.lay === 'ceil' ? 0.3 : d.lay === 'rug' ? it.fy : Math.min(1, (it.fy || 0) + 0.16);
