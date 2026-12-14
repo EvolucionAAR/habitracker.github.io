@@ -2277,7 +2277,8 @@
         // CARGA INSTANTÁNEA (OFFLINE / CACHÉ)
         if (hasLocalData || !auth) {
             document.getElementById('authOverlay').style.display = 'none';
-            init();
+            // Se arranca cuando todo el código terminó de cargar (antes arrancaba a mitad de camino y podía trabar todos los botones)
+            setTimeout(init, 0);
         }
 
         if (auth) {
@@ -3340,7 +3341,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14f';
+        var APP_VERSION = '2026-12-14g';
         (function () {
             let busy = false;
             const check = () => {
