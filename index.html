@@ -3341,7 +3341,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14l';
+        var APP_VERSION = '2026-12-14m';
         (function () {
             let busy = false;
             const check = () => {
@@ -8037,13 +8037,11 @@
                 if (bl && bl.dataset.k !== bk) { bl.dataset.k = bk; if (!lb) bl.innerHTML = ''; else {
                     const c = lb.c || houseItem(lb.id).def, dd = hexMix(c, '#000000', 0.22), ll = hexMix(c, '#ffffff', 0.3), pc = petColor(P);
                     bl.innerHTML = `<g transform="scale(${lb.fl ? -1 : 1},1)">
-                        <g class="pet-sleephead"><ellipse cx="-66" cy="-20" rx="27" ry="24" fill="${pc}"/><ellipse cx="-74" cy="-30" rx="9" ry="5" fill="rgba(255,255,255,.35)"/>
-                        <path d="M-80,-18 q5,4 10,0 M-60,-18 q5,4 10,0" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-82" cy="-9" r="4" fill="#ff8fab" opacity=".55"/><circle cx="-50" cy="-9" r="4" fill="#ff8fab" opacity=".55"/><path d="M-69,-6 q3,2 6,0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-                        <path d="M-50,36 L-50,-2 Q-46,-30 -8,-32 Q40,-40 84,-28 Q106,-20 106,6 L106,36 Z" fill="${c}"/>
-                        <path d="M-8,-32 Q40,-40 84,-28 Q106,-20 106,6" stroke="${ll}" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
-                        <path d="M-50,36 L-50,-2 Q-46,-30 -8,-32 L-8,-30 Q-36,-26 -38,0 L-38,36 Z" fill="#ffffff"/>
-                        <path d="M-38,0 L-38,36" stroke="${dd}" stroke-width="2"/>
-                        <path d="M10,-10 q20,6 34,-2 M40,10 q24,6 44,-4 M0,18 q18,4 30,0" stroke="${dd}" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
+                        ${petSVG(P, 92, 'dormido').replace('<svg ', '<svg x="-108" y="-90" ')}
+                        <path d="M-92,40 L-92,-4 Q-70,-10 -44,-12 Q-14,-34 28,-34 Q80,-38 100,-24 Q108,-12 106,6 L106,40 Z" fill="${c}"/>
+                        <path d="M-44,-12 Q-14,-34 28,-34 Q80,-38 100,-24" stroke="${ll}" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
+                        <path d="M-92,-4 Q-70,-10 -44,-12 L-42,-1 Q-70,3 -92,7 Z" fill="#ffffff"/><path d="M-92,7 Q-70,3 -42,-1" stroke="${dd}" stroke-width="1.6" fill="none" opacity=".5"/>
+                        <path d="M0,-6 q20,6 34,-2 M40,10 q24,6 44,-4 M-20,18 q18,4 30,0 M-90,22 q16,4 30,0" stroke="${dd}" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
                         <path d="M-50,36 H106" stroke="${dd}" stroke-width="3" opacity=".5"/></g>`; } }
                 if (body) body.style.opacity = lb ? (1 - lk).toFixed(2) : '';
                 if (bl) bl.style.opacity = lk.toFixed(2);
