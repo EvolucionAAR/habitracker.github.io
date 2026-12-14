@@ -865,6 +865,18 @@
         .house-selbar { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); padding: 6px 8px 6px 14px; border-radius: 999px; color: #fff; z-index: 7; white-space: nowrap; }
         .house-selbar b { font-size: 0.85rem; margin-right: 4px; } .house-selbar button { background: rgba(255,255,255,.18); color: #fff; font-weight: 700; font-size: 0.8rem; padding: 6px 10px; border-radius: 999px; }
         .zen-sheet.noanim { animation: none !important; }
+        .house-editbar { position: absolute; right: 12px; bottom: 14px; left: 12px; display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; z-index: 6; }
+        .house-editbar span { background: rgba(0,0,0,.6); color: #fff; font-size: 0.78rem; padding: 8px 12px; border-radius: 999px; backdrop-filter: blur(6px); }
+        .house-editbar button { background: rgba(0,0,0,.65); color: #fff; font-weight: 800; font-size: 0.85rem; padding: 10px 16px; border-radius: 999px; backdrop-filter: blur(6px); }
+        .house-editbar button.done { background: #2f8f4e; }
+        .vest { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .vest-big { width: 150px; height: 150px; } .vest-coins { font-weight: 800; color: #f59e0b; font-size: 0.9rem; }
+        .vest-tabs { justify-content: center; }
+        .vest-grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 44vh; overflow-y: auto; scrollbar-width: none; }
+        .vest-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 8px; border-radius: 14px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); }
+        .vest-card.on { border: 2px solid #2f8f4e; } .vest-card.poor { opacity: .5; }
+        .vest-card span { font-size: 0.74rem; font-weight: 700; text-align: center; line-height: 1.15; min-height: 1.15em; } .vest-card small { font-size: 0.7rem; font-weight: 700; color: #f59e0b; }
+        .vest-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(0,0,0,.2); }
         .hs-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
         .hs-tabs button { padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--bg-body); color: var(--text-muted); border: 1px solid var(--border-color); }
         .hs-tabs button.on { background: #2f8f4e; color: #fff; border-color: #2f8f4e; }
@@ -2196,7 +2208,7 @@
             }));
             out.trees = [...map.values()];
             out.removedTrees = [...removed].slice(-200);
-            ['ownedDecos', 'ownedBgs', 'ownedPets', 'ownedZones'].forEach(f => { const u = [...new Set([...(a[f] || []), ...(b[f] || [])])]; if (u.length) out[f] = u; });
+            ['ownedDecos', 'ownedBgs', 'ownedPets', 'ownedZones', 'ownedWear'].forEach(f => { const u = [...new Set([...(a[f] || []), ...(b[f] || [])])]; if (u.length) out[f] = u; });
             out.perfectWeeks = Math.max(a.perfectWeeks || 0, b.perfectWeeks || 0);
             return out;
         }
@@ -3323,7 +3335,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14c';
+        var APP_VERSION = '2026-12-14d';
         (function () {
             let busy = false;
             const check = () => {
@@ -3356,6 +3368,7 @@
                 else if (window._housePal) { window._housePal = false; renderCasa(); }
                 else if (window._houseSel) { window._houseSel = null; renderCasa(); }
                 else if (window._houseSheet) { window._houseSheet = false; renderCasa(); }
+                else if (window._houseEdit) { window._houseEdit = false; renderCasa(); }
                 else exitHouse();
             }
             else if (window._placingDeco && backOpen('customSectionOverlay')) cancelPlaceDeco();
@@ -4041,7 +4054,7 @@
                 }
                 if (pet.workout) {
                     // Flexiones: el Chuli se pone un cuerpo de fisicoculturista (con su cara de siempre) y hace flexiones de brazos
-                    const col = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage];
+                    const col = petColor(P);
                     if (!document.getElementById('muscB')) {
                         body.innerHTML = `<defs>
                                 <linearGradient id="skinG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hexMix(col, '#ffffff', 0.35)}"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="${hexMix(col, '#000000', 0.32)}"/></linearGradient>
@@ -4096,7 +4109,7 @@
                     if (pet.umb) {
                         const st = umbrellaState(pet.umb, nowU, moving, frame);
                         if (st.done) { pet.umb = null; umbG.innerHTML = ''; pet.umbK = null; }
-                        else { if (st.k !== pet.umbK || !umbG.firstChild) { umbG.innerHTML = umbrellaSVG(st.k, ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage]); pet.umbK = st.k; } umbG.firstChild.setAttribute('transform', `translate(${(pet.dir * st.dx).toFixed(1)},${st.dy.toFixed(1)}) rotate(${(pet.dir * st.ang).toFixed(1)} 0 -30)`); umbG.style.opacity = st.op.toFixed(2); }
+                        else { if (st.k !== pet.umbK || !umbG.firstChild) { umbG.innerHTML = umbrellaSVG(st.k, petColor(P)); pet.umbK = st.k; } umbG.firstChild.setAttribute('transform', `translate(${(pet.dir * st.dx).toFixed(1)},${st.dy.toFixed(1)}) rotate(${(pet.dir * st.ang).toFixed(1)} 0 -30)`); umbG.style.opacity = st.op.toFixed(2); }
                     } else if (umbG.firstChild) { umbG.innerHTML = ''; pet.umbK = null; }
                 }
                 const acc = document.getElementById('gPetAcc');
@@ -4385,14 +4398,15 @@
             enojado: ['<circle cx="39" cy="48" r="4" fill="#222"/><circle cx="61" cy="48" r="4" fill="#222"/><path d="M32 40 l13 5 M68 40 l-13 5" stroke="#222" stroke-width="3" stroke-linecap="round"/>', '<path d="M41 64 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', '']
         };
         function petSVG(P, size, expr) {
-            const col = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage];
+            const col = petColor(P);
             if (P.stage === 0) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="88" rx="22" ry="5" fill="rgba(0,0,0,.25)"/><g class="pet-bob"><path d="M50 14 C72 14 80 48 80 62 C80 80 67 88 50 88 C33 88 20 80 20 62 C20 48 28 14 50 14Z" fill="${col}" stroke="#d8c6a0" stroke-width="2"/><circle cx="38" cy="40" r="5" fill="#e8d3a8"/><circle cx="62" cy="58" r="7" fill="#e8d3a8"/><circle cx="44" cy="70" r="4" fill="#e8d3a8"/>${P.total ? '<path d="M30 50 L38 46 L44 52 L52 45 L58 51" fill="none" stroke="#a88f62" stroke-width="2"/>' : ''}</g></svg>`;
             let eyesX = null, mouthX = null;
             const eyes = P.mood === 'feliz' ? '<path d="M34 48 q5 -6 10 0 M56 48 q5 -6 10 0" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
                 : '<g class="pet-blink"><circle cx="39" cy="47" r="4.5" fill="#222"/><circle cx="61" cy="47" r="4.5" fill="#222"/><circle cx="40.5" cy="45.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="45.5" r="1.4" fill="#fff"/></g>';
             const mouth = { feliz: '<path d="M38 58 q12 14 24 0 Z" fill="#a33" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>', contento: '<path d="M40 59 q10 8 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', tranqui: '<path d="M43 61 h14" stroke="#222" stroke-width="3" stroke-linecap="round"/>', preocupado: '<path d="M41 63 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', triste: '<path d="M40 64 q10 -9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 52 q3 6 0 9 q-3 -3 0 -9Z" fill="#5ac8fa"/>' }[P.mood];
             const s = [0, 0.78, 0.88, 0.96, 1][P.stage];
-            const crown = P.stage === 4 ? '<path d="M34 22 L40 10 L50 20 L60 10 L66 22 Z" fill="#ffd700" stroke="#c99a00" stroke-width="2"/>' : P.stage >= 2 ? '<path d="M50 20 q-4 -10 4 -14" stroke="' + col + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="55" cy="6" r="4" fill="#ff6b9a"/>' : '';
+            const LK = petLook(P), hasHat = LK.hat && P.stage > 0;
+            const crown = hasHat ? '' : P.stage === 4 ? '<path d="M34 22 L40 10 L50 20 L60 10 L66 22 Z" fill="#ffd700" stroke="#c99a00" stroke-width="2"/>' : P.stage >= 2 ? '<path d="M50 20 q-4 -10 4 -14" stroke="' + col + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="55" cy="6" r="4" fill="#ff6b9a"/>' : '';
             const X = expr && PET_EXPR[expr];
             if (X) { eyesX = X[0]; mouthX = X[1]; }
             const extra = X ? X[2] : '';
@@ -4401,7 +4415,7 @@
                 <path d="M50 18 C76 18 86 42 86 62 C86 82 70 90 50 90 C30 90 14 82 14 62 C14 42 24 18 50 18Z" fill="${col}"/>
                 <ellipse cx="50" cy="72" rx="20" ry="13" fill="rgba(255,255,255,.35)"/>
                 <ellipse cx="18" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? -40 : 15} 18 66)"/><ellipse cx="82" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? 40 : -15} 82 66)"/>
-                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/>${eyesX || eyes}${mouthX || mouth}${extra}</g></g>${hearts}</svg>`;
+                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/>${eyesX || eyes}${mouthX || mouth}${P.stage > 0 ? wearSVG(LK) : ''}${extra}</g></g>${hearts}</svg>`;
         }
         function petHTML() {
             const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
@@ -4417,12 +4431,65 @@
             buzz(10);
             clearTimeout(petPokeT); petPokeT = setTimeout(() => { el.innerHTML = petSVG(P, 170); petPokeN = 0; }, 1600);
         }
+
+        // ======== Vestidor del Chuli: color y ropa (se guarda en el jardín para que se combine bien entre dispositivos) ========
+        var PET_STAGE_COLS = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'];
+        var PET_COLORS = ['#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33', '#ff8fab', '#ff6b6b', '#ffa94d', '#8ce99a', '#66d9e8', '#748ffc', '#f783ac', '#e599f7', '#c0a080', '#ced4da', '#ffffff', '#495057'];
+        var PET_WEAR = [
+            { id: 'gorro_lana', name: 'Gorro de lana', slot: 'hat', price: 60, svg: '<path d="M27 34 Q27 11 50 10 Q73 11 73 34 Z" fill="#e0574f"/><path d="M34 16 v18 M42 12 v22 M50 11 v23 M58 12 v22 M66 16 v18" stroke="rgba(0,0,0,.12)" stroke-width="2"/><rect x="24" y="29" width="52" height="9" rx="4.5" fill="#f2f2f2"/><circle cx="50" cy="8" r="6" fill="#f2f2f2"/>' },
+            { id: 'galera', name: 'Galera', slot: 'hat', price: 120, svg: '<ellipse cx="50" cy="24" rx="27" ry="5" fill="#222"/><rect x="36" y="-4" width="28" height="28" rx="3" fill="#2a2a2a"/><rect x="36" y="14" width="28" height="6" fill="#c92a2a"/><path d="M39 -1 v20" stroke="rgba(255,255,255,.15)" stroke-width="3"/>' },
+            { id: 'gorra', name: 'Gorra', slot: 'hat', price: 70, svg: '<path d="M28 30 Q29 11 50 11 Q71 11 72 30 Z" fill="#4c6ef5"/><ellipse cx="78" cy="29" rx="15" ry="4.5" fill="#364fc7"/><circle cx="50" cy="12" r="3" fill="#364fc7"/><path d="M40 24 h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' },
+            { id: 'sombrero_paja', name: 'Sombrero de paja', slot: 'hat', price: 90, svg: '<ellipse cx="50" cy="25" rx="37" ry="7" fill="#e8c77a"/><path d="M31 25 Q32 6 50 6 Q68 6 69 25 Z" fill="#f0d48a"/><rect x="31" y="17" width="38" height="6" fill="#e0574f"/><path d="M20 25 q30 6 60 0" stroke="#c9a45a" stroke-width="1.5" fill="none"/>' },
+            { id: 'gorro_navidad', name: 'Gorro navideño', slot: 'hat', price: 80, svg: '<path d="M28 30 Q36 4 62 2 Q80 4 84 18 L78 22 Q70 12 64 14 Q74 22 72 30 Z" fill="#e03131"/><rect x="24" y="27" width="52" height="9" rx="4.5" fill="#fff"/><circle cx="82" cy="21" r="6" fill="#fff"/>' },
+            { id: 'corona', name: 'Corona', slot: 'hat', price: 150, svg: '<path d="M32 26 L35 8 L43 18 L50 4 L57 18 L65 8 L68 26 Z" fill="#ffd43b" stroke="#c99a00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="20" r="3" fill="#e03131"/><circle cx="39" cy="22" r="2" fill="#4c6ef5"/><circle cx="61" cy="22" r="2" fill="#4c6ef5"/>' },
+            { id: 'mono', name: 'Moño', slot: 'hat', price: 40, svg: '<path d="M64 20 l-12 -8 v16 Z M64 20 l12 -8 v16 Z" fill="#f06595"/><circle cx="64" cy="20" r="4" fill="#d6336c"/>' },
+            { id: 'auriculares', name: 'Auriculares', slot: 'hat', price: 100, svg: '<path d="M18 50 Q18 12 50 12 Q82 12 82 50" stroke="#343a40" stroke-width="5" fill="none"/><rect x="11" y="42" width="12" height="20" rx="5" fill="#e03131"/><rect x="77" y="42" width="12" height="20" rx="5" fill="#e03131"/>' },
+            { id: 'flor', name: 'Flor en la cabeza', slot: 'hat', price: 35, svg: '<g transform="translate(66 22)">' + [0, 72, 144, 216, 288].map(r => '<ellipse cx="0" cy="-6" rx="4" ry="6" fill="#ff8fc8" transform="rotate(' + r + ')"/>').join('') + '<circle r="3.5" fill="#ffd43b"/></g>' },
+            { id: 'redondos', name: 'Anteojos redondos', slot: 'glasses', price: 50, svg: '<circle cx="39" cy="47" r="8.5" fill="rgba(255,255,255,.25)" stroke="#343a40" stroke-width="2.5"/><circle cx="61" cy="47" r="8.5" fill="rgba(255,255,255,.25)" stroke="#343a40" stroke-width="2.5"/><path d="M47.5 46 q2.5 -2 5 0 M30.5 46 l-8 -3 M69.5 46 l8 -3" stroke="#343a40" stroke-width="2.5" fill="none"/>' },
+            { id: 'de_sol', name: 'Anteojos de sol', slot: 'glasses', price: 70, svg: '<path d="M28 41 h20 q0 13 -10 13 q-10 0 -10 -13 Z M52 41 h20 q0 13 -10 13 q-10 0 -10 -13 Z" fill="#111"/><path d="M48 43 h4 M28 41 l-6 -2 M72 41 l6 -2" stroke="#111" stroke-width="2.5"/><path d="M32 44 l5 0" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round"/>' },
+            { id: 'corazones', name: 'Anteojos de corazón', slot: 'glasses', price: 60, svg: '<path d="M39 54 c-12 -8 -12 -16 -5 -17 c3 0 5 2 5 4 c0 -2 2 -4 5 -4 c7 1 7 9 -5 17Z M61 54 c-12 -8 -12 -16 -5 -17 c3 0 5 2 5 4 c0 -2 2 -4 5 -4 c7 1 7 9 -5 17Z" fill="#ff6b9a" stroke="#c2255c" stroke-width="1.5"/><path d="M45 43 h10" stroke="#c2255c" stroke-width="2"/>' },
+            { id: 'bufanda', name: 'Bufanda', slot: 'neck', price: 55, svg: '<path d="M22 66 Q50 76 78 66 L79 74 Q50 84 21 74 Z" fill="#4c6ef5"/><path d="M62 74 l3 16 h8 l-3 -18 Z" fill="#4c6ef5"/><path d="M30 69 v6 M40 71 v6 M50 72 v6 M60 71 v6 M70 69 v6" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M64 88 v4 M68 88 v4 M72 88 v4" stroke="#364fc7" stroke-width="1.5"/>' },
+            { id: 'corbata', name: 'Moño de gala', slot: 'neck', price: 45, svg: '<path d="M50 70 l-11 -7 v14 Z M50 70 l11 -7 v14 Z" fill="#212529"/><circle cx="50" cy="70" r="3.5" fill="#000"/>' },
+            { id: 'collar_flores', name: 'Collar de flores', slot: 'neck', price: 50, svg: [[26, 66], [33, 71], [41, 74], [50, 75], [59, 74], [67, 71], [74, 66]].map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + ['#ff8fc8', '#ffd43b', '#ff6b6b', '#ffa94d'][i % 4] + '"/><circle cx="' + x + '" cy="' + y + '" r="1.5" fill="#fff3bf"/>').join('') },
+            { id: 'panuelo', name: 'Pañuelo', slot: 'neck', price: 40, svg: '<path d="M26 66 Q50 74 74 66 L50 86 Z" fill="#e03131"/><circle cx="40" cy="71" r="1.6" fill="#fff"/><circle cx="56" cy="74" r="1.6" fill="#fff"/><circle cx="50" cy="79" r="1.6" fill="#fff"/><circle cx="62" cy="69" r="1.6" fill="#fff"/>' }
+        ];
+        function petLook(P) { return (P && P.look) || gardenData().petLook || {}; }
+        function petColor(P) { const L = petLook(P); return P && P.stage > 0 && L.color ? L.color : PET_STAGE_COLS[(P && P.stage) || 0]; }
+        function wearSVG(L) { return ['neck', 'glasses', 'hat'].map(sl => { const w = L[sl] && PET_WEAR.find(x => x.id === L[sl]); return w ? w.svg : ''; }).join(''); }
+        function openVestidor(tab) {
+            const P = petState(), g = gardenData(), L = Object.assign({}, g.petLook || {}), own = g.ownedWear || [], coins = (state.settings.profile || {}).coins || 0;
+            tab = tab || window._vestTab || 'color'; window._vestTab = tab;
+            if (P.stage === 0) { showToast('🥚 Todavía es un huevo: cuando nazca lo vas a poder vestir'); return; }
+            const prev = look => petSVG(Object.assign({}, P, { look }), 64);
+            let grid = '';
+            if (tab === 'color') {
+                grid = `<button class="vest-card ${!L.color ? 'on' : ''}" onclick="vestSet('color', null)">${prev(Object.assign({}, L, { color: null }))}<span>Original</span><small>${!L.color ? '✓ Puesto' : 'Gratis'}</small></button>` +
+                    PET_COLORS.map(c => { const o = own.includes('c' + c); return `<button class="vest-card ${L.color === c ? 'on' : ''}" onclick="vestSet('color','${c}')">${prev(Object.assign({}, L, { color: c }))}<span><i class="vest-dot" style="background:${c}"></i></span><small>${L.color === c ? '✓ Puesto' : o ? 'Tuyo' : '🪙 40'}</small></button>`; }).join('');
+            } else {
+                grid = `<button class="vest-card ${!L[tab] ? 'on' : ''}" onclick="vestSet('${tab}', null)">${prev(Object.assign({}, L, { [tab]: null }))}<span>Nada</span><small>${!L[tab] ? '✓ Puesto' : ''}</small></button>` +
+                    PET_WEAR.filter(w => w.slot === tab).map(w => { const o = own.includes(w.id), on = L[tab] === w.id; return `<button class="vest-card ${on ? 'on' : ''} ${!o && coins < w.price ? 'poor' : ''}" onclick="vestSet('${tab}','${w.id}')">${prev(Object.assign({}, L, { [tab]: w.id }))}<span>${w.name}</span><small>${on ? '✓ Puesto' : o ? 'Tuyo' : '🪙 ' + w.price}</small></button>`; }).join('');
+            }
+            openGenericModal('🪞 Vestidor', `<div class="vest">
+                <div class="vest-big">${petSVG(Object.assign({}, P, { look: L }), 150)}</div>
+                <div class="vest-coins">🪙 ${coins}</div>
+                <div class="hs-tabs vest-tabs">${[['color', '🎨 Color'], ['hat', '🎩 Cabeza'], ['glasses', '🕶️ Anteojos'], ['neck', '🧣 Cuello']].map(([id, l]) => `<button class="${tab === id ? 'on' : ''}" onclick="openVestidor('${id}')">${l}</button>`).join('')}</div>
+                <div class="vest-grid">${grid}</div></div>`);
+        }
+        function vestSet(slot, val) {
+            const g = gardenData(); g.petLook = Object.assign({}, g.petLook || {}); g.ownedWear = g.ownedWear || [];
+            const key = slot === 'color' ? (val ? 'c' + val : null) : val, w = slot !== 'color' && PET_WEAR.find(x => x.id === val), price = slot === 'color' ? 40 : (w ? w.price : 0);
+            const apply = () => { g.petLook[slot] = val; saveData(); openVestidor(slot); if (window._inHouse) renderCasa(); else renderJardinIfOpen(); try { renderWidgets(); } catch (e) { } };
+            if (!val || g.ownedWear.includes(key)) return apply();
+            const pr = state.settings.profile; if ((pr.coins || 0) < price) return showToast(`Te faltan 🪙 ${price - (pr.coins || 0)}`);
+            showConfirm(`¿Comprar por 🪙 ${price}?`, () => { pr.coins -= price; g.ownedWear.push(key); apply(); showToast('🎉 ¡Comprado y puesto!'); });
+        }
         function openPet() {
             const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
             openGenericModal('Tu Chuli', `<div class="pet-modal">
                 <div class="pet-bigwrap"><div class="pet-big" onclick="petPoke(this)" title="Tocalo">${petSVG(P, 170)}</div>${gardenData().companion ? `<svg class="pet-comp" width="70" height="60" viewBox="-30 -42 60 50">${critterSVG(gardenData().companion)}</svg>` : ''}</div>
                 <input class="modern-input pet-name" value="${escapeHTML(state.settings.petName || '')}" placeholder="Ponele un nombre" maxlength="16" onchange="state.settings.petName=this.value.trim(); saveData(); renderWidgets();">
                 <div class="pet-mood">${PET_MOODS[P.mood]}</div>
+                ${P.stage > 0 ? `<button class="secondary-btn" style="margin:6px 0" onclick="openVestidor()">🪞 Vestidor: color y ropa</button>` : ''}
                 ${(() => { const lg = (gardenData().petLog || []).filter(e => e.d === localISO(new Date())), a = lg.filter(e => e.k === 'agua').length, b = lg.length - a; return gardenData().trees.length ? `<div class="pet-care">🌳 Hoy en el jardín: regó <b>${a}</b> ${a === 1 ? 'vez' : 'veces'} y abonó <b>${b}</b> ${b === 1 ? 'vez' : 'veces'}<br><small>Cada hábito que cumplís, tu Chuli cuida una planta</small></div>` : ''; })()}
                 <div class="pet-rows"><div><span>Etapa</span><b>${PET_STAGES[P.stage]}</b></div><div><span>Nivel</span><b>${P.lvl}</b></div><div><span>Hoy</span><b>${P.n}/${P.tot}</b></div></div>
                 <div class="pet-xp"><div class="pet-bar big"><i style="width:${pct}%"></i></div><small>${fmtNum(P.total - P.cur)} / ${fmtNum(P.next - P.cur)} para el nivel ${P.lvl + 1} · crece con cada hábito cumplido</small></div>
@@ -7768,13 +7835,13 @@
                 clearTimeout(hold); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
                 window._hSuppress = Date.now();
                 if (drag) { if (JSON.stringify(it) !== orig) saveData(); window._houseSel = null; renderCasa(); }
-                else houseItemTap(u);
+                else if (window._houseEdit) houseItemTap(u); else houseInteract(u);
             };
             window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
         }
         function houseRoom() { return Math.max(0, Math.min(HOUSE_ROOMS.length - 1, window._houseRoom || 0)); }
         function enterHouse() { window._inHouse = true; window._houseRoom = 0; window._houseSheet = false; window._housePlacing = null; window._houseSel = null; closeGenericModal && closeGenericModal(); if (document.getElementById('customSectionOverlay').classList.contains('hidden') || !document.getElementById('customSectionBody')) openSection('jardin'); else renderJardin(); }
-        function exitHouse() { window._inHouse = false; cancelAnimationFrame(window._houseRAF); renderJardin(); }
+        function exitHouse() { window._inHouse = false; window._houseEdit = false; cancelAnimationFrame(window._houseRAF); renderJardin(); }
         function changeHouseRoom(d) { window._houseRoom = Math.max(0, Math.min(HOUSE_ROOMS.length - 1, houseRoom() + d)); window._houseSel = null; window._hpet = null; renderCasa(); }
         // Lo que se ve por la ventana: la parte del jardín donde está puesta la casita, con el cielo y la hora reales
         function houseWindow(sk) {
@@ -7848,7 +7915,7 @@
                 ${placing ? `<div class="zen-banner">Tocá dónde querés poner: ${houseItem(placing.id).name} <button onclick="cancelHousePlace()">Cancelar</button></div>` : ''}
                 ${sel && !placing ? `<div class="house-selbar"><b>${selD.name}</b><button onclick="houseMove('${sel.u}')">📍 Mover</button>${['wall', 'floor'].includes(selD.lay) ? `<button onclick="houseFlip('${sel.u}')">↔️ Voltear</button>` : ''}${selD.paint ? `<button onclick="window._housePal=!window._housePal; renderCasa()">🎨 Color</button>` : ''}<button onclick="houseStore('${sel.u}')">📦 Guardar</button><button onclick="window._houseSel=null; renderCasa()">✓ Listo</button></div>
                 ${selD.paint && window._housePal ? `<div class="house-pal">${HOUSE_COLORS.map(c => `<button style="background:${c}" class="${(sel.c || selD.def) === c ? 'on' : ''}" onclick="houseColor('${sel.u}','${c}')" aria-label="Color"></button>`).join('')}</div>` : ''}` : ''}
-                ${window._houseSheet ? houseSheetHTML() : (placing ? '' : `<button class="zen-plant-btn" onclick="window._houseSheet=true; window._houseSel=null; renderCasa()">🎨 Decorar</button>`)}
+                ${window._houseSheet ? houseSheetHTML() : (placing ? '' : window._houseEdit ? `<div class="house-editbar"><span>✏️ Tocá un objeto para editarlo · mantenelo apretado para moverlo</span><button onclick="window._houseSheet=true; window._houseSel=null; renderCasa()">🛍️ Catálogo</button><button class="done" onclick="window._houseEdit=false; window._houseSel=null; window._housePal=false; renderCasa()">✓ Terminar</button></div>` : `<button class="zen-plant-btn" onclick="window._houseEdit=true; window._houseSheet=true; window._houseSel=null; renderCasa()">🎨 Decorar</button>`)}
             </div>`;
             startHousePet(VW, VH, floorY, items);
         }
@@ -7900,9 +7967,10 @@
             const el = document.getElementById('hPet'), body = document.getElementById('hPetBody'), bub = document.getElementById('hPetBub'); if (!el) return;
             const P = petState(), fyY = fy => floorY + 14 + fy * (VH - floorY - 30);
             // Muebles como obstáculos: el Chuli y la mascota los rodean en vez de atravesarlos
-            const obs = items.filter(it => { const d = houseItem(it.id); return d.lay === 'floor' && (d.w || 0) >= 44; }).map(it => { const d = houseItem(it.id), dp = 0.86 + (it.fy || 0) * 0.28; return { u: it.u, x: it.fx * VW, fy: it.fy || 0, rx: d.w / 2 * dp * 0.95 + 26, ry: 0.07 + d.w / 2400 }; });
+            const obs = items.filter(it => { const d = houseItem(it.id); return d.lay === 'floor' && (d.w || 0) >= 44; }).map(it => { const d = houseItem(it.id), dp = 0.86 + (it.fy || 0) * 0.28; return { u: it.u, x: it.fx * VW, fy: it.fy || 0, rx: d.w / 2 * dp + 72, ry: 0.07 + d.w / 2400 }; });
             window.hObsPush = (x, fy, ignore, grow) => {
-                for (let k = 0; k < 2; k++) obs.forEach(o => { if (o.u === ignore) return; const rx = o.rx * (grow || 1), ry = o.ry * (grow || 1), ex = (x - o.x) / rx, ey = (fy - o.fy) / ry, q = Math.hypot(ex, ey); if (q < 1) { const a = q < 0.001 ? 0 : 1 / q; x = o.x + (q < 0.001 ? rx : ex * a * rx); fy = o.fy + ey * a * ry; } });
+                // Cada mueble ocupa desde la pared hasta su frente: así nadie queda escondido detrás. Se los rodea por delante o por los costados.
+                for (let k = 0; k < 3; k++) obs.forEach(o => { if (o.u === ignore) return; const rx = o.rx * (grow || 1), front = o.fy + o.ry * (grow || 1); if (Math.abs(x - o.x) < rx && fy < front) { const dF = (front - fy) * 200, dL = x - (o.x - rx), dR = (o.x + rx) - x; if (dF <= dL && dF <= dR) fy = front; else if (dL < dR) x = o.x - rx; else x = o.x + rx; } });
                 return [Math.max(VW * 0.04, Math.min(VW * 0.96, x)), Math.max(0, Math.min(1, fy))];
             };
             let hp = window._hpet; if (!hp || hp.room !== houseRoom()) hp = window._hpet = { room: houseRoom(), x: VW * 0.45, fy: 0.6, wait: 40, tgt: null, sit: 0, lift: 0 };
@@ -7925,6 +7993,8 @@
                         if (dist < 4) {
                             const t = hp.tgt; hp.tgt = null;
                             if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { hp.sit = 420; face('risa', 6000); say('📺', 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { face('dormido', 9500); say('💤', 4000); } else { face('sereno', 6000); say('😌'); } hp.fy = t.seat.fy + 0.002; } }
+                            else if (t.vest) { face('facha', 2500); say('🪞', 1500); hp.wait = 120; setTimeout(() => openVestidor(), 600); }
+                            else if (t.act) { const A = HOUSE_ACT[t.act] || ['✨', 'curioso', 2500]; if (A[0]) { face(A[1], A[2]); say(A[0], A[2]); } hp.wait = Math.round(A[2] / 16); if (A[3]) hp.dance = frame; hp.bounceAct = A[3] === 'bounce'; }
                             else hp.wait = 60 + Math.random() * 120;
                         } else {
                             const v = 1.6, np = hObsPush(hp.x + dx / dist * v, hp.fy + dfy / dist * v, hp.tgt.seat && hp.tgt.seat.u); hp.x = np[0]; hp.fy = np[1]; hp.dir = dx < 0 ? -1 : 1;
@@ -7940,7 +8010,7 @@
                     }
                 }
                 hp.lift = (hp.lift || 0) + ((hp.liftT || 0) - (hp.lift || 0)) * 0.15;
-                const moving = !!hp.tgt, bob = moving ? Math.abs(Math.sin(frame / 6)) * 5 : (hp.dance && frame - hp.dance < 110 ? Math.abs(Math.sin(frame / 7)) * 10 : 0) + (hp.tapAt && frame - hp.tapAt < 24 ? Math.sin((frame - hp.tapAt) / 24 * Math.PI) * 16 : 0);
+                const moving = !!hp.tgt, bob = moving ? Math.abs(Math.sin(frame / 6)) * 5 : (hp.dance && frame - hp.dance < Math.max(110, hp.wait || 0) ? Math.abs(Math.sin(frame / (hp.bounceAct ? 5 : 7))) * (hp.bounceAct ? 16 : 10) : 0) + (hp.tapAt && frame - hp.tapAt < 24 ? Math.sin((frame - hp.tapAt) / 24 * Math.PI) * 16 : 0);
                 const sc = 0.86 + hp.fy * 0.28;
                 el.setAttribute('transform', `translate(${hp.x.toFixed(1)},${(fyY(hp.fy) - hp.lift * sc - bob).toFixed(1)}) scale(${sc.toFixed(3)})`);
                 if (frame % 8 === 0) zSortChar(el, hp.fy + 0.0005, 0.0001);
@@ -7955,7 +8025,7 @@
                     if (dist > 4) { const v = Math.min(2.2, dist * 0.06), np = hObsPush(hc.x + dx / dist * v, hc.fy + dfy / dist * v, bed && bed.u); if (Math.abs(np[0] - hc.x) > 0.3) hc.dir = np[0] < hc.x ? -1 : 1; hc.x = np[0]; hc.fy = np[1]; hc.sleepAt = 0; }
                     else if (bed) { lie = true; if (!hc.sleepAt) hc.sleepAt = now; }
                     ce.classList.toggle('walking', dist > 4); ce.classList.toggle('lying', lie);
-                    const csc = (0.86 + hc.fy * 0.28) * 2.1, lift = lie ? 14 : 0;
+                    const csc = (0.86 + hc.fy * 0.28) * 2.1, lift = lie ? 24 : 0;
                     ce.setAttribute('transform', `translate(${hc.x.toFixed(1)},${(fyY(hc.fy) - lift * (csc / 2.1)).toFixed(1)}) scale(${(csc * hc.dir).toFixed(3)},${csc.toFixed(3)})`);
                     const cb = document.getElementById('hCritBub');
                     if (lie && cb) { const t = ((now - hc.sleepAt) / 1000) % 3; cb.innerHTML = `<text x="${(12 + t * 3) * hc.dir}" y="${-16 - t * 6}" font-size="${6 + t * 1.5}" opacity="${(1 - t / 3).toFixed(2)}" transform="scale(${hc.dir},1)" fill="#4a6fa5" font-weight="800">z</text>`; } else if (cb) cb.innerHTML = hc.tapUntil && now < hc.tapUntil ? `<text x="0" y="-44" font-size="12" text-anchor="middle" transform="scale(${hc.dir},1)">💕</text>` : '';
@@ -7964,6 +8034,18 @@
                 window._houseRAF = requestAnimationFrame(step);
             };
             window._houseRAF = requestAnimationFrame(step);
+        }
+        // Qué hace el Chuli con cada objeto al tocarlo: [emoji, cara, duración en ms, extra]
+        var HOUSE_ACT = { piano: ['🎵', 'risa', 4000, 'dance'], guitarra: ['🎸', 'risa', 4000, 'dance'], radio: ['🎶', 'risa', 4500, 'dance'], gramofono: ['🎶', 'risa', 4500, 'dance'], consola: ['🎮', 'concentrado', 4500], compu: ['💻', 'concentrado', 4500], escritorio: ['✏️', 'concentrado', 4000], biblioteca: ['📖', 'sereno', 5000], libros: ['📖', 'sereno', 5000], estante: ['📖', 'sereno', 4000], heladera: ['🍰', 'amor', 3500], cocina: ['🍳', 'risa', 3500], microondas: ['🍿', 'risa', 3500], mesada: ['💧', 'sereno', 2500], mesa: ['☕', 'sereno', 3500], mesa_mantel: ['🍪', 'amor', 3500], mesa_ratona: ['☕', 'sereno', 3500], mesa_luz: ['💡', 'curioso', 2000], acuario: ['🐟', 'curioso', 4000], pecera_bowl: ['🐟', 'curioso', 3500], pesas: ['💪', 'concentrado', 4000, 'bounce'], bolsa_boxeo: ['🥊', 'enojado', 3500, 'bounce'], chimenea: ['🔥', 'sereno', 5000], telescopio: ['🔭', 'curioso', 4000], oso: ['🧸', 'amor', 3000], pelota: ['⚽', 'risa', 3000, 'bounce'], baul: ['🧸', 'risa', 3000], caballete: ['🎨', 'concentrado', 4500], regalos: ['🎁', 'sorpresa', 3000, 'bounce'], arbol_navidad: ['🎄', 'amor', 3500], jaula: ['🐦', 'risa', 3000], lampara_pie: ['💡', 'curioso', 2000], lampara_mesa: ['💡', 'curioso', 2000], lampara_lava: ['🫧', 'curioso', 3000], velas: ['🕯️', 'sereno', 3000], monstera: ['🌱', 'amor', 2500], ficus: ['🌱', 'amor', 2500], cactus_maceta: ['🌵', 'sorpresa', 2500], florero_rosas: ['🌹', 'amor', 2500], girasoles: ['🌻', 'amor', 2500], trofeo: ['🏆', 'facha', 3000], globo: ['🌍', 'curioso', 3000], lavarropas: ['🧺', 'sereno', 3000], baul_x: [], cuadro_paisaje: ['🖼️', 'curioso', 2500], cuadro_flor: ['🖼️', 'curioso', 2500], cuadro_chuli: ['🥰', 'amor', 3000], reloj: ['⏰', 'sorpresa', 2500], reloj_cucu: ['🐦', 'sorpresa', 2500], mapa: ['🗺️', 'curioso', 3000], diploma: ['🎓', 'facha', 2500], pizarra: ['✍️', 'concentrado', 3000], poster_estrella: ['⭐', 'curioso', 2500], neon: ['✨', 'risa', 2500], atrapasuenos: ['💤', 'bostezo', 2500], corona: ['🎄', 'amor', 2500], ventilador: ['🌬️', 'risa', 2500], globos: ['🎈', 'risa', 2500, 'bounce'], movil: ['⭐', 'curioso', 2500], maceta_colgante: ['🌱', 'amor', 2500], lampara_colgante: ['💡', 'curioso', 2000], arana: ['✨', 'sorpresa', 2500], guirnalda: ['✨', 'risa', 2500], aplique: ['💡', 'curioso', 2000], banderines: ['🎉', 'risa', 2500, 'dance'], plato_deco: ['🍽️', 'curioso', 2000], calendario: ['📅', 'curioso', 2500], repisa_plantas: ['🌱', 'amor', 2500], cortinas: ['🪟', 'curioso', 2500] };
+        var HOUSE_VEST = ['espejo', 'tocador', 'ropero', 'perchero', 'comoda'];
+        function houseInteract(u) {
+            const hp = window._hpet, it = houseData().items.find(x => x.u === u); if (!hp || !it) return;
+            const d = houseItem(it.id), { VW } = window._hGeo; hp.sit = 0; hp.liftT = 0; hp.wait = 0; hp.best = undefined; hp.np = 0;
+            if (window._hPetSay) window._hPetSay('❗', 700);
+            if (d.lay === 'floor' && (d.seat || d.tv) && it.id !== 'camita') { hp.tgt = d.tv ? { x: it.fx * VW + 50, fy: Math.min(1, it.fy + 0.35), seat: it } : { x: it.fx * VW, fy: it.fy + 0.002, seat: it }; return; }
+            const fy = d.lay === 'wall' ? 0.06 : d.lay === 'ceil' ? 0.3 : d.lay === 'rug' ? it.fy : Math.min(1, (it.fy || 0) + 0.16);
+            const np = d.lay === 'rug' ? [it.fx * VW, fy] : hObsPush(it.fx * VW + (d.lay === 'floor' ? 0 : 30), fy, null, 1.02);
+            hp.tgt = { x: np[0], fy: np[1], act: it.id, vest: HOUSE_VEST.includes(it.id) };
         }
         function houseCritTap() { const hp = window._hpet; if (hp && hp.crit) { hp.crit.tapUntil = performance.now() + 1600; hp.crit.sleepAt = 0; } if (typeof buzz === 'function') buzz(10); }
         function housePetTap() { const hp = window._hpet; if (!hp) return; hp.tapReq = true; if (typeof buzz === 'function') buzz(10); if (window._hPetFace) { window._hPetFace('amor', 2000); window._hPetSay('💕'); } }
@@ -8202,7 +8284,7 @@
                 window._gSpots.push({ x: W * bp.fx, y: groundTop + 20 + bp.fy * (H - groundTop - 40), kind: 'pelota' });
             }
             if (g.companion) s += `<g id="gCrit" class="crit-${g.companion} pet-tap" onclick="event.stopPropagation(); critTap()"><rect x="-22" y="-36" width="44" height="40" fill="transparent"/><g id="gCritBody"><g class="crit-hop">${critterSVG(g.companion)}</g></g></g>`;
-            const pcol = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][petState().stage], pfoot = hexMix(pcol, '#000000', 0.18);
+            const pcol = petColor(petState()), pfoot = hexMix(pcol, '#000000', 0.18);
             s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetAcc"></g><g id="gPetUmb"></g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
             // Pájaros de día / luciérnagas de noche
