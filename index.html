@@ -2977,7 +2977,12 @@
             openGenericModal('', '<div id="habitDetailBody"></div>');
             document.getElementById('gModalTitle').style.display = 'none';
             document.getElementById('gModalContent').classList.add('modal-wide');
-            renderHabitDetail();
+            try { renderHabitDetail(); }
+            catch (e) {
+                // Si algo falla, se muestra un aviso con botón para cerrar (en vez de quedar una ventana vacía que bloquea todo)
+                console.error(e); const b = document.getElementById('habitDetailBody');
+                if (b) b.innerHTML = `<div style="padding:18px; text-align:center;"><div style="font-size:2rem">😵</div><p style="margin:8px 0; color:var(--text-main); font-weight:700;">No se pudo abrir este hábito.</p><p style="font-size:0.75rem; color:var(--text-muted); word-break:break-word;">${escapeHTML(String(e && e.message || e))}</p><button class="primary-btn" style="margin-top:12px" onclick="closeGenericModal()">Cerrar</button></div>`;
+            }
         }
         function renderHabitDetail() {
             const body = document.getElementById('habitDetailBody');
@@ -3335,7 +3340,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14e';
+        var APP_VERSION = '2026-12-14f';
         (function () {
             let busy = false;
             const check = () => {
