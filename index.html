@@ -855,6 +855,7 @@
         .house-wrap .zen-svg .hitem { cursor: pointer; }
         .house-wrap .zen-svg.planting .hitem, .house-wrap .zen-svg.planting #hPet { pointer-events: none; }
         .zen-wrap, .zen-wrap * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+        .deco-obj { touch-action: none; cursor: pointer; } .deco-obj.dragging { opacity: .85; filter: drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
         .house-wrap .hitem { touch-action: none; } .hitem.dragging { opacity: .85; filter: drop-shadow(0 10px 10px rgba(0,0,0,.35)); cursor: grabbing; }
         .house-pal { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(10, 26px); gap: 6px; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); padding: 8px; border-radius: 14px; z-index: 7; }
         .house-pal button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); }
@@ -1663,6 +1664,9 @@
         #gPet .pf { transition: none; }
         .cr-leg, .cr-tail, .cr-ear, .cr-wing, .cr-head, .cr-body { transform-box: fill-box; }
         .cr-leg { transform-origin: 50% 0%; }
+        #hCrit.walking .cr-leg.a { animation: crLegA .36s ease-in-out infinite; } #hCrit.walking .cr-leg.b { animation: crLegB .36s ease-in-out infinite; }
+        #hCrit.lying .cr-body { transform: scaleY(.72) translateY(4px); transform-origin: 50% 100%; animation: crSleep 3s ease-in-out infinite; } #hCrit.lying .cr-leg { opacity: 0; }
+        @keyframes crSleep { 50% { transform: scaleY(.76) translateY(3px); } }
         #gCrit.walking .cr-leg.a { animation: crLegA .36s ease-in-out infinite; }
         #gCrit.walking .cr-leg.b { animation: crLegB .36s ease-in-out infinite; }
         @keyframes crLegA { 0%,100% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } }
@@ -3319,7 +3323,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-13c';
+        var APP_VERSION = '2026-12-14a';
         (function () {
             let busy = false;
             const check = () => {
@@ -3648,12 +3652,35 @@
             const p = decoPlace(id); window._gardenZone = gardenZone();
             if (document.getElementById('customSectionOverlay').classList.contains('hidden') || !document.getElementById('zenSvg')) openSection('jardin'); else renderJardin();
         }
+        // Tamaño según la distancia: más lejos (arriba) se ve más chico, más cerca (abajo) más grande
+        function decoScale(fy) { return 0.5 + fy * 0.95; }
+        // Mantener apretado (o arrastrar) un objeto del jardín para moverlo: queda donde lo soltás. Un toque corto abre su ficha.
+        function decoDown(e, id) {
+            if (window._plantingType || window._placingDeco || (window._movingTree !== null && window._movingTree !== undefined)) return;
+            e.stopPropagation(); e.preventDefault();
+            const gEl = e.currentTarget, start = { x: e.clientX, y: e.clientY }; let drag = false; const geo = window._gGeo; if (!geo || !gEl) return;
+            const cur = Object.assign({}, decoPlace(id));
+            const hold = setTimeout(() => { drag = true; gEl.classList.add('dragging'); if (typeof buzz === 'function') buzz(15); }, 280);
+            const move = ev => {
+                if (!drag && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) { drag = true; gEl.classList.add('dragging'); clearTimeout(hold); }
+                if (!drag) return; ev.preventDefault();
+                const svg = document.getElementById('zenSvg'), pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+                cur.fx = Math.max(0.04, Math.min(0.96, p.x / geo.W)); cur.fy = Math.max(0, Math.min(1, (Math.max(p.y, geo.groundTop + 20) - geo.groundTop - 20) / (geo.H - geo.groundTop - 40))); cur.zone = gardenZone();
+                gEl.setAttribute('transform', `translate(${geo.W * cur.fx},${geo.groundTop + 20 + cur.fy * (geo.H - geo.groundTop - 40)}) scale(${decoScale(cur.fy).toFixed(2)})`);
+            };
+            const up = () => {
+                clearTimeout(hold); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+                if (drag) { const g = gardenData(); g.decoPlace = g.decoPlace || {}; g.decoPlace[id] = cur; saveData(); renderJardin(); }
+                else openDecoPanel(id);
+            };
+            window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+        }
         function cancelPlaceDeco() { window._placingDeco = null; renderJardin(); }
         function openDecoPanel(id) {
             if (window._plantingType || window._placingDeco || (window._movingTree !== null && window._movingTree !== undefined)) return;
             const it = (STORE_ITEMS.decoraciones || []).find(x => x.id === id) || { name: id };
             openGenericModal(it.name, `<div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;"><svg width="90" height="80" viewBox="-80 -110 160 125">${decoSVG(id, false)}</svg><p style="font-size:0.85rem; color:var(--text-muted);">${it.desc || ''}</p></div>
-                ${id === 'casita' ? `<button class="primary-btn" style="margin-bottom:8px" onclick="closeGenericModal(); enterHouse()">🏠 Entrar a la casa</button>` : ''}<button class="${id === 'casita' ? 'secondary-btn' : 'primary-btn'}" onclick="closeGenericModal(); startPlaceDeco('${id}')">📍 Mover</button>`);
+                ${id === 'casita' ? `<button class="primary-btn" style="margin-bottom:8px" onclick="closeGenericModal(); enterHouse()">🏠 Entrar a la casa</button>` : ''}<p style="font-size:0.78rem; color:var(--text-muted); text-align:center;">✋ Para moverlo, mantenelo apretado y soltalo donde quieras.</p>`);
         }
         function startMoveTree(idx) { window._movingTree = idx; window._placingDeco = null; window._plantingType = null; closeGenericModal(); gardenSelected = -1; renderJardin(); }
         function cancelMoveTree() { window._movingTree = null; renderJardin(); }
@@ -3703,13 +3730,39 @@
             buzz(12);
         }
         // Ordena al Chuli y al compañero entre los objetos según su profundidad; solo los mueve si de verdad quedaron mal ubicados (evita que parpadeen al estar juntos)
-        function zSortChar(el, f) {
+        function zSortChar(el, f, eps) {
             el.dataset.f = f; const svg = el.parentNode; if (!svg) return;
-            const list = [...svg.querySelectorAll(':scope > .zobj, :scope > #gPet, :scope > #gCrit, :scope > #hPet')], i = list.indexOf(el), e = 0.02;
+            const list = [...svg.querySelectorAll(':scope > .zobj, :scope > #gPet, :scope > #gCrit, :scope > #hPet, :scope > #hCrit')], i = list.indexOf(el), e = eps == null ? 0.02 : eps;
             const prev = list[i - 1], next = list[i + 1];
             if ((!prev || +prev.dataset.f <= f + e) && (!next || +next.dataset.f >= f - e)) return;
             let before = null; for (const o of list) if (o !== el && +o.dataset.f > f) { before = o; break; }
             svg.insertBefore(el, before);
+        }
+        // Dibujo del paraguas: k = qué tan abierto está (0 cerrado, 1 abierto)
+        function umbrellaSVG(k, hand) {
+            const w = 6 + 52 * k, h = 10 + 24 * k, top = -122, n = 6, col = '#e0574f', col2 = '#ffffff';
+            let canopy = '', scal = `M${-w},${top + h}`;
+            for (let i = 0; i < n; i++) { const x0 = -w + (2 * w / n) * i, x1 = x0 + 2 * w / n; scal += ` Q${((x0 + x1) / 2).toFixed(1)},${(top + h - 6 * k).toFixed(1)} ${x1.toFixed(1)},${top + h}`; }
+            for (let i = 0; i < n; i++) { const x0 = -w + (2 * w / n) * i, x1 = x0 + 2 * w / n; canopy += `<path d="M0,${top} Q${(x0 * 0.55).toFixed(1)},${top + 2} ${x0.toFixed(1)},${top + h} Q${((x0 + x1) / 2).toFixed(1)},${(top + h - 6 * k).toFixed(1)} ${x1.toFixed(1)},${top + h} Q${(x1 * 0.55).toFixed(1)},${top + 2} 0,${top} Z" fill="${i % 2 ? col2 : col}"/>`; }
+            const ribs = k > 0.3 ? Array.from({ length: n + 1 }, (_, i) => { const x = -w + (2 * w / n) * i; return `<path d="M0,${top} Q${(x * 0.55).toFixed(1)},${top + 2} ${x.toFixed(1)},${top + h}" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/>`; }).join('') : '';
+            const strap = k < 0.3 ? `<rect x="-3.5" y="${top + h * 0.45}" width="7" height="3" rx="1.5" fill="#7a2a24"/>` : '';
+            // el mango termina en la mano del Chuli (a la altura de la panza), con su gancho de madera
+            return `<g><path d="M0,${top - 6} V-22" stroke="#5a4636" stroke-width="2.4" stroke-linecap="round"/><path d="M0,-22 q0,9 -6,9 q-5,0 -5,-5" stroke="#7a5230" stroke-width="3.4" fill="none" stroke-linecap="round"/>${canopy}${ribs}<path d="${scal}" stroke="rgba(0,0,0,.12)" stroke-width="1" fill="none"/>${strap}<circle cx="0" cy="${top - 6}" r="2.4" fill="#5a4636"/><ellipse cx="0" cy="-30" rx="6.5" ry="5.5" fill="${hand || '#5ac8fa'}" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g>`;
+        }
+        // Estado del paraguas en el tiempo: lo saca de atrás, lo levanta, lo abre con un rebotecito; al guardar lo cierra, lo sacude y lo baja
+        function umbrellaState(u, now, moving, frame) {
+            const t = now - u.t0, eo = x => 1 - Math.pow(1 - x, 3), back = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2), cl = x => Math.max(0, Math.min(1, x));
+            const sway = Math.sin(frame / (moving ? 6 : 28)) * (moving ? 4 : 2);
+            if (u.ph === 'out') {
+                if (t < 900) { const x = eo(cl(t / 900)); return { k: 0.04, ang: 80 * (1 - x), dx: 30 - 8 * x, dy: 40 * (1 - x), op: Math.min(1, t / 200) }; }
+                if (t < 1650) { const x = cl((t - 900) / 750); return { k: Math.round(Math.max(0.04, back(x)) * 40) / 40, ang: 0, dx: 22, dy: -3 * Math.sin(x * Math.PI), op: 1 }; }
+                u.ph = 'open'; u.t0 = now - 1650;
+            }
+            if (u.ph === 'open') return { k: 1, ang: sway - 6, dx: 22, dy: 0, op: 1 };
+            if (t < 600) { const x = cl(t / 600); return { k: Math.round(Math.max(0.04, 1 - x * x) * 40) / 40, ang: -6 * (1 - x), dx: 22, dy: 0, op: 1 }; }
+            if (t < 1000) { const x = (t - 600) / 400; return { k: 0.04, ang: Math.sin(x * Math.PI * 6) * 9 * (1 - x), dx: 22, dy: 0, op: 1 }; }
+            if (t < 1800) { const x = eo(cl((t - 1000) / 800)); return { k: 0.04, ang: 80 * x, dx: 22 + 8 * x, dy: 40 * x, op: x > 0.7 ? (1 - x) / 0.3 : 1 }; }
+            return { done: true };
         }
         function critSay(txt) {
             const ce = document.getElementById('gCrit'); if (!ce) return;
@@ -3762,6 +3815,13 @@
             const pick = () => { pick0(); const t = pet.target; if (t && t.leave === undefined && !t.then && !t.activity && !['banco', 'casita', 'tronco'].includes(t.act)) outside(t); else if (t && t.then) outside(t); };
             const pick0 = () => {
                 const trees = treesIn(zone);
+                const raining = !!(window._gWx && window._gWx.rain);
+                // Con lluvia no riega (ya lo hace la lluvia) y se queda cerca, con su paraguas
+                if (raining) {
+                    (g.petLog || []).forEach(e => { if (e.d === today && !e.shown && e.k === 'agua') e.shown = true; });
+                    if (Math.random() < 0.35) { pet.target = { x: pet.x, y: pet.y, idle: Math.random() < 0.6 ? 'charco' : 'cielo' }; return; }
+                    pet.target = { x: Math.max(W * 0.08, Math.min(W * 0.92, pet.x + (Math.random() - 0.5) * 220)), y: Math.max(gy(0.2), Math.min(gy(1), pet.y + (Math.random() - 0.5) * 60)) }; return;
+                }
                 const pend = (g.petLog || []).find(e => e.d === today && !e.shown && trees.some(o => treeKey(o.t) === e.id));
                 syncPetExercise();
                 const ex = (g.petLog || []).find(e => e.d === today && e.k === 'act' && e.a === 'ejercicio' && !e.shown);
@@ -3926,7 +3986,8 @@
                     // El compañero tiene vida propia: a veces sigue al Chuli, a veces pasea solo o descansa
                     if (!cr.mode || nowC > cr.modeUntil) { const r = Math.random(); cr.mode = r < 0.35 ? 'follow' : r < 0.82 ? 'wander' : 'rest'; cr.modeUntil = nowC + 7000 + Math.random() * 8000; cr.tgt = null; if (cr.mode === 'rest') critSay('💤'); }
                     let gx, gy2;
-                    if (cr.mode === 'follow') { gx = pet.x - pet.dir * 60; gy2 = pet.y + 8; }
+                    if (pet.umb) { cr.mode = 'follow'; cr.modeUntil = nowC + 4000; cr.tgt = null; }
+                    if (cr.mode === 'follow') { const near = pet.umb ? 34 : 60; gx = pet.x - pet.dir * near; gy2 = pet.y + (pet.umb ? 4 : 8); }
                     else if (cr.mode === 'wander') {
                         if (!cr.tgt) {
                             const spots = (window._gSpots || []).filter(x => ['flowers', 'fountain', 'pond', 'oasis', 'lantern', 'casita', 'pelota', 'rock', 'hongos', 'tronco', 'banco'].includes(x.kind));
@@ -4023,6 +4084,18 @@
                 const feet = document.getElementById('gPetFeet'); if (feet) feet.style.display = (P.stage === 0 || pet.workout || pet.sit || pet.hidden) ? 'none' : '';
                 const bowing = pet.bow && frame - pet.bow < 80;
                 const wad = moving ? Math.sin(frame / 5) * 7 : (pet.dance && frame - pet.dance < 170) ? Math.sin(frame / 7) * 14 : bowing ? Math.sin((frame - pet.bow) / 80 * Math.PI) * 28 : 0;
+                // Paraguas: lo saca cuando empieza a llover y lo guarda cuando para
+                const umbG = document.getElementById('gPetUmb');
+                if (umbG) {
+                    const rainNow = !!(window._gWx && window._gWx.rain) && !pet.hidden && !pet.workout && P.stage > 0, nowU = performance.now();
+                    if (rainNow && (!pet.umb || pet.umb.ph === 'close')) { pet.umb = { ph: 'out', t0: nowU }; face('concentrado', 1700); }
+                    else if (!rainNow && pet.umb && pet.umb.ph !== 'close') { pet.umb = { ph: 'close', t0: nowU }; face('concentrado', 1500); }
+                    if (pet.umb) {
+                        const st = umbrellaState(pet.umb, nowU, moving, frame);
+                        if (st.done) { pet.umb = null; umbG.innerHTML = ''; pet.umbK = null; }
+                        else { if (st.k !== pet.umbK || !umbG.firstChild) { umbG.innerHTML = umbrellaSVG(st.k, ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][P.stage]); pet.umbK = st.k; } umbG.firstChild.setAttribute('transform', `translate(${(pet.dir * st.dx).toFixed(1)},${st.dy.toFixed(1)}) rotate(${(pet.dir * st.ang).toFixed(1)} 0 -30)`); umbG.style.opacity = st.op.toFixed(2); }
+                    } else if (umbG.firstChild) { umbG.innerHTML = ''; pet.umbK = null; }
+                }
                 const acc = document.getElementById('gPetAcc');
                 if (acc) { const on = pet.flowerUntil && Date.now() < pet.flowerUntil && !pet.workout; if (on !== !!acc.firstChild) acc.innerHTML = on ? '<g transform="translate(8,-60)">' + [0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="#ff8fc8" transform="rotate(${r})"/>`).join('') + '<circle r="3" fill="#ffd43b"/></g>' : ''; }
                 body.setAttribute('transform', `scale(${pet.dir},1) rotate(${wad.toFixed(1)} 0 -4)`);
@@ -7759,7 +7832,9 @@
             if (night) s += `<rect width="${VW}" height="${VH}" fill="rgba(20,30,70,.16)" pointer-events="none"/>`;
             // El Chuli
             const P = petState();
-            s += `<g id="hPet" onclick="event.stopPropagation(); housePetTap()" style="cursor:pointer"><rect x="-50" y="-120" width="100" height="125" fill="transparent"/><g id="hPetBody">${petSVG(P, 120).replace('<svg ', '<svg x="-60" y="-110" ')}</g><g id="hPetBub"></g></g>`;
+            s += `<g id="hPet" onclick="event.stopPropagation(); housePetTap()" style="cursor:pointer"><rect x="-72" y="-170" width="144" height="175" fill="transparent"/><g id="hPetBody">${petSVG(P, 175).replace('<svg ', '<svg x="-87" y="-160" ')}</g><g id="hPetBub"></g></g>`;
+            const cid = gardenData().companion;
+            if (cid) s += `<g id="hCrit" class="crit-${cid}" onclick="event.stopPropagation(); houseCritTap()" style="cursor:pointer"><rect x="-30" y="-50" width="60" height="55" fill="transparent"/><g id="hCritIn"><g class="crit-hop">${critterSVG(cid)}</g></g><g id="hCritBub"></g></g>`;
             const placing = window._housePlacing, sel = window._houseSel && h.items.find(x => x.u === window._houseSel), selD = sel && houseItem(sel.id);
             container.innerHTML = `<div class="zen-wrap house-wrap">
                 <svg id="houseSvg" class="zen-svg ${placing ? 'planting' : ''}" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMax slice" onclick="houseClick(event)" oncontextmenu="return false">${s}</svg>
@@ -7823,8 +7898,8 @@
             const P = petState(), fyY = fy => floorY + 14 + fy * (VH - floorY - 30);
             let hp = window._hpet; if (!hp || hp.room !== houseRoom()) hp = window._hpet = { room: houseRoom(), x: VW * 0.45, fy: 0.6, wait: 40, tgt: null, sit: 0, lift: 0 };
             let expr = null, exprUntil = 0, frame = 0;
-            const face = (e, ms) => { expr = e; exprUntil = performance.now() + ms; body.innerHTML = petSVG(P, 120, e).replace('<svg ', '<svg x="-60" y="-110" '); };
-            const say = (t, ms = 2000) => { bub.innerHTML = `<g transform="translate(34,-112)"><circle r="17" fill="#fff" stroke="rgba(0,0,0,.12)"/><path d="M-8,12 l-6,10 12,-6 Z" fill="#fff"/><text y="1" font-size="18" text-anchor="middle" dominant-baseline="central">${t}</text></g>`; hp.bubUntil = performance.now() + ms; };
+            const face = (e, ms) => { expr = e; exprUntil = performance.now() + ms; body.innerHTML = petSVG(P, 175, e).replace('<svg ', '<svg x="-87" y="-160" '); };
+            const say = (t, ms = 2000) => { bub.innerHTML = `<g transform="translate(50,-162)"><circle r="17" fill="#fff" stroke="rgba(0,0,0,.12)"/><path d="M-8,12 l-6,10 12,-6 Z" fill="#fff"/><text y="1" font-size="18" text-anchor="middle" dominant-baseline="central">${t}</text></g>`; hp.bubUntil = performance.now() + ms; };
             window._hPetFace = face; window._hPetSay = say;
             if (!hp.started) { hp.started = true; const bed = items.find(it => houseItem(it.id).sleep && houseItem(it.id).lay === 'floor');
                 if (window._pet && window._pet.hidden && bed) { hp.x = bed.fx * VW; hp.fy = bed.fy + 0.002; hp.liftT = houseItem(bed.id).seat; hp.lift = hp.liftT; hp.sit = 700; setTimeout(() => { face('dormido', 11000); say('💤', 5000); }, 50); } }
@@ -7832,7 +7907,7 @@
             const step = () => {
                 if (!document.getElementById('hPet')) return;
                 frame++; const now = performance.now(); if (hp.tapReq) { hp.tapReq = false; hp.tapAt = frame; }
-                if (expr && now > exprUntil) { expr = null; body.innerHTML = petSVG(P, 120).replace('<svg ', '<svg x="-60" y="-110" '); }
+                if (expr && now > exprUntil) { expr = null; body.innerHTML = petSVG(P, 175).replace('<svg ', '<svg x="-87" y="-160" '); }
                 if (hp.bubUntil && now > hp.bubUntil) { bub.innerHTML = ''; hp.bubUntil = 0; }
                 if (P.stage > 0) {
                     if (hp.sit > 0) { hp.sit--; if (!hp.sit) { hp.liftT = 0; hp.fy = Math.min(1, hp.fy + 0.12); } }
@@ -7842,7 +7917,7 @@
                             const t = hp.tgt; hp.tgt = null;
                             if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { hp.sit = 420; face('risa', 6000); say('📺', 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { face('dormido', 9500); say('💤', 4000); } else { face('sereno', 6000); say('😌'); } hp.fy = t.seat.fy + 0.002; } }
                             else hp.wait = 60 + Math.random() * 120;
-                        } else { const v = 1.6; hp.x += dx / dist * v; hp.fy += dfy / dist * v / 200; hp.dir = dx < 0 ? -1 : 1; }
+                        } else { const v = 1.6; hp.x += dx / dist * v; hp.fy += dfy / dist * v; hp.dir = dx < 0 ? -1 : 1; }
                     } else if (hp.wait > 0) hp.wait--;
                     else {
                         const r = Math.random();
@@ -7855,11 +7930,29 @@
                 const moving = !!hp.tgt, bob = moving ? Math.abs(Math.sin(frame / 6)) * 5 : (hp.dance && frame - hp.dance < 110 ? Math.abs(Math.sin(frame / 7)) * 10 : 0) + (hp.tapAt && frame - hp.tapAt < 24 ? Math.sin((frame - hp.tapAt) / 24 * Math.PI) * 16 : 0);
                 const sc = 0.86 + hp.fy * 0.28;
                 el.setAttribute('transform', `translate(${hp.x.toFixed(1)},${(fyY(hp.fy) - hp.lift * sc - bob).toFixed(1)}) scale(${sc.toFixed(3)})`);
-                if (frame % 8 === 0) zSortChar(el, hp.fy + 0.0005);
+                if (frame % 8 === 0) zSortChar(el, hp.fy + 0.0005, 0.0001);
+                const ce = document.getElementById('hCrit');
+                if (ce) {
+                    const hc = hp.crit || (hp.crit = { x: hp.x - 120, fy: Math.min(1, hp.fy + 0.05), dir: 1 });
+                    const bed = items.find(it => it.id === 'camita');
+                    let tx, tfy, lie = false;
+                    if (bed) { tx = bed.fx * VW; tfy = bed.fy + 0.003; }
+                    else { tx = hp.x - (hp.dir || 1) * 110; tfy = Math.min(1, hp.fy + 0.04); }
+                    const dx = tx - hc.x, dfy = tfy - hc.fy, dist = Math.hypot(dx, dfy * 200);
+                    if (dist > 4) { const v = Math.min(2.2, dist * 0.06); hc.x += dx / dist * v; hc.fy += dfy / dist * v; if (Math.abs(dx) > 1) hc.dir = dx < 0 ? -1 : 1; hc.sleepAt = 0; }
+                    else if (bed) { lie = true; if (!hc.sleepAt) hc.sleepAt = now; }
+                    ce.classList.toggle('walking', dist > 4); ce.classList.toggle('lying', lie);
+                    const csc = (0.86 + hc.fy * 0.28) * 2.1, lift = lie ? 14 : 0;
+                    ce.setAttribute('transform', `translate(${hc.x.toFixed(1)},${(fyY(hc.fy) - lift * (csc / 2.1)).toFixed(1)}) scale(${(csc * hc.dir).toFixed(3)},${csc.toFixed(3)})`);
+                    const cb = document.getElementById('hCritBub');
+                    if (lie && cb) { const t = ((now - hc.sleepAt) / 1000) % 3; cb.innerHTML = `<text x="${(12 + t * 3) * hc.dir}" y="${-16 - t * 6}" font-size="${6 + t * 1.5}" opacity="${(1 - t / 3).toFixed(2)}" transform="scale(${hc.dir},1)" fill="#4a6fa5" font-weight="800">z</text>`; } else if (cb) cb.innerHTML = hc.tapUntil && now < hc.tapUntil ? `<text x="0" y="-44" font-size="12" text-anchor="middle" transform="scale(${hc.dir},1)">💕</text>` : '';
+                    if (frame % 8 === 4) zSortChar(ce, hc.fy + 0.0004, 0.0001);
+                }
                 window._houseRAF = requestAnimationFrame(step);
             };
             window._houseRAF = requestAnimationFrame(step);
         }
+        function houseCritTap() { const hp = window._hpet; if (hp && hp.crit) { hp.crit.tapUntil = performance.now() + 1600; hp.crit.sleepAt = 0; } if (typeof buzz === 'function') buzz(10); }
         function housePetTap() { const hp = window._hpet; if (!hp) return; hp.tapReq = true; if (typeof buzz === 'function') buzz(10); if (window._hPetFace) { window._hPetFace('amor', 2000); window._hPetSay('💕'); } }
         // Cuando el cielo cambia solo (pasa la hora), la imagen vieja se desvanece despacio sobre la nueva en vez de cambiar de golpe
         function skyCrossfade() {
@@ -8017,7 +8110,8 @@
             // Lo que la mascota no puede atravesar (la base de cada cosa, como una elipse)
             const ob = (fx, fy, rx, ry) => ({ x: W * fx, y: groundTop + 20 + fy * (H - groundTop - 40), rx, ry });
             window._gObs = zone === 3 ? [ob(0.2, 0.6, 80, 16), ob(0.74, 0.28, 34, 12)] : zone === 4 ? [ob(0.76, 0.34, 70, 20), ob(0.24, 0.68, 110, 30)] : zone === 0 ? [ob(0.9, 0.12, 30, 12)] : zone === 1 ? [ob(0.3, 0.45, 200, 58), ob(0.08, 0.15, 30, 12)] : [ob(0.43, 0.05, 22, 10), ob(0.57, 0.05, 22, 10), ob(0.5, 0.42, 48, 18), ob(0.78, 0.6, 80, 20), ob(0.22, 0.2, 30, 12), ob(0.78, 0.2, 30, 12)];
-            placedDecos(zone).forEach(d => { const df = DECO_DEF[d.id], sc = 0.75 + d.fy * 0.6; window._gObs.push(Object.assign(ob(d.fx, d.fy - (d.id === 'banco' || d.id === 'casita' ? 0.02 : 0), df[2] * sc, df[3] * sc), { kind: d.id })); });
+            placedDecos(zone).forEach(d => { const df = DECO_DEF[d.id], sc = decoScale(d.fy); window._gObs.push(Object.assign(ob(d.fx, d.fy - (d.id === 'banco' || d.id === 'casita' ? 0.02 : 0), df[2] * sc, df[3] * sc), { kind: d.id })); });
+            window._gGeo = { W, H, groundTop };
             const at = (fx, fy, sc, inner) => ({ y: fy, html: `<g transform="translate(${W * fx},${groundTop + 20 + fy * (H - groundTop - 40)}) scale(${sc})">${inner}</g>` });
             if (zone === 0) objs.push({ y: 0.12, html: `<g transform="translate(${W * 0.9},${groundTop + 0.12 * (H - groundTop - 30) + 20}) scale(.85)">${decoSVG('lantern', lit)}</g>` });
             if (zone === 1) { objs.push(at(0.3, 0.45, 1.25, zonePond(sky.night))); objs.push(at(0.08, 0.15, 0.85, decoSVG('lantern', lit))); }
@@ -8063,8 +8157,8 @@
             if (zone === 2) { objs.push(at(0.5, 0.05, 1.4, zoneTorii())); objs.push(at(0.78, 0.6, 1.1, zoneBench())); objs.push(at(0.5, 0.42, 1.3, zoneIncense())); objs.push(at(0.22, 0.2, 0.85, decoSVG('lantern', lit))); objs.push(at(0.78, 0.2, 0.85, decoSVG('lantern', lit))); }
             placedDecos(zone).forEach(d => {
                 if (window._placingDeco === d.id) return;
-                const sc = 0.75 + d.fy * 0.6;
-                objs.push({ y: d.fy, html: `<g class="deco-obj" onclick="event.stopPropagation(); openDecoPanel('${d.id}')" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
+                const sc = decoScale(d.fy);
+                objs.push({ y: d.fy, html: `<g class="deco-obj" data-deco="${d.id}" onpointerdown="decoDown(event,'${d.id}')" oncontextmenu="return false" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
             });
             g.fruits = []; // (se quitaron los frutos que daban monedas)
             (g.fruits || []).filter(f => f.zone === zone).forEach(f => {
@@ -8096,7 +8190,7 @@
             }
             if (g.companion) s += `<g id="gCrit" class="crit-${g.companion} pet-tap" onclick="event.stopPropagation(); critTap()"><rect x="-22" y="-36" width="44" height="40" fill="transparent"/><g id="gCritBody"><g class="crit-hop">${critterSVG(g.companion)}</g></g></g>`;
             const pcol = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'][petState().stage], pfoot = hexMix(pcol, '#000000', 0.18);
-            s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetAcc"></g><g id="gPetBub"></g></g>`;
+            s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetAcc"></g><g id="gPetUmb"></g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
             // Pájaros de día / luciérnagas de noche
             if (!sky.night && wx.dark < 0.5) s += `<g pointer-events="none">${[0, 1, 2].map(i => `<g class="bird" style="--by:${70 + i * 28}px; --bd:${22 + i * 7}s; --bdl:${-i * 6}s"><path d="M-9,0 Q-4,-6 0,0 Q4,-6 9,0" stroke="#2b3340" stroke-width="2" fill="none" class="wing"/></g>`).join('')}</g>`;
@@ -8189,7 +8283,7 @@
                 const it = (STORE_ITEMS.decoraciones || []).find(x => x.id === id) || { name: id }, pl = decoPlace(id), here = pl.zone === zone, saved = pl.zone < 0;
                 return `<div class="inv-item"><svg class="inv-ico" viewBox="-80 -110 160 125">${decoSVG(id, false)}</svg>
                     <div class="inv-txt"><b>${it.name}</b><span>${saved ? 'Guardado' : here ? 'En esta pantalla' : 'En ' + ZONE_NAMES[pl.zone]}</span></div>
-                    <div class="inv-btns"><button class="inv-b main" onclick="startPlaceDeco('${id}')">${here ? '📍 Mover' : '📍 Poner acá'}</button>${saved ? '' : `<button class="inv-b" onclick="storeDeco('${id}')" title="Guardar en el inventario">📦</button>`}</div></div>`;
+                    <div class="inv-btns">${here ? `<span class="inv-b">✋ Mantené apretado</span>` : `<button class="inv-b main" onclick="startPlaceDeco('${id}')">📍 Poner acá</button>`}${saved ? '' : `<button class="inv-b" onclick="storeDeco('${id}')" title="Guardar en el inventario">📦</button>`}</div></div>`;
             }).join('')}</div>`;
         }
         function storeDeco(id) { const g = gardenData(); g.decoPlace = g.decoPlace || {}; g.decoPlace[id] = Object.assign({}, decoPlace(id), { zone: -1 }); saveData(); renderJardin(); showToast('📦 Guardado en el inventario'); }
