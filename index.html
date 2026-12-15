@@ -888,6 +888,8 @@
         .hs-n { font-size: 0.74rem; font-weight: 700; color: var(--text-main); text-align: center; line-height: 1.15; }
         .hs-p { font-size: 0.7rem; font-weight: 700; color: #f59e0b; }
         @media (min-width: 900px) { .hs-body { max-height: none; } .zen-sheet.house-sheet .hs-grid { grid-template-columns: repeat(3, 1fr); } }
+        .tv-static { animation: tvStatic .55s steps(6) forwards; } @keyframes tvStatic { 0% { opacity: 1; transform: translate(0,0); } 50% { opacity: .9; transform: translate(-3px,2px); } 100% { opacity: 0; transform: translate(2px,-1px); } }
+        .tv-ch { animation: tvCh 2.2s ease-out forwards; } @keyframes tvCh { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
         .fire { animation: fireFlick .35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes fireFlick { to { transform: scaleY(1.12) scaleX(.94); } }
         .aq-fish { animation: aqSwim 6s ease-in-out infinite alternate; } .aq-fish.b { animation-duration: 4.5s; animation-direction: alternate-reverse; } @keyframes aqSwim { to { transform: translateX(40px); } }
         .aq-bub { animation: aqBub 2.5s linear infinite; } @keyframes aqBub { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-20px); opacity: 0; } }
@@ -3341,7 +3343,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-14m';
+        var APP_VERSION = '2026-12-15a';
         (function () {
             let busy = false;
             const check = () => {
@@ -7900,7 +7902,7 @@
             window._hGeo = { VW, VH, floorY };
             const wall = HOUSE_WALLS.find(x => x.id === rd.wall) || HOUSE_WALLS[0], floor = HOUSE_FLOORS.find(x => x.id === rd.floor) || HOUSE_FLOORS[0];
             const sk = skyNow(), night = sk.night;
-            let s = `<defs>${wallPattern(wall)}${floorPattern(floor)}<linearGradient id="hOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk.pal.top}"/><stop offset="1" stop-color="${sk.pal.low}"/></linearGradient><linearGradient id="hFloorShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(0,0,0,.18)"/><stop offset=".25" stop-color="rgba(0,0,0,0)"/></linearGradient></defs>`;
+            let s = `<defs><pattern id="tvNoise" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#888"/><rect width="2" height="2" fill="#fff"/><rect x="4" y="2" width="2" height="2" fill="#222"/><rect x="2" y="5" width="2" height="2" fill="#ddd"/><rect x="6" y="6" width="2" height="2" fill="#444"/></pattern>${wallPattern(wall)}${floorPattern(floor)}<linearGradient id="hOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk.pal.top}"/><stop offset="1" stop-color="${sk.pal.low}"/></linearGradient><linearGradient id="hFloorShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(0,0,0,.18)"/><stop offset=".25" stop-color="rgba(0,0,0,0)"/></linearGradient></defs>`;
             s += `<rect width="${VW}" height="${floorY}" fill="url(#hWall)"/><rect y="${floorY}" width="${VW}" height="${VH - floorY}" fill="url(#hFloor)"/><rect y="${floorY}" width="${VW}" height="${VH - floorY}" fill="url(#hFloorShade)"/>`;
             s += `<rect y="${floorY - 16}" width="${VW}" height="18" fill="#fff8ee"/><rect y="${floorY}" width="${VW}" height="4" fill="rgba(0,0,0,.12)"/><rect y="0" width="${VW}" height="14" fill="#fff8ee" opacity=".8"/>`;
             // Ventana (todas las habitaciones) y puerta (living)
@@ -7911,7 +7913,7 @@
             const items = h.items.filter(it => it.r === room && houseItem(it.id));
             const k = 1, depth = fy => 0.86 + fy * 0.28;
             const itemG = (it, inner, cls) => `<g class="hitem ${cls || ''} ${window._houseSel === it.u ? 'sel' : ''}" data-u="${it.u}" ${cls === 'zobj' ? `data-f="${it.fy == null ? 0.3 : it.fy}"` : ''} transform="${houseTf(it)}" onpointerdown="houseDown(event,'${it.u}')">${inner}</g>`;
-            const art = (it, d) => ['wall', 'floor'].includes(d.lay) ? `<g transform="scale(${it.fl ? -1 : 1},1)">${d.svg(it.c)}</g>` : d.svg(it.c);
+            const art = (it, d) => houseArt(it);
             ['wall', 'ceil', 'rug'].forEach(L => items.filter(it => houseItem(it.id).lay === L).forEach(it => { s += itemG(it, art(it, houseItem(it.id))); }));
             items.filter(it => houseItem(it.id).lay === 'floor').sort((a, b) => a.fy - b.fy).forEach(it => { s += itemG(it, art(it, houseItem(it.id)), 'zobj'); });
             if (night) s += `<rect width="${VW}" height="${VH}" fill="rgba(20,30,70,.16)" pointer-events="none"/>`;
@@ -8007,7 +8009,7 @@
                         const tx = hp.tgt.x, dx = tx - hp.x, dfy = hp.tgt.fy - hp.fy, dist = Math.hypot(dx, dfy * 200);
                         if (dist < 4) {
                             const t = hp.tgt; hp.tgt = null;
-                            if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { hp.sit = 420; face('risa', 6000); say('📺', 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { hp.lie = t.seat.fl ? 1 : -1; hp.lieBed = t.seat; face('dormido', 9500); say('💤', 4000); } else { face('sereno', 6000); say('😌'); } hp.fy = t.seat.fy + 0.002; } }
+                            if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { const chn = (window._tvCh || {})[t.seat.u] || 0; hp.sit = 520; face(['risa', 'facha', 'sorpresa', 'amor'][chn], 7000); say(['📺', '🚗', '🚀', '🚢'][chn], 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { hp.lie = t.seat.fl ? 1 : -1; hp.lieBed = t.seat; face('dormido', 9500); say('💤', 4000); } else { face('guino', 2000); say('😊'); } hp.fy = t.seat.fy + 0.002; } }
                             else if (t.vest) { face('facha', 2500); say('🪞', 1500); hp.wait = 120; setTimeout(() => openVestidor(), 600); }
                             else if (t.act) { const A = HOUSE_ACT[t.act] || ['✨', 'curioso', 2500]; if (A[0]) { face(A[1], A[2]); say(A[0], A[2]); } hp.wait = Math.round(A[2] / 16); if (A[3]) hp.dance = frame; hp.bounceAct = A[3] === 'bounce'; }
                             else hp.wait = 60 + Math.random() * 120;
@@ -8030,21 +8032,23 @@
                 // Acostado en la cama: de costado, con la cabeza sobre la almohada
                 hp.lieK = (hp.lieK || 0) + ((hp.lie ? 1 : 0) - (hp.lieK || 0)) * 0.12;
                 const lk = hp.lieK, ld = hp.lie || hp.lieLast || -1; if (hp.lie) hp.lieLast = hp.lie;
-                body.setAttribute('transform', lk > 0.01 ? `translate(${(ld * 14 * lk).toFixed(1)},${(52 * lk).toFixed(1)}) rotate(${(ld * 84 * lk).toFixed(1)} 0 -40) scale(${(1 - 0.12 * lk).toFixed(3)})` : '');
+                const btf = lk > 0.01 ? `translate(${(ld * 50 * lk).toFixed(1)},${(30 * lk).toFixed(1)}) rotate(${(ld * 84 * lk).toFixed(1)} 0 -40) scale(${(1 - 0.38 * lk).toFixed(3)})` : '';
+                body.setAttribute('transform', btf);
                 el.setAttribute('transform', `translate(${hp.x.toFixed(1)},${(fyY(hp.fy) - hp.lift * sc - bob * (1 - lk)).toFixed(1)}) scale(${sc.toFixed(3)})`);
-                // Dormido en la cama: se ve solo la cabeza sobre la almohada y el cuerpo bien tapado con la frazada (un bulto)
-                const bl = document.getElementById('hPetBlanket'), lb = hp.lie && hp.lieBed && /^cama_/.test(hp.lieBed.id) ? hp.lieBed : null, bk = lb ? lb.u + (lb.c || '') + (lb.fl ? 'f' : '') : '';
+                // Dormido en la cama: acostado de costado con la cabeza en la almohada, y la frazada toma la forma de su cuerpo (lo tapa del cuello a los pies)
+                const bl = document.getElementById('hPetBlanket'), lb = hp.lie && hp.lieBed && /^cama_/.test(hp.lieBed.id) ? hp.lieBed : null, bk = lb ? lb.u + (lb.c || '') : '';
                 if (bl && bl.dataset.k !== bk) { bl.dataset.k = bk; if (!lb) bl.innerHTML = ''; else {
-                    const c = lb.c || houseItem(lb.id).def, dd = hexMix(c, '#000000', 0.22), ll = hexMix(c, '#ffffff', 0.3), pc = petColor(P);
-                    bl.innerHTML = `<g transform="scale(${lb.fl ? -1 : 1},1)">
-                        ${petSVG(P, 92, 'dormido').replace('<svg ', '<svg x="-108" y="-90" ')}
-                        <path d="M-92,40 L-92,-4 Q-70,-10 -44,-12 Q-14,-34 28,-34 Q80,-38 100,-24 Q108,-12 106,6 L106,40 Z" fill="${c}"/>
-                        <path d="M-44,-12 Q-14,-34 28,-34 Q80,-38 100,-24" stroke="${ll}" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
-                        <path d="M-92,-4 Q-70,-10 -44,-12 L-42,-1 Q-70,3 -92,7 Z" fill="#ffffff"/><path d="M-92,7 Q-70,3 -42,-1" stroke="${dd}" stroke-width="1.6" fill="none" opacity=".5"/>
-                        <path d="M0,-6 q20,6 34,-2 M40,10 q24,6 44,-4 M-20,18 q18,4 30,0 M-90,22 q16,4 30,0" stroke="${dd}" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
-                        <path d="M-50,36 H106" stroke="${dd}" stroke-width="3" opacity=".5"/></g>`; } }
-                if (body) body.style.opacity = lb ? (1 - lk).toFixed(2) : '';
-                if (bl) bl.style.opacity = lk.toFixed(2);
+                    const c = lb.c || houseItem(lb.id).def, dd = hexMix(c, '#000000', 0.25), sil = petSVG(P, 175, 'dormido').replace('<svg ', '<svg x="-87" y="-160" ');
+                    const ql = hexMix(c, '#ffffff', 0.35);
+                    bl.innerHTML = `<defs><filter id="blkO" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="dilate" radius="7" in="SourceAlpha" result="d"/><feFlood flood-color="${dd}"/><feComposite in2="d" operator="in"/><feOffset dy="2"/></filter>
+                        <filter id="blkW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="dilate" radius="5" in="SourceAlpha" result="d"/><feFlood flood-color="#ffffff"/><feComposite in2="d" operator="in"/></filter>
+                        <clipPath id="blkC"><rect x="-160" y="-50" width="320" height="160"/></clipPath><clipPath id="blkSC"><rect x="-160" y="-58" width="320" height="12"/></clipPath>
+                        <pattern id="blkQ" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="${c}"/><path d="M0,0 H22 M0,0 V22" stroke="${ql}" stroke-width="2"/><circle cx="11" cy="11" r="2" fill="${ql}"/></pattern>
+                        <mask id="blkM"><g clip-path="url(#blkC)"><g filter="url(#blkW)">${sil}</g></g></mask></defs>
+                        <g transform="scale(${lb.fl ? -1 : 1},1)"><path d="M-56,-12 Q-60,14 -54,42 L106,42 L106,-4 Q100,-14 86,-14 Z" fill="${dd}" transform="translate(0,3)"/><path d="M-56,-12 Q-60,14 -54,42 L106,42 L106,-4 Q100,-14 86,-14 Z" fill="url(#blkQ)"/></g>
+                        <g class="pet-blk"><g clip-path="url(#blkC)"><g filter="url(#blkO)">${sil}</g></g><rect x="-200" y="-250" width="400" height="400" fill="url(#blkQ)" mask="url(#blkM)"/>
+                        <g clip-path="url(#blkSC)"><g filter="url(#blkW)">${sil}</g></g></g>`; } }
+                if (bl) { const g0 = bl.querySelector('.pet-blk'); if (g0) g0.setAttribute('transform', btf); bl.style.opacity = lk.toFixed(2); }
                 if (frame % 8 === 0) zSortChar(el, hp.fy + 0.0005, 0.0001);
                 const ce = document.getElementById('hCrit');
                 if (ce) {
@@ -8074,13 +8078,74 @@
         var HOUSE_VEST = ['espejo', 'tocador', 'ropero', 'perchero', 'comoda'];
         function houseInteract(u) {
             const hp = window._hpet, it = houseData().items.find(x => x.u === u); if (!hp || !it) return;
-            const d = houseItem(it.id), { VW } = window._hGeo; hp.sit = 0; hp.liftT = 0; hp.lie = 0; hp.wait = 0; hp.best = undefined; hp.np = 0;
+            const d = houseItem(it.id), { VW } = window._hGeo;
+            if (hp.lie && hp.lieBed && hp.lieBed.u === u) { hp.sit = 1; if (window._hPetFace) { window._hPetFace('bostezo', 2200); window._hPetSay('🥱', 1800); } hp.wait = 120; return; } // se despierta
+            hp.sit = 0; hp.liftT = 0; hp.lie = 0; hp.wait = 0; hp.best = undefined; hp.np = 0;
             if (window._hPetSay) window._hPetSay('❗', 700);
+            if (d.tv) { const ch = tvTap(u); if (!ch) { if (window._hPetSay) window._hPetSay('📴', 1200); hp.tgt = null; return; } }
             if (d.lay === 'floor' && (d.seat || d.tv) && it.id !== 'camita') { hp.tgt = d.tv ? { x: it.fx * VW + 50, fy: Math.min(1, it.fy + 0.35), seat: it } : { x: it.fx * VW, fy: it.fy + 0.002, seat: it }; return; }
             const fy = d.lay === 'wall' ? 0.06 : d.lay === 'ceil' ? 0.3 : d.lay === 'rug' ? it.fy : Math.min(1, (it.fy || 0) + 0.16);
             const np = d.lay === 'rug' ? [it.fx * VW, fy] : hObsPush(it.fx * VW + (d.lay === 'floor' ? 0 : 30), fy, null, 1.02);
             hp.tgt = { x: np[0], fy: np[1], act: it.id, vest: HOUSE_VEST.includes(it.id) };
         }
+
+        // ======== TV de la casa: 3 canales con parodias protagonizadas por Chulis (toque 1, 2 y 3 cambian de canal; el 4º la apaga) ========
+        var TV_SCREEN = { tv_retro: [-42, -106, 66, 58], tv_plana: [-80, -144, 160, 80] };
+        function tvChuli(col, size, x, y, expr) { const P = Object.assign({}, petState(), { look: Object.assign({}, gardenData().petLook || {}, col ? { color: col } : {}) }); if (P.stage === 0) P.stage = 1; return petSVG(P, size, expr).replace('<svg ', `<svg x="${x}" y="${y}" `); }
+        function tvScene(ch) {
+            const me = petColor(petState());
+            if (ch === 1) { // Volver al Chuturo: el auto del tiempo acelera, a 88 km/h hay un destello y desaparece dejando huellas de fuego
+                const road = Array.from({ length: 9 }, (_, i) => `<path d="M${80 + (i - 4) * 8},50 L${80 + (i - 4) * 60},90" stroke="#ff4fd8" stroke-width=".8" opacity=".7"/>`).join('') + [56, 62, 70, 80].map(y => `<path d="M0,${y} H160" stroke="#ff4fd8" stroke-width=".7" opacity=".6"><animate attributeName="opacity" values=".2;.8;.2" dur="1s" repeatCount="indefinite"/></path>`).join('');
+                return `<defs><linearGradient id="tvS1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b3a"/><stop offset="1" stop-color="#7a1f6e"/></linearGradient></defs>
+                    <rect width="160" height="90" fill="url(#tvS1)"/><circle cx="80" cy="50" r="22" fill="#ff9a3c" opacity=".9"/><rect x="0" y="44" width="160" height="2.5" fill="#1b0b3a"/><rect x="0" y="40" width="160" height="2" fill="#1b0b3a"/>
+                    <path d="M0,50 L12,40 L20,46 L30,34 L42,48 L56,38 L66,50 L96,50 L106,36 L118,46 L130,32 L144,44 L160,38 V50 Z" fill="#2a1240"/><rect y="50" width="160" height="40" fill="#120621"/>${road}
+                    <g><animateTransform attributeName="transform" type="translate" values="-70 0; 62 0; 62 0" keyTimes="0;.55;1" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines=".5 0 .9 .6;0 0 1 1"/>
+                        <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.55;.56;1" dur="4.5s" repeatCount="indefinite"/>
+                        <path d="M2,72 L8,62 L30,58 L42,52 L60,52 L70,60 L76,62 L76,72 Z" fill="#c9ced6" stroke="#6b7280" stroke-width=".8"/><path d="M33,58 L42,53 L58,53 L62,58 Z" fill="#7dd3fc" opacity=".8"/><rect x="2" y="66" width="74" height="2" fill="#4fc3f7"><animate attributeName="opacity" values="1;.3;1" dur=".3s" repeatCount="indefinite"/></rect>
+                        ${tvChuli(null, 16, 40, 44, 'facha')}<circle cx="18" cy="73" r="5" fill="#222"/><circle cx="60" cy="73" r="5" fill="#222"/><circle cx="18" cy="73" r="2" fill="#999"/><circle cx="60" cy="73" r="2" fill="#999"/>
+                        <path d="M2,64 l-8,-2 M2,68 l-12,0" stroke="#4fc3f7" stroke-width="1.5" opacity=".8"/></g>
+                    <g opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.55;.57;.95;1" dur="4.5s" repeatCount="indefinite"/><path d="M0,70 H122 M0,76 H122" stroke="#ff7b00" stroke-width="2.5"/><path d="M118,66 l4,4 -3,5 5,3" stroke="#ffd43b" stroke-width="1.5" fill="none"/></g>
+                    <rect width="160" height="90" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.95;0;0" keyTimes="0;.54;.56;.62;1" dur="4.5s" repeatCount="indefinite"/></rect>
+                    <text x="80" y="14" text-anchor="middle" font-size="10" font-weight="900" font-style="italic" fill="#ffb02e" stroke="#7a1f0e" stroke-width=".6" font-family="sans-serif">VOLVER AL CHUTURO</text>
+                    <text x="150" y="86" text-anchor="end" font-size="7" font-weight="800" fill="#4fc3f7" font-family="monospace">88 KM/H</text>`;
+            }
+            if (ch === 2) { // La Guerra de los Chulis: nave del Chuli contra la nave enemiga, rayos láser y explosión entre estrellas
+                const stars = Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 37) % 160}" cy="${(i * 23) % 90}" r="${i % 3 ? .6 : 1}" fill="#fff"/>`).join('');
+                return `<rect width="160" height="90" fill="#05060f"/><g><animateTransform attributeName="transform" type="translate" values="0 0;-160 0" dur="6s" repeatCount="indefinite"/>${stars}<g transform="translate(160,0)">${stars}</g></g>
+                    <circle cx="132" cy="18" r="10" fill="#6b5bd6" opacity=".7"/><circle cx="128" cy="15" r="3" fill="#8f82e8" opacity=".7"/>
+                    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/>
+                        <path d="M14,52 L44,46 L56,52 L44,58 Z" fill="#cfd4dc" stroke="#6b7280" stroke-width=".8"/><path d="M24,48 L18,36 L30,46 Z M24,56 L18,68 L30,58 Z" fill="#9aa1ab"/><ellipse cx="40" cy="48" rx="9" ry="7" fill="#7dd3fc" opacity=".55"/>${tvChuli(null, 13, 33, 39, 'concentrado')}
+                        <path d="M14,52 l-8,-2 v4 Z" fill="#ff9a3c"><animate attributeName="opacity" values="1;.4;1" dur=".2s" repeatCount="indefinite"/></path></g>
+                    <g><animateTransform attributeName="transform" type="translate" values="40 0;0 -6;20 6;40 0" dur="3s" repeatCount="indefinite"/>
+                        <circle cx="112" cy="48" r="10" fill="#3a3f4b" stroke="#777" stroke-width="1"/><path d="M100,36 V60 M124,36 V60" stroke="#555" stroke-width="3"/><circle cx="112" cy="48" r="4" fill="#e03131"/></g>
+                    <path d="M58,52 h16" stroke="#ff3b3b" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 0;60 -2" dur=".7s" repeatCount="indefinite"/></path>
+                    <path d="M58,50 h16" stroke="#7CFF6B" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="10 0;70 0" dur=".9s" begin=".3s" repeatCount="indefinite"/></path>
+                    <g transform="translate(128,48)"><circle r="1" fill="#ffd43b"><animate attributeName="r" values="1;1;14;1" keyTimes="0;.7;.85;1" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.7;.8;1" dur="3s" repeatCount="indefinite"/></circle></g>
+                    <text x="80" y="82" text-anchor="middle" font-size="9" font-weight="900" fill="#ffe066" font-family="sans-serif" letter-spacing="1">LA GUERRA DE LOS CHULIS</text>`;
+            }
+            // Titanchuli: en la proa del barco, con los brazos abiertos al atardecer; otra Chuli lo abraza y vuelan corazones
+            return `<defs><linearGradient id="tvS3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".6" stop-color="#ffd29a"/><stop offset="1" stop-color="#ffe9c4"/></linearGradient></defs>
+                <rect width="160" height="90" fill="url(#tvS3)"/><circle cx="120" cy="54" r="14" fill="#fff1a8" opacity=".9"/>
+                <g><animateTransform attributeName="transform" type="translate" values="0 0;-40 0" dur="3s" repeatCount="indefinite"/><path d="M0,60 q10,-4 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 V90 H0 Z" fill="#2b7bb9"/></g>
+                <g><animateTransform attributeName="transform" type="rotate" values="-2 40 70;2 40 70;-2 40 70" dur="4s" repeatCount="indefinite"/>
+                    <path d="M0,58 L78,58 L104,66 L78,80 L0,80 Z" fill="#2a2a2a"/><path d="M0,58 L78,58 L104,66 L98,68 L0,64 Z" fill="#f2f2f2"/><path d="M60,58 L96,64" stroke="#c9a06a" stroke-width="1.2"/>
+                    ${tvChuli(null, 20, 72, 38, 'sereno')}<path d="M74,52 l-12,-6 M90,52 l12,-6" stroke="${me}" stroke-width="3.5" stroke-linecap="round"/>
+                    ${tvChuli('#ff8fab', 18, 62, 41, 'amor')}</g>
+                <g><animate attributeName="opacity" values="0;1;0" dur="2.5s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;4 -16" dur="2.5s" repeatCount="indefinite"/><path d="M84,36 c-4,-3 -4,-6 -1,-6 c1,0 1,1 1,2 c0,-1 0,-2 1,-2 c3,0 3,3 -1,6z" fill="#e8336b"/></g>
+                <g><animateTransform attributeName="transform" type="translate" values="40 0;-10 0" dur="9s" repeatCount="indefinite"/><path d="M140,60 l8,-14 6,8 4,-4 6,10 Z" fill="#eef6ff" stroke="#bcd6ee" stroke-width=".8"/></g>
+                <text x="80" y="14" text-anchor="middle" font-size="11" font-weight="900" fill="#7a2a1a" font-family="Georgia,serif" letter-spacing="2">TITANCHULI</text>`;
+        }
+        function tvScreenSVG(it, d) {
+            const ch = (window._tvCh || {})[it.u] || 0, r = TV_SCREEN[it.id]; if (!r || !ch) return '';
+            return `<svg x="${it.fl ? -(r[0] + r[2]) : r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="tv-on" pointer-events="none"><g class="tv-scene">${tvScene(ch)}</g>
+                <rect width="160" height="90" fill="url(#tvNoise)" class="tv-static"/><text x="150" y="22" text-anchor="end" font-size="14" font-weight="900" fill="#7CFF6B" font-family="monospace" class="tv-ch">CH ${ch}</text></svg>`;
+        }
+        function tvTap(u) {
+            window._tvCh = window._tvCh || {}; const ch = ((window._tvCh[u] || 0) + 1) % 4; window._tvCh[u] = ch;
+            const it = houseData().items.find(x => x.u === u), g = document.querySelector(`.hitem[data-u="${u}"]`); if (!it || !g) return ch;
+            g.innerHTML = houseArt(it); return ch;
+        }
+        function houseArt(it) { const d = houseItem(it.id); return ['wall', 'floor'].includes(d.lay) ? `<g transform="scale(${it.fl ? -1 : 1},1)">${d.svg(it.c)}</g>${d.tv ? tvScreenSVG(it, d) : ''}` : d.svg(it.c); }
         function houseCritTap() { const hp = window._hpet; if (hp && hp.crit) { hp.crit.tapUntil = performance.now() + 1600; hp.crit.sleepAt = 0; } if (typeof buzz === 'function') buzz(10); }
         function housePetTap() { const hp = window._hpet; if (!hp) return; hp.tapReq = true; if (typeof buzz === 'function') buzz(10); if (window._hPetFace) { window._hPetFace('amor', 2000); window._hPetSay('💕'); } }
         // Cuando el cielo cambia solo (pasa la hora), la imagen vieja se desvanece despacio sobre la nueva en vez de cambiar de golpe
