@@ -3343,7 +3343,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-15a';
+        var APP_VERSION = '2026-12-15c';
         (function () {
             let busy = false;
             const check = () => {
@@ -8009,7 +8009,7 @@
                         const tx = hp.tgt.x, dx = tx - hp.x, dfy = hp.tgt.fy - hp.fy, dist = Math.hypot(dx, dfy * 200);
                         if (dist < 4) {
                             const t = hp.tgt; hp.tgt = null;
-                            if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { const chn = (window._tvCh || {})[t.seat.u] || 0; hp.sit = 520; face(['risa', 'facha', 'sorpresa', 'amor'][chn], 7000); say(['📺', '🚗', '🚀', '🚢'][chn], 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { hp.lie = t.seat.fl ? 1 : -1; hp.lieBed = t.seat; face('dormido', 9500); say('💤', 4000); } else { face('guino', 2000); say('😊'); } hp.fy = t.seat.fy + 0.002; } }
+                            if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { const chn = (window._tvCh || {})[t.seat.u] || 0; hp.sit = 520; face(['risa', 'facha', 'sorpresa', 'sorpresa', 'sorpresa', 'facha', 'amor'][chn], 7000); say(['📺', '🚗', '🚀', '🦖', '🦍', '🕶️', '👽'][chn], 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { hp.lie = t.seat.fl ? 1 : -1; hp.lieBed = t.seat; face('dormido', 9500); say('💤', 4000); } else { face('guino', 2000); say('😊'); } hp.fy = t.seat.fy + 0.002; } }
                             else if (t.vest) { face('facha', 2500); say('🪞', 1500); hp.wait = 120; setTimeout(() => openVestidor(), 600); }
                             else if (t.act) { const A = HOUSE_ACT[t.act] || ['✨', 'curioso', 2500]; if (A[0]) { face(A[1], A[2]); say(A[0], A[2]); } hp.wait = Math.round(A[2] / 16); if (A[3]) hp.dance = frame; hp.bounceAct = A[3] === 'bounce'; }
                             else hp.wait = 60 + Math.random() * 120;
@@ -8020,7 +8020,7 @@
                     } else if (hp.wait > 0) hp.wait--;
                     else {
                         const r = Math.random();
-                        if (seats.length && r < 0.4) { const st = seats[Math.floor(Math.random() * seats.length)], d = houseItem(st.id); hp.tgt = d.tv ? { x: st.fx * VW + (Math.random() < 0.5 ? -40 : 40), fy: Math.min(1, st.fy + 0.35), seat: st } : { x: st.fx * VW, fy: st.fy + 0.002, seat: st }; }
+                        if (seats.length && r < 0.4) { const st = seats[Math.floor(Math.random() * seats.length)], d = houseItem(st.id); hp.tgt = d.tv ? tvSpot(st, VW) : { x: st.fx * VW, fy: st.fy + 0.002, seat: st }; }
                         else if (r < 0.55) { face(['risa', 'guino', 'curioso'][Math.floor(Math.random() * 3)], 1800); say(['🎵', '✨', '💭', '🏠'][Math.floor(Math.random() * 4)]); hp.wait = 110; hp.dance = frame; }
                         else { const np = hObsPush(VW * (0.08 + Math.random() * 0.84), 0.15 + Math.random() * 0.8, null, 1.25); hp.tgt = { x: np[0], fy: np[1] }; }
                         hp.best = undefined; hp.np = 0;
@@ -8083,65 +8083,151 @@
             hp.sit = 0; hp.liftT = 0; hp.lie = 0; hp.wait = 0; hp.best = undefined; hp.np = 0;
             if (window._hPetSay) window._hPetSay('❗', 700);
             if (d.tv) { const ch = tvTap(u); if (!ch) { if (window._hPetSay) window._hPetSay('📴', 1200); hp.tgt = null; return; } }
-            if (d.lay === 'floor' && (d.seat || d.tv) && it.id !== 'camita') { hp.tgt = d.tv ? { x: it.fx * VW + 50, fy: Math.min(1, it.fy + 0.35), seat: it } : { x: it.fx * VW, fy: it.fy + 0.002, seat: it }; return; }
+            if (d.lay === 'floor' && (d.seat || d.tv) && it.id !== 'camita') { hp.tgt = d.tv ? tvSpot(it, VW) : null; if (d.tv) return; hp.tgt = d.tv ? null : { x: it.fx * VW, fy: it.fy + 0.002, seat: it }; return; }
             const fy = d.lay === 'wall' ? 0.06 : d.lay === 'ceil' ? 0.3 : d.lay === 'rug' ? it.fy : Math.min(1, (it.fy || 0) + 0.16);
             const np = d.lay === 'rug' ? [it.fx * VW, fy] : hObsPush(it.fx * VW + (d.lay === 'floor' ? 0 : 30), fy, null, 1.02);
             hp.tgt = { x: np[0], fy: np[1], act: it.id, vest: HOUSE_VEST.includes(it.id) };
         }
 
-        // ======== TV de la casa: 3 canales con parodias protagonizadas por Chulis (toque 1, 2 y 3 cambian de canal; el 4º la apaga) ========
+        // ======== TV de la casa: 6 canales con películas protagonizadas por Chulis (cada toque cambia de canal; después del último se apaga) ========
         var TV_SCREEN = { tv_retro: [-42, -106, 66, 58], tv_plana: [-80, -144, 160, 80] };
-        function tvChuli(col, size, x, y, expr) { const P = Object.assign({}, petState(), { look: Object.assign({}, gardenData().petLook || {}, col ? { color: col } : {}) }); if (P.stage === 0) P.stage = 1; return petSVG(P, size, expr).replace('<svg ', `<svg x="${x}" y="${y}" `); }
+        var TV_CHANNELS = 6;
+        function tvChuli(col, size, x, y, expr, extra) { const base = Object.assign({}, gardenData().petLook || {}, col ? { color: col } : {}, extra || {}); const P = Object.assign({}, petState(), { look: base }); if (P.stage === 0) P.stage = 1; return petSVG(P, size, expr).replace('<svg ', `<svg x="${x}" y="${y}" `); }
+        function tvTitle(txt, y, fill, stroke, size, extra) { return `<text x="80" y="${y}" text-anchor="middle" font-size="${size || 10}" font-weight="900" fill="${fill}" stroke="${stroke}" stroke-width=".7" paint-order="stroke" font-family="${extra || 'sans-serif'}" letter-spacing="1">${txt}</text>`; }
         function tvScene(ch) {
-            const me = petColor(petState());
-            if (ch === 1) { // Volver al Chuturo: el auto del tiempo acelera, a 88 km/h hay un destello y desaparece dejando huellas de fuego
-                const road = Array.from({ length: 9 }, (_, i) => `<path d="M${80 + (i - 4) * 8},50 L${80 + (i - 4) * 60},90" stroke="#ff4fd8" stroke-width=".8" opacity=".7"/>`).join('') + [56, 62, 70, 80].map(y => `<path d="M0,${y} H160" stroke="#ff4fd8" stroke-width=".7" opacity=".6"><animate attributeName="opacity" values=".2;.8;.2" dur="1s" repeatCount="indefinite"/></path>`).join('');
-                return `<defs><linearGradient id="tvS1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b3a"/><stop offset="1" stop-color="#7a1f6e"/></linearGradient></defs>
-                    <rect width="160" height="90" fill="url(#tvS1)"/><circle cx="80" cy="50" r="22" fill="#ff9a3c" opacity=".9"/><rect x="0" y="44" width="160" height="2.5" fill="#1b0b3a"/><rect x="0" y="40" width="160" height="2" fill="#1b0b3a"/>
-                    <path d="M0,50 L12,40 L20,46 L30,34 L42,48 L56,38 L66,50 L96,50 L106,36 L118,46 L130,32 L144,44 L160,38 V50 Z" fill="#2a1240"/><rect y="50" width="160" height="40" fill="#120621"/>${road}
-                    <g><animateTransform attributeName="transform" type="translate" values="-70 0; 62 0; 62 0" keyTimes="0;.55;1" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines=".5 0 .9 .6;0 0 1 1"/>
-                        <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.55;.56;1" dur="4.5s" repeatCount="indefinite"/>
-                        <path d="M2,72 L8,62 L30,58 L42,52 L60,52 L70,60 L76,62 L76,72 Z" fill="#c9ced6" stroke="#6b7280" stroke-width=".8"/><path d="M33,58 L42,53 L58,53 L62,58 Z" fill="#7dd3fc" opacity=".8"/><rect x="2" y="66" width="74" height="2" fill="#4fc3f7"><animate attributeName="opacity" values="1;.3;1" dur=".3s" repeatCount="indefinite"/></rect>
-                        ${tvChuli(null, 16, 40, 44, 'facha')}<circle cx="18" cy="73" r="5" fill="#222"/><circle cx="60" cy="73" r="5" fill="#222"/><circle cx="18" cy="73" r="2" fill="#999"/><circle cx="60" cy="73" r="2" fill="#999"/>
-                        <path d="M2,64 l-8,-2 M2,68 l-12,0" stroke="#4fc3f7" stroke-width="1.5" opacity=".8"/></g>
-                    <g opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.55;.57;.95;1" dur="4.5s" repeatCount="indefinite"/><path d="M0,70 H122 M0,76 H122" stroke="#ff7b00" stroke-width="2.5"/><path d="M118,66 l4,4 -3,5 5,3" stroke="#ffd43b" stroke-width="1.5" fill="none"/></g>
-                    <rect width="160" height="90" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;.95;0;0" keyTimes="0;.54;.56;.62;1" dur="4.5s" repeatCount="indefinite"/></rect>
-                    <text x="80" y="14" text-anchor="middle" font-size="10" font-weight="900" font-style="italic" fill="#ffb02e" stroke="#7a1f0e" stroke-width=".6" font-family="sans-serif">VOLVER AL CHUTURO</text>
-                    <text x="150" y="86" text-anchor="end" font-size="7" font-weight="800" fill="#4fc3f7" font-family="monospace">88 KM/H</text>`;
+            const R = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+            if (ch === 1) { // VOLVER AL CHUTURO
+                const stars = R(22, i => `<circle cx="${(i * 47) % 160}" cy="${(i * 13) % 34}" r="${i % 4 ? .5 : .9}" fill="#fff"><animate attributeName="opacity" values="1;.3;1" dur="${1.5 + (i % 5) * .4}s" repeatCount="indefinite"/></circle>`);
+                const grid = R(13, i => `<path d="M80,50 L${-120 + i * 33.3},92" stroke="#ff3fd8" stroke-width=".7"/>`);
+                const hl = R(6, i => `<path d="M-10,${52 + i * 7} H170" stroke="#ff3fd8" stroke-width="${.5 + i * .25}"><animateTransform attributeName="transform" type="translate" values="0 0;0 7" dur=".35s" repeatCount="indefinite"/></path>`);
+                const palms = R(4, i => `<g transform="translate(${i * 48},0)"><path d="M10,50 q2,-14 -1,-26" stroke="#1a0a2e" stroke-width="1.6" fill="none"/><path d="M9,24 q-8,-2 -12,4 M9,24 q8,-3 12,3 M9,24 q-4,-6 -10,-6 M9,24 q4,-6 10,-5" stroke="#1a0a2e" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`);
+                const spark = R(8, i => `<path d="M${-4 + i * 1.5},${58 + (i % 3) * 4} l-${3 + i % 3},-${1 + i % 2}" stroke="#ffd43b" stroke-width=".6"/>`);
+                return `<defs><linearGradient id="v1s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0420"/><stop offset=".55" stop-color="#5b1a6e"/><stop offset="1" stop-color="#ff6b4a"/></linearGradient>
+                    <linearGradient id="v1sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient>
+                    <linearGradient id="v1car" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#b8c0ca"/><stop offset="1" stop-color="#6b7280"/></linearGradient>
+                    <clipPath id="v1clip"><rect width="160" height="50"/></clipPath></defs>
+                    <rect width="160" height="90" fill="url(#v1s)"/>${stars}
+                    <g clip-path="url(#v1clip)"><circle cx="80" cy="46" r="20" fill="url(#v1sun)"/>${R(5, i => `<rect x="58" y="${36 + i * 3}" width="44" height="${.6 + i * .35}" fill="#5b1a6e"/>`)}</g>
+                    <path d="M0,50 L14,38 L24,44 L36,30 L50,46 L60,40 L70,50 Z M92,50 L104,36 L114,44 L128,28 L142,42 L160,34 V50 Z" fill="#2a1048"/><path d="M36,30 l3,4 -6,0 Z M128,28 l3,5 -6,0 Z" fill="#c8a4ff" opacity=".6"/>
+                    <g><animateTransform attributeName="transform" type="translate" values="0 0;-48 0" dur="1.2s" repeatCount="indefinite"/>${palms}<g transform="translate(192,0)">${palms}</g></g>
+                    <rect y="50" width="160" height="40" fill="#14062a"/><g opacity=".85">${grid}${hl}</g>
+                    <g><animateTransform attributeName="transform" type="translate" values="-80 0;52 0;52 0" keyTimes="0;.6;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines=".6 0 .9 .5;0 0 1 1"/>
+                       <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.6;.61;1" dur="6s" repeatCount="indefinite"/>
+                       <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -.6;0 0" dur=".18s" repeatCount="indefinite"/>
+                         <path d="M4,74 L6,66 L24,62 L36,55 L58,54 L66,60 L80,62 L82,72 L4,74 Z" fill="url(#v1car)" stroke="#4b5563" stroke-width=".6"/>
+                         <path d="M37,56 L57,55 L63,61 L33,61 Z" fill="#1e293b"/><path d="M40,57 L52,56 L55,60 L38,60 Z" fill="#7dd3fc" opacity=".5"/>
+                         <path d="M8,66 H78 M30,62 v10 M60,61 v11" stroke="#6b7280" stroke-width=".5"/><path d="M68,64 h10 M68,66 h10 M68,68 h10" stroke="#374151" stroke-width=".6"/>
+                         <rect x="2" y="68" width="5" height="2" fill="#ff3b3b"/><rect x="80" y="66" width="3" height="2" fill="#fff6c4"/>
+                         ${tvChuli(null, 11, 41, 47, 'facha')}
+                         <g><animateTransform attributeName="transform" type="rotate" values="0 18 74;360 18 74" dur=".25s" repeatCount="indefinite"/><circle cx="18" cy="74" r="5" fill="#111"/><path d="M18,70 V78 M14,74 H22" stroke="#9ca3af" stroke-width="1"/></g>
+                         <g><animateTransform attributeName="transform" type="rotate" values="0 66 74;360 66 74" dur=".25s" repeatCount="indefinite"/><circle cx="66" cy="74" r="5" fill="#111"/><path d="M66,70 V78 M62,74 H70" stroke="#9ca3af" stroke-width="1"/></g>
+                         <rect x="2" y="69" width="78" height="1.6" fill="#38bdf8"><animate attributeName="opacity" values="1;.2;1;.6;1" dur=".25s" repeatCount="indefinite"/></rect>
+                         <g opacity="0"><animate attributeName="opacity" values="0;0;1;0;1;0;1" keyTimes="0;.42;.46;.5;.53;.56;.6" dur="6s" repeatCount="indefinite"/><path d="M6,58 l6,4 -4,3 7,5 M74,54 l-5,5 4,2 -6,6 M40,50 l2,6 -4,2 3,6" stroke="#a5f3fc" stroke-width="1.1" fill="none"/></g>
+                         ${spark}</g></g>
+                    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.6;.61;.85;1" dur="6s" repeatCount="indefinite"/><path d="M0,70 H138 M0,76 H138" stroke="#ff7b00" stroke-width="3"><animate attributeName="stroke" values="#ffd43b;#ff7b00;#ffd43b" dur=".3s" repeatCount="indefinite"/></path><path d="M136,64 l6,5 -4,4 6,3" stroke="#e0f2fe" stroke-width="1.2" fill="none"/>
+                       <circle cx="140" cy="73" r="6" fill="none" stroke="#a5f3fc" stroke-width="1"><animate attributeName="r" values="2;14" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1s" repeatCount="indefinite"/></circle></g>
+                    <rect width="160" height="90" fill="#e0f7ff" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.595;.61;.68;1" dur="6s" repeatCount="indefinite"/></rect>
+                    <g transform="translate(128,76)"><rect width="28" height="11" rx="2" fill="#111" stroke="#ff3b3b" stroke-width=".6"/><text x="11" y="8.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ff3b3b" font-family="monospace" opacity="0">32<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.0001;0.1499;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/></text><text x="11" y="8.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ff3b3b" font-family="monospace" opacity="0">51<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1500;0.2999;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/></text><text x="11" y="8.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ff3b3b" font-family="monospace" opacity="0">74<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.3000;0.4499;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/></text><text x="11" y="8.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ff3b3b" font-family="monospace" opacity="0">88<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.4500;0.9999;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/></text><text x="25" y="8.5" text-anchor="end" font-size="3.5" fill="#ff3b3b" font-family="monospace">KM/H</text></g>
+                    ${tvTitle('VOLVER AL CHUTURO', 13, '#ffb02e', '#5a0f2e', 10, 'Impact,sans-serif')}`;
             }
-            if (ch === 2) { // La Guerra de los Chulis: nave del Chuli contra la nave enemiga, rayos láser y explosión entre estrellas
-                const stars = Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 37) % 160}" cy="${(i * 23) % 90}" r="${i % 3 ? .6 : 1}" fill="#fff"/>`).join('');
-                return `<rect width="160" height="90" fill="#05060f"/><g><animateTransform attributeName="transform" type="translate" values="0 0;-160 0" dur="6s" repeatCount="indefinite"/>${stars}<g transform="translate(160,0)">${stars}</g></g>
-                    <circle cx="132" cy="18" r="10" fill="#6b5bd6" opacity=".7"/><circle cx="128" cy="15" r="3" fill="#8f82e8" opacity=".7"/>
-                    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/>
-                        <path d="M14,52 L44,46 L56,52 L44,58 Z" fill="#cfd4dc" stroke="#6b7280" stroke-width=".8"/><path d="M24,48 L18,36 L30,46 Z M24,56 L18,68 L30,58 Z" fill="#9aa1ab"/><ellipse cx="40" cy="48" rx="9" ry="7" fill="#7dd3fc" opacity=".55"/>${tvChuli(null, 13, 33, 39, 'concentrado')}
-                        <path d="M14,52 l-8,-2 v4 Z" fill="#ff9a3c"><animate attributeName="opacity" values="1;.4;1" dur=".2s" repeatCount="indefinite"/></path></g>
-                    <g><animateTransform attributeName="transform" type="translate" values="40 0;0 -6;20 6;40 0" dur="3s" repeatCount="indefinite"/>
-                        <circle cx="112" cy="48" r="10" fill="#3a3f4b" stroke="#777" stroke-width="1"/><path d="M100,36 V60 M124,36 V60" stroke="#555" stroke-width="3"/><circle cx="112" cy="48" r="4" fill="#e03131"/></g>
-                    <path d="M58,52 h16" stroke="#ff3b3b" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 0;60 -2" dur=".7s" repeatCount="indefinite"/></path>
-                    <path d="M58,50 h16" stroke="#7CFF6B" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="10 0;70 0" dur=".9s" begin=".3s" repeatCount="indefinite"/></path>
-                    <g transform="translate(128,48)"><circle r="1" fill="#ffd43b"><animate attributeName="r" values="1;1;14;1" keyTimes="0;.7;.85;1" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.7;.8;1" dur="3s" repeatCount="indefinite"/></circle></g>
-                    <text x="80" y="82" text-anchor="middle" font-size="9" font-weight="900" fill="#ffe066" font-family="sans-serif" letter-spacing="1">LA GUERRA DE LOS CHULIS</text>`;
+            if (ch === 2) { // LAS GUERRAS DE LAS CHULI GALAXIAS
+                const L = (n, sp, r, op, seed) => `<g><animateTransform attributeName="transform" type="translate" values="0 0;-160 0" dur="${sp}s" repeatCount="indefinite"/>${R(n, i => `<circle cx="${(i * seed) % 160}" cy="${(i * 29 + seed) % 90}" r="${r}" fill="#fff" opacity="${op}"/>`)}<g transform="translate(160,0)">${R(n, i => `<circle cx="${(i * seed) % 160}" cy="${(i * 29 + seed) % 90}" r="${r}" fill="#fff" opacity="${op}"/>`)}</g></g>`;
+                const debris = R(10, i => { const a = i * 36 * Math.PI / 180; return `<path d="M0,0 l${(Math.cos(a) * 3).toFixed(1)},${(Math.sin(a) * 3).toFixed(1)}" stroke="${i % 2 ? '#ffd43b' : '#ff7b00'}" stroke-width="1.4"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;${(Math.cos(a) * 18).toFixed(1)} ${(Math.sin(a) * 18).toFixed(1)}" keyTimes="0;.62;1" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.62;.66;1" dur="5s" repeatCount="indefinite"/></path>`; });
+                const fighter = (x, y) => `<g transform="translate(${x},${y})"><circle r="6" fill="#4b5563" stroke="#9ca3af" stroke-width=".7"/><circle r="3" fill="#111"/><circle r="1.3" fill="#ef4444"><animate attributeName="opacity" values="1;.3;1" dur=".5s" repeatCount="indefinite"/></circle><path d="M-11,-10 V10 M11,-10 V10" stroke="#6b7280" stroke-width="2.6"/><path d="M-11,-10 L-6,-3 M-11,10 L-6,3 M11,-10 L6,-3 M11,10 L6,3" stroke="#6b7280" stroke-width="1"/></g>`;
+                return `<defs><radialGradient id="g2neb" cx="70%" cy="30%" r="70%"><stop offset="0" stop-color="#6d28d9" stop-opacity=".55"/><stop offset=".5" stop-color="#be185d" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+                    <radialGradient id="g2pl" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fcd34d"/><stop offset=".6" stop-color="#d97706"/><stop offset="1" stop-color="#451a03"/></radialGradient>
+                    <linearGradient id="g2ship" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#9ca3af"/></linearGradient></defs>
+                    <rect width="160" height="90" fill="#03040d"/><rect width="160" height="90" fill="url(#g2neb)"/>${L(30, 14, .45, .6, 41)}${L(14, 7, .8, .9, 67)}
+                    <g transform="translate(126,22)"><ellipse rx="22" ry="5" fill="none" stroke="#fde68a" stroke-width="1.4" opacity=".6" transform="rotate(-18)"/><circle r="13" fill="url(#g2pl)"/><path d="M-12,-3 q12,4 24,0 M-11,4 q11,3 22,0" stroke="#92400e" stroke-width="1" fill="none" opacity=".6"/><path d="M-21,7 q21,-8 42,-14" stroke="#fde68a" stroke-width="1.4" fill="none" opacity=".8" transform="rotate(-18) translate(0,4)"/></g>
+                    <g><animateTransform attributeName="transform" type="translate" values="0 2;3 -3;-2 1;0 2" dur="3s" repeatCount="indefinite"/>
+                      <g transform="translate(30,52)"><path d="M-14,0 L14,-2 L22,0 L14,2 Z" fill="url(#g2ship)" stroke="#6b7280" stroke-width=".5"/><path d="M-6,-1 L-12,-13 L-8,-13 L2,-1 Z M-6,1 L-12,13 L-8,13 L2,1 Z" fill="#d1d5db" stroke="#6b7280" stroke-width=".5"/><path d="M-12,-13 h-6 M-12,13 h-6" stroke="#ef4444" stroke-width="1.2"/>
+                        <ellipse cx="6" cy="-1.5" rx="5" ry="3.5" fill="#7dd3fc" opacity=".55"/>${tvChuli(null, 9, 1.5, -9, 'concentrado')}<path d="M-14,-1 l-7,1 7,1 Z" fill="#60a5fa"><animate attributeName="opacity" values="1;.4;1" dur=".15s" repeatCount="indefinite"/></path></g>
+                      <path d="M54,50 h12" stroke="#ff4d4d" stroke-width="1.6" stroke-linecap="round" filter="drop-shadow(0 0 1px #f00)"><animateTransform attributeName="transform" type="translate" values="0 0;70 -2" dur=".6s" repeatCount="indefinite"/></path>
+                      <path d="M54,54 h12" stroke="#ff4d4d" stroke-width="1.6" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 0;70 2" dur=".6s" begin=".3s" repeatCount="indefinite"/></path></g>
+                    <g><animateTransform attributeName="transform" type="translate" values="40 -10;0 0;10 8;40 -10" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.62;.63;.95;1" dur="5s" repeatCount="indefinite"/>${fighter(118, 52)}
+                      <path d="M104,52 h-12" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 0;-70 0" dur=".8s" repeatCount="indefinite"/></path></g>
+                    ${fighter(146, 72).replace('<g transform', '<g opacity=".8" transform')}
+                    <g transform="translate(122,54)"><circle r="1" fill="#fff7ae"><animate attributeName="r" values="0;0;12;16" keyTimes="0;.62;.7;1" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.62;.66;1" dur="5s" repeatCount="indefinite"/></circle>
+                      <circle r="1" fill="none" stroke="#fb923c" stroke-width="1.5"><animate attributeName="r" values="0;0;24" keyTimes="0;.62;1" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.62;.64;1" dur="5s" repeatCount="indefinite"/></circle>${debris}</g>
+                    ${tvTitle('LAS GUERRAS DE LAS', 76, '#facc15', '#000', 6.5)}${tvTitle('CHULI GALAXIAS', 86, '#facc15', '#000', 9.5)}`;
             }
-            // Titanchuli: en la proa del barco, con los brazos abiertos al atardecer; otra Chuli lo abraza y vuelan corazones
-            return `<defs><linearGradient id="tvS3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".6" stop-color="#ffd29a"/><stop offset="1" stop-color="#ffe9c4"/></linearGradient></defs>
-                <rect width="160" height="90" fill="url(#tvS3)"/><circle cx="120" cy="54" r="14" fill="#fff1a8" opacity=".9"/>
-                <g><animateTransform attributeName="transform" type="translate" values="0 0;-40 0" dur="3s" repeatCount="indefinite"/><path d="M0,60 q10,-4 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 V90 H0 Z" fill="#2b7bb9"/></g>
-                <g><animateTransform attributeName="transform" type="rotate" values="-2 40 70;2 40 70;-2 40 70" dur="4s" repeatCount="indefinite"/>
-                    <path d="M0,58 L78,58 L104,66 L78,80 L0,80 Z" fill="#2a2a2a"/><path d="M0,58 L78,58 L104,66 L98,68 L0,64 Z" fill="#f2f2f2"/><path d="M60,58 L96,64" stroke="#c9a06a" stroke-width="1.2"/>
-                    ${tvChuli(null, 20, 72, 38, 'sereno')}<path d="M74,52 l-12,-6 M90,52 l12,-6" stroke="${me}" stroke-width="3.5" stroke-linecap="round"/>
-                    ${tvChuli('#ff8fab', 18, 62, 41, 'amor')}</g>
-                <g><animate attributeName="opacity" values="0;1;0" dur="2.5s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;4 -16" dur="2.5s" repeatCount="indefinite"/><path d="M84,36 c-4,-3 -4,-6 -1,-6 c1,0 1,1 1,2 c0,-1 0,-2 1,-2 c3,0 3,3 -1,6z" fill="#e8336b"/></g>
-                <g><animateTransform attributeName="transform" type="translate" values="40 0;-10 0" dur="9s" repeatCount="indefinite"/><path d="M140,60 l8,-14 6,8 4,-4 6,10 Z" fill="#eef6ff" stroke="#bcd6ee" stroke-width=".8"/></g>
-                <text x="80" y="14" text-anchor="middle" font-size="11" font-weight="900" fill="#7a2a1a" font-family="Georgia,serif" letter-spacing="2">TITANCHULI</text>`;
+            if (ch === 3) { // JURASSIC CHULI
+                const ferns = R(9, i => `<path d="M${i * 19},90 q${4 - i % 3 * 3},-16 ${8 + i % 4},-22 M${i * 19 + 4},90 q-6,-12 -12,-16" stroke="${i % 2 ? '#14532d' : '#166534'}" stroke-width="3" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-2 ${i * 19} 90;2 ${i * 19} 90;-2 ${i * 19} 90" dur="${2 + i % 3}s" repeatCount="indefinite"/></path>`);
+                const trees = R(7, i => `<g transform="translate(${i * 26 - 6},0)"><path d="M10,70 q2,-20 -2,-40" stroke="#1f2a1f" stroke-width="3" fill="none"/><path d="M8,30 q-14,0 -18,8 M8,30 q14,-2 18,6 M8,30 q-10,-8 -16,-8 M8,30 q8,-9 16,-8" stroke="#1d4d2a" stroke-width="3" fill="none" stroke-linecap="round"/></g>`);
+                const shake = `<animateTransform attributeName="transform" type="translate" values="0 0;0 0;-1.5 1;1.5 -1;0 0;0 0;-1.5 1;1.5 -1;0 0" keyTimes="0;.3;.32;.34;.36;.6;.62;.64;.66" dur="5s" repeatCount="indefinite"/>`;
+                return `<defs><linearGradient id="j3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd9a0"/><stop offset=".5" stop-color="#e9a86b"/><stop offset="1" stop-color="#7c9a6a"/></linearGradient>
+                    <linearGradient id="j3rex" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b7b4a"/><stop offset="1" stop-color="#3f4a2a"/></linearGradient></defs>
+                    <g>${shake}<rect width="160" height="90" fill="url(#j3s)"/><path d="M0,44 L20,24 L34,36 L56,14 L78,34 L100,20 L122,38 L142,22 L160,32 V60 H0 Z" fill="#6b8a6e" opacity=".6"/><rect y="38" width="160" height="12" fill="#fff" opacity=".25"/>
+                    ${trees}
+                    <g><animateTransform attributeName="transform" type="translate" values="40 30;40 30;6 0;6 0;40 30" keyTimes="0;.22;.4;.85;1" dur="5s" repeatCount="indefinite"/>
+                      <path d="M100,52 q6,-20 24,-24 q22,-2 28,10 l-4,6 q-10,-4 -18,0 l10,4 q-2,8 -12,8 q-14,0 -22,8 Z" fill="url(#j3rex)"/>
+                      <g><animateTransform attributeName="transform" type="rotate" values="0 128 44;0 128 44;14 128 44;14 128 44;0 128 44" keyTimes="0;.4;.45;.7;.8" dur="5s" repeatCount="indefinite"/><path d="M126,44 l26,-2 q2,6 -4,10 l-22,0 Z" fill="#4d5a33"/><path d="M130,46 l2,3 2,-3 2,3 2,-3 2,3 2,-3 2,3 2,-3" stroke="#fff" stroke-width=".9" fill="none"/></g>
+                      <path d="M130,40 l2,3 2,-3 2,3 2,-3 2,3 2,-3 2,3 2,-3 2,3" stroke="#fff" stroke-width=".9" fill="none"/><circle cx="138" cy="33" r="1.8" fill="#facc15"/><circle cx="138.4" cy="33" r=".8" fill="#111"/><path d="M134,30 l6,1" stroke="#2a331a" stroke-width="1.2"/>
+                      <path d="M108,62 q4,4 2,8 M112,60 q4,4 2,8" stroke="#3f4a2a" stroke-width="2" fill="none"/></g>
+                    <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.42;.45;.7;.78" dur="5s" repeatCount="indefinite"/><path d="M152,36 q6,-2 8,-6 M152,40 q7,0 8,2 M152,44 q6,2 8,6" stroke="#fff" stroke-width="1" fill="none"/></g>
+                    ${ferns}
+                    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1;0 0" dur=".25s" repeatCount="indefinite"/>
+                      <path d="M10,74 L16,62 L50,60 L60,66 L62,76 L10,76 Z" fill="#d6c38a" stroke="#6b5a2a" stroke-width=".7"/><path d="M18,62 L24,54 L46,54 L50,60" stroke="#333" stroke-width="1.2" fill="none"/><rect x="28" y="66" width="18" height="2" fill="#7f1d1d"/><path d="M24,70 h8 M50,70 h6" stroke="#6b5a2a" stroke-width="1"/>
+                      ${tvChuli(null, 12, 28, 47, 'sorpresa')}${tvChuli('#ff8fab', 11, 37, 48, 'sorpresa')}
+                      <circle cx="20" cy="77" r="5" fill="#1f1f1f"/><circle cx="54" cy="77" r="5" fill="#1f1f1f"/><circle cx="20" cy="77" r="2" fill="#777"/><circle cx="54" cy="77" r="2" fill="#777"/>
+                      <g transform="translate(56,58)"><path d="M-3,0 h6 l-1,6 h-4 Z" fill="rgba(200,230,255,.7)" stroke="#fff" stroke-width=".4"/><ellipse cx="0" cy="1.5" rx="2.4" ry=".7" fill="none" stroke="#38bdf8" stroke-width=".5"><animate attributeName="rx" values="2.4;2.4;.6;2.4;2.4;.6;2.4" keyTimes="0;.3;.32;.36;.6;.62;.66" dur="5s" repeatCount="indefinite"/></ellipse></g></g>
+                    <g opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.3;.33;.5" dur="5s" repeatCount="indefinite"/>${R(3, i => `<path d="M${60 + i * 18},${18 + i * 4} q3,-3 6,0 q3,-3 6,0" stroke="#1f2937" stroke-width="1" fill="none"><animateTransform attributeName="transform" type="translate" values="0 0;-30 -14" dur="1.4s" repeatCount="indefinite"/></path>`)}</g></g>
+                    ${tvTitle('JURASSIC CHULI', 12, '#fde047', '#7c2d12', 11, 'Impact,sans-serif')}`;
+            }
+            if (ch === 4) { // CHULI KONG
+                const bld = R(11, i => { const h = 24 + (i * 37) % 30, x = i * 15; return `<rect x="${x}" y="${90 - h}" width="14" height="${h}" fill="#141a33"/>` + R(Math.floor(h / 6), k => `<rect x="${x + 3 + (k % 2) * 6}" y="${92 - h + k * 6}" width="2.4" height="2.4" fill="${(i + k) % 3 ? '#fde68a' : '#334155'}" opacity=".85"/>`); });
+                const plane = (dur, ry, delay) => `<g><animateMotion dur="${dur}s" begin="${delay}s" repeatCount="indefinite" rotate="auto" path="M150,30 C120,${ry} 70,${ry} 40,30 C70,${60 - ry} 120,${60 - ry} 150,30"/><path d="M-5,0 h10 M0,-4 v8 M-5,-3 h3 M-5,3 h3" stroke="#d1d5db" stroke-width="1.6"/><circle cx="5" cy="0" r="1" fill="#9ca3af"/></g>`;
+                return `<defs><linearGradient id="k4s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050816"/><stop offset="1" stop-color="#1e2a5a"/></linearGradient>
+                    <linearGradient id="k4beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff7cc" stop-opacity=".55"/><stop offset="1" stop-color="#fff7cc" stop-opacity="0"/></linearGradient></defs>
+                    <rect width="160" height="90" fill="url(#k4s)"/><circle cx="34" cy="22" r="13" fill="#f8fafc"/><circle cx="30" cy="19" r="2.5" fill="#e2e8f0"/><circle cx="38" cy="26" r="1.8" fill="#e2e8f0"/>
+                    ${R(2, i => `<path d="M${30 + i * 100},90 L${10 + i * 100},0 L${40 + i * 100},0 Z" fill="url(#k4beam)"><animateTransform attributeName="transform" type="rotate" values="${i ? 20 : -20} ${30 + i * 100} 90;${i ? -10 : 10} ${30 + i * 100} 90;${i ? 20 : -20} ${30 + i * 100} 90" dur="${5 + i}s" repeatCount="indefinite"/></path>`)}
+                    ${bld}
+                    <g transform="translate(92,0)"><path d="M0,90 V40 h4 V30 h3 V20 h2 V8 h1 V20 h2 V30 h3 V40 h4 V90 Z" fill="#1f2747" stroke="#334155" stroke-width=".5"/>${R(8, k => `<rect x="${3 + (k % 2) * 7}" y="${44 + k * 5.5}" width="3" height="2.4" fill="#fde68a" opacity=".8"/>`)}<circle cx="9.5" cy="8" r="1" fill="#ef4444"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></circle></g>
+                    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" dur="2s" repeatCount="indefinite"/>
+                      <path d="M86,36 q-8,-14 4,-22 q14,-8 22,6 q4,10 -4,18 l2,14 q-4,6 -10,2 l-2,-8 q-6,2 -10,-2 Z" fill="#2b211c"/>
+                      <ellipse cx="97" cy="22" rx="6" ry="5" fill="#5a4636"/><circle cx="95" cy="21" r="1" fill="#fff"/><circle cx="99" cy="21" r="1" fill="#fff"/>
+                      <g><animateTransform attributeName="transform" type="rotate" values="0 97 25;0 97 25;0 97 25" dur="1s" repeatCount="indefinite"/><path d="M94,25 q3,3 6,0" stroke="#111" stroke-width="1" fill="#7f1d1d"><animate attributeName="d" values="M94,25 q3,1 6,0;M94,25 q3,1 6,0;M93,24 q4,6 8,0;M94,25 q3,1 6,0" keyTimes="0;.5;.6;1" dur="4s" repeatCount="indefinite"/></path></g>
+                      <g><animateTransform attributeName="transform" type="rotate" values="0 88 32;-40 88 32;0 88 32;-40 88 32;0 88 32" keyTimes="0;.12;.24;.36;1" dur="4s" repeatCount="indefinite"/><path d="M88,32 q-12,2 -16,-6" stroke="#2b211c" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+                      <path d="M108,30 q10,0 12,-8" stroke="#2b211c" stroke-width="5" fill="none" stroke-linecap="round"/>${tvChuli('#ff8fab', 10, 114, 12, 'sorpresa')}</g>
+                    ${plane(6, 6, 0)}${plane(6, 12, 3)}
+                    ${tvTitle('CHULI KONG', 86, '#fef3c7', '#7f1d1d', 12, 'Impact,sans-serif')}`;
+            }
+            if (ch === 5) { // CHULITRIX
+                const glyphs = 'ﾊﾐﾋｰｳｼﾅﾓﾆ01ｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷ';
+                const rain = R(16, i => { const sp = 2 + (i * 7) % 5, col = R(10, k => `<text x="0" y="${k * 9}" font-size="8" fill="${k === 9 ? '#d9ffd9' : '#22c55e'}" opacity="${(0.25 + k * 0.08).toFixed(2)}" font-family="monospace">${glyphs[(i * 3 + k * 5) % glyphs.length]}</text>`); return `<g transform="translate(${i * 10 + 2},0)"><g><animateTransform attributeName="transform" type="translate" values="0 -95;0 95" dur="${sp}s" begin="-${(i * .37) % sp}s" repeatCount="indefinite"/>${col}</g></g>`; });
+                const bullet = (y, d) => `<g><animateTransform attributeName="transform" type="translate" values="170 ${y};-20 ${y}" dur="${d}s" repeatCount="indefinite"/><ellipse rx="3" ry="1.2" fill="#d4af37"/>${R(3, k => `<ellipse cx="${6 + k * 6}" rx="${1.5 + k}" ry="${2 + k * 1.2}" fill="none" stroke="#a7f3d0" stroke-width=".5" opacity="${(.7 - k * .2).toFixed(1)}"/>`)}</g>`;
+                return `<rect width="160" height="90" fill="#020a04"/><g opacity=".9">${rain}</g>
+                    <path d="M0,74 H160 V90 H0 Z" fill="#0b1f12"/><path d="M0,74 H160" stroke="#22c55e" stroke-width=".6" opacity=".6"/>
+                    ${bullet(40, 6)}${bullet(52, 7.5)}
+                    <g transform="translate(70,74)"><g><animateTransform attributeName="transform" type="rotate" values="0;0;-58;-58;0" keyTimes="0;.25;.45;.75;1" dur="6s" repeatCount="indefinite"/>
+                        <path d="M-9,0 L-6,-22 L6,-22 L9,0 Z" fill="#050505"/><path d="M-6,-22 q-6,10 -10,22 M6,-22 q6,10 10,22" stroke="#050505" stroke-width="2.4" fill="none"><animate attributeName="d" values="M-6,-22 q-6,10 -10,22 M6,-22 q6,10 10,22;M-6,-22 q-10,8 -18,16 M6,-22 q10,8 18,16;M-6,-22 q-6,10 -10,22 M6,-22 q6,10 10,22" dur="1.5s" repeatCount="indefinite"/></path>
+                        ${tvChuli(null, 24, -12, -44, 'facha', { glasses: 'de_sol' })}</g></g>
+                    <circle cx="70" cy="50" r="10" fill="none" stroke="#86efac" stroke-width=".7"><animate attributeName="r" values="4;26" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1.6s" repeatCount="indefinite"/></circle>
+                    ${tvTitle('CHULITRIX', 13, '#4ade80', '#022c12', 12, 'monospace')}`;
+            }
+            // E.T. EL CHULITERRESTRE
+            const pines = R(12, i => `<path d="M${i * 14 - 4},90 L${i * 14 + 4},${62 - (i * 13) % 14} L${i * 14 + 12},90 Z" fill="#050b14"/>`);
+            const tw = R(30, i => `<circle cx="${(i * 53) % 160}" cy="${(i * 17) % 60}" r="${i % 5 ? .5 : .9}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${1 + (i % 4) * .5}s" repeatCount="indefinite"/></circle>`);
+            return `<defs><radialGradient id="e6m" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".8" stop-color="#f1ead0"/><stop offset="1" stop-color="#d6cfb0"/></radialGradient><linearGradient id="e6s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030712"/><stop offset="1" stop-color="#1e3a5f"/></linearGradient>
+                <radialGradient id="e6g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fef3c7" stop-opacity=".5"/><stop offset="1" stop-color="#fef3c7" stop-opacity="0"/></radialGradient></defs>
+                <rect width="160" height="90" fill="url(#e6s)"/>${tw}<circle cx="96" cy="42" r="46" fill="url(#e6g)"/><circle cx="96" cy="42" r="32" fill="url(#e6m)"/>
+                <circle cx="84" cy="32" r="5" fill="#e5dcb8" opacity=".7"/><circle cx="106" cy="50" r="7" fill="#e5dcb8" opacity=".6"/><circle cx="104" cy="28" r="3" fill="#e5dcb8" opacity=".7"/><circle cx="88" cy="56" r="3.5" fill="#e5dcb8" opacity=".6"/>
+                <g><animateMotion dur="7s" repeatCount="indefinite" path="M-30,70 Q60,10 190,40"/>
+                  <g fill="none" stroke="#050505" stroke-width="1.6"><circle cx="-10" cy="6" r="6"/><circle cx="12" cy="6" r="6"/><path d="M-10,6 L0,-2 L12,6 M0,-2 L-4,-4 M0,-2 L6,-6 L10,-6"/></g>
+                  <path d="M6,-8 h9 v5 h-9 Z" fill="#050505"/><path d="M8,-12 q3,-6 6,-2 q1,4 -2,5" fill="#050505"/><circle cx="12" cy="-11" r="1.4" fill="#fef3c7" opacity=".9"><animate attributeName="r" values="1;2.4;1" dur="1.2s" repeatCount="indefinite"/></circle>
+                  <g fill="#050505">${tvChuli('#050505', 16, -9, -20, 'sereno').replace(/fill="#[0-9a-fA-F]{3,6}"/g, 'fill="#050505"').replace(/stroke="#[0-9a-fA-F]{3,6}"/g, 'stroke="#050505"')}</g></g>
+                ${pines}
+                ${tvTitle('E.T. EL CHULITERRESTRE', 86, '#fef3c7', '#1e3a5f', 8.5)}`;
         }
+        // Dónde se para el Chuli para mirar la tele: al costado y un poco adelante, para no taparla
+        function tvSpot(it, VW) { const d = houseItem(it.id), half = d.w / 2 * (0.86 + (it.fy || 0) * 0.28), side = it.fx > 0.5 ? -1 : 1; let x = it.fx * VW + side * (half + 70); if (x < VW * 0.06 || x > VW * 0.94) x = it.fx * VW - side * (half + 70); let fy = Math.min(1, (it.fy || 0) + 0.22); if (window.hObsPush) [x, fy] = window.hObsPush(x, fy, it.u, 1.05); return { x, fy, seat: it }; }
         function tvScreenSVG(it, d) {
             const ch = (window._tvCh || {})[it.u] || 0, r = TV_SCREEN[it.id]; if (!r || !ch) return '';
             return `<svg x="${it.fl ? -(r[0] + r[2]) : r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="tv-on" pointer-events="none"><g class="tv-scene">${tvScene(ch)}</g>
                 <rect width="160" height="90" fill="url(#tvNoise)" class="tv-static"/><text x="150" y="22" text-anchor="end" font-size="14" font-weight="900" fill="#7CFF6B" font-family="monospace" class="tv-ch">CH ${ch}</text></svg>`;
         }
         function tvTap(u) {
-            window._tvCh = window._tvCh || {}; const ch = ((window._tvCh[u] || 0) + 1) % 4; window._tvCh[u] = ch;
+            window._tvCh = window._tvCh || {}; const ch = ((window._tvCh[u] || 0) + 1) % (TV_CHANNELS + 1); window._tvCh[u] = ch;
             const it = houseData().items.find(x => x.u === u), g = document.querySelector(`.hitem[data-u="${u}"]`); if (!it || !g) return ch;
             g.innerHTML = houseArt(it); return ch;
         }
