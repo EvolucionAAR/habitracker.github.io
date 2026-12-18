@@ -1333,6 +1333,28 @@
         .ios-widget-card.w-dragging { transition: none !important; z-index: 20; box-shadow: 0 14px 34px rgba(0,0,0,.5) !important; cursor: grabbing; opacity: .95; }
         #bottomDashboard.w-sorting { scroll-snap-type: none; }
         #bottomDashboard.w-sorting .ios-widget-card:not(.w-dragging) { transition: transform .2s; }
+        .w-routine { width: 332px; padding: 14px 16px; gap: 8px; background: linear-gradient(150deg, #2b2350, #17142b); color: #fff; border: none; }
+        .rt-top { display: flex; justify-content: space-between; align-items: center; } .rt-name { font-size: 0.82rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rt-count { font-size: 0.72rem; font-weight: 800; background: rgba(255,255,255,.14); padding: 2px 8px; border-radius: 999px; margin-right: 18px; }
+        .rt-chain { display: flex; align-items: center; overflow: hidden; }
+        .rt-dot { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.18); }
+        .rt-dot.ok { background: #2f9e57; border-color: #2f9e57; color: #fff; font-weight: 900; } .rt-dot.cur { border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(167,139,250,.3); }
+        .rt-link { flex: 1; min-width: 6px; max-width: 26px; height: 2px; background: rgba(255,255,255,.2); }
+        .rt-now { margin-top: auto; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.08); border-radius: 16px; padding: 8px 8px 8px 10px; }
+        .rt-ico { font-size: 1.7rem; } .rt-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .rt-txt small { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: #c4b5fd; } .rt-txt b { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rt-ok { background: #2f9e57; color: #fff; font-weight: 800; font-size: 0.8rem; padding: 9px 12px; border-radius: 12px; white-space: nowrap; }
+        .rt-done { margin-top: auto; text-align: center; font-weight: 900; font-size: 1rem; padding: 12px; background: rgba(47,158,87,.25); border-radius: 16px; }
+        .rt-empty { margin: auto 0; font-size: 0.85rem; color: rgba(255,255,255,.75); text-align: center; }
+        .rtc { display: flex; flex-direction: column; gap: 8px; } .rtc-lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; }
+        .rtc-in { width: 100%; padding: 11px 14px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.95rem; }
+        .rtc-icons { grid-template-columns: repeat(6, 1fr); }
+        .rtc-list { display: flex; flex-direction: column; gap: 6px; }
+        .rtc-row { display: grid; grid-template-columns: 26px 1fr 34px 34px 34px; align-items: center; gap: 6px; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 12px; padding: 6px 8px; }
+        .rtc-n { width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .rtc-h { font-weight: 700; font-size: 0.9rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rtc-row button { height: 32px; border-radius: 9px; background: var(--bg-surface-hover); color: var(--text-main); font-size: 0.8rem; } .rtc-row button:disabled { opacity: .3; } .rtc-row .rtc-del { color: #ef4444; }
+        .rtc-none { font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 10px; border: 1px dashed var(--border-color); border-radius: 12px; }
+        .rtc-add { display: flex; flex-wrap: wrap; gap: 6px; } .rtc-add button { padding: 8px 12px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.85rem; font-weight: 600; }
+        .rtc-tip { margin-top: 6px; } .rtc-save { margin-top: 6px; padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; font-size: 0.95rem; }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -3169,7 +3191,7 @@
             if (v >= goal) {
                 h.history[iso] = 'done';
                 if (prev !== 'done') {
-                    playSound(); celebrateIfComplete(h, iso);
+                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) { checkStreakMilestone(h); routineNext(h); }
                     if (!h.rewarded) h.rewarded = {};
                     if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
                 }
@@ -3375,7 +3397,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-18c';
+        var APP_VERSION = '2026-12-18d';
         (function () {
             let busy = false;
             const check = () => {
@@ -3716,7 +3738,7 @@
                 const curr = h.history[iso]; const nextState = getNext(curr);
                 if(nextState) h.history[iso] = nextState; else delete h.history[iso];
                 if(nextState === 'done') {
-                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) checkStreakMilestone(h);
+                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) { checkStreakMilestone(h); routineNext(h); }
                     // Premio una sola vez por hábito y día (antes se podía repetir tocando varias veces)
                     if (!h.rewarded) h.rewarded = {};
                     if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
@@ -5266,7 +5288,8 @@
             stats:    { name: 'Progreso diario', icon: '⭕', multi: false },
             pomodoro: { name: 'Pomodoro',       icon: '🍅', multi: false },
             water:    { name: 'Salud',          icon: '💧', multi: true },
-            pet:      { name: 'Chuli',          icon: '🐣', multi: false }
+            pet:      { name: 'Chuli',          icon: '🐣', multi: false },
+            routine:  { name: 'Rutina',         icon: '🔗', multi: true }
         };
         var widgetsLoaded, tickerTimer;
 
@@ -5333,6 +5356,7 @@
                         <div id="pomoStatus" style="font-size: 0.65rem; text-align: center; opacity: 0.8; font-weight: 600; margin-top: 4px; text-transform: uppercase;">${isPomoRunning ? 'Enfoque...' : 'Listo'}</div>
                     </div>`;
                 case 'water': return healthWidgetHTML(w);
+                case 'routine': return `<div class="ios-widget-card w-routine" data-wid="${id}" onclick="openRoutineCfg('${id}')" title="Tocá para configurar la rutina">${routineInner(w)}</div>`;
             }
             return '';
         }
@@ -5380,6 +5404,7 @@
             if (type === 'weather') setTimeout(() => openWeatherPicker(w.id), 250);
             if (type === 'ticker') setTimeout(() => promptFinanceSymbol(w.id), 250);
             if (type === 'note') setTimeout(() => editQuote(w.id), 250);
+            if (type === 'routine') { w.cfg = { name: 'Mi rutina', icon: '☀️', steps: [], tip: true }; saveData(); setTimeout(() => openRoutineCfg(w.id), 250); }
         }
         function removeWidget(wid) {
             const list = getWidgets(); const i = list.findIndex(w => w.id === wid); if (i < 0) return;
@@ -5970,7 +5995,74 @@
         }
         
         // Stats Widget
+        // ======== 🔗 Rutina (hábitos encadenados): muestra un hábito; al completarlo pasa al siguiente ========
+        var ROUTINE_ICONS = ['☀️', '🌙', '🔗', '⚡', '🏋️', '🧘', '📚', '☕', '🚿', '💼', '🎯', '❤️'];
+        function routineSteps(w) { return ((w.cfg && w.cfg.steps) || []).map(id => state.habits.find(h => String(h.id) === String(id) && !h.archived)).filter(Boolean); }
+        function routineStepDone(h, t) { const v = (h.history || {})[t]; return v === 'done' || v === 'skip'; }
+        function routineInner(w) {
+            const c = w.cfg || {}, steps = routineSteps(w), t = localISO(new Date());
+            const head = `<div class="rt-top"><span class="rt-name">${escapeHTML(c.icon || '🔗')} ${escapeHTML(c.name || 'Rutina')}</span>${steps.length ? `<span class="rt-count">${steps.filter(h => routineStepDone(h, t)).length}/${steps.length}</span>` : ''}</div>`;
+            if (!steps.length) return head + `<div class="rt-empty">Tocá para elegir qué hábitos van en tu rutina y en qué orden</div>`;
+            const i = steps.findIndex(h => !routineStepDone(h, t));
+            const chain = `<div class="rt-chain">${steps.map((h, k) => `<span class="rt-dot ${routineStepDone(h, t) ? 'ok' : k === i ? 'cur' : ''}" title="${escapeHTML(habitLabel(h))}">${routineStepDone(h, t) ? '✓' : escapeHTML(habitIcon(h))}</span>`).join('<i class="rt-link"></i>')}</div>`;
+            if (i < 0) return head + chain + `<div class="rt-done">🎉 ¡Rutina completa!</div>`;
+            const h = steps[i], q = isQty(h);
+            return head + chain + `<div class="rt-now"><span class="rt-ico">${escapeHTML(habitIcon(h))}</span><div class="rt-txt"><small>Paso ${i + 1}${q ? ` · ${fmtNum(qtyGet(h, t))}/${fmtNum(+h.goal || 1)}` : ''}</small><b>${escapeHTML(habitLabel(h))}</b></div><button class="rt-ok" onclick="event.stopPropagation(); routineDo('${w.id}', '${h.id}')">✓ Hecho</button></div>`;
+        }
+        function updateRoutineWidgets() {
+            document.querySelectorAll('.w-routine[data-wid]').forEach(el => {
+                const w = findWidget(el.dataset.wid); if (!w) return;
+                const x = [...el.querySelectorAll('.w-x, .w-pin')], html = routineInner(w);
+                if (el._rt !== html) { el._rt = html; el.innerHTML = html; x.forEach(b => el.appendChild(b)); }
+            });
+        }
+        function routineDo(wid, hid) {
+            const h = state.habits.find(x => String(x.id) === String(hid)); if (!h) return; const t = localISO(new Date());
+            if (isQty(h)) qtySet(h, t, Math.max(qtyGet(h, t), Math.max(1, +h.goal || 1)));
+            else if (!routineStepDone(h, t)) toggleDay(h.id, t);
+            updateRoutineWidgets();
+        }
+        // Al completar un hábito que está en una rutina, avisa cuál sigue (si la rutina tiene el aviso activado)
+        function routineNext(h) {
+            const t = localISO(new Date());
+            for (const w of getWidgets().filter(x => x.type === 'routine' && x.cfg && x.cfg.tip !== false)) {
+                const steps = routineSteps(w), k = steps.findIndex(x => String(x.id) === String(h.id)); if (k < 0) continue;
+                const nx = steps.find(x => !routineStepDone(x, t));
+                setTimeout(() => showToast(nx ? `🔗 ¡Bien! Ahora sigue: ${habitIcon(nx)} ${habitLabel(nx)}` : `🎉 ¡Completaste la rutina "${w.cfg.name || 'Rutina'}"!`), 700);
+                return;
+            }
+        }
+        // ---- Configurar la rutina (nombre, ícono, hábitos y orden, aviso) ----
+        var rtEdit = null;
+        function openRoutineCfg(wid) {
+            const w = findWidget(wid); if (!w) return;
+            if (!rtEdit || rtEdit.wid !== wid) rtEdit = { wid, ...JSON.parse(JSON.stringify(w.cfg || {})) };
+            const e = rtEdit; e.steps = (e.steps || []).filter(id => state.habits.some(h => String(h.id) === String(id) && !h.archived));
+            const H = id => state.habits.find(h => String(h.id) === String(id));
+            const rest = state.habits.filter(h => !h.archived && !e.steps.some(id => String(id) === String(h.id)));
+            openGenericModal('🔗 Configurar rutina', `
+                <div class="rtc">
+                    <label class="rtc-lbl">Nombre</label>
+                    <input class="rtc-in" id="rtcName" maxlength="24" value="${escapeHTML(e.name || '')}" placeholder="Ej: Rutina de la mañana" oninput="rtEdit.name=this.value">
+                    <label class="rtc-lbl">Ícono</label>
+                    <div class="emoji-grid rtc-icons">${ROUTINE_ICONS.map(i => `<button class="${e.icon === i ? 'on' : ''}" onclick="rtEdit.icon='${i}'; openRoutineCfg('${wid}')">${i}</button>`).join('')}</div>
+                    <label class="rtc-lbl">Orden de los hábitos</label>
+                    <div class="rtc-list">${e.steps.length ? e.steps.map((id, k) => { const h = H(id); return `<div class="rtc-row"><span class="rtc-n">${k + 1}</span><span class="rtc-h">${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}</span><button ${k ? '' : 'disabled'} onclick="rtMove(${k},-1)" title="Subir">▲</button><button ${k < e.steps.length - 1 ? '' : 'disabled'} onclick="rtMove(${k},1)" title="Bajar">▼</button><button class="rtc-del" onclick="rtEdit.steps.splice(${k},1); openRoutineCfg('${wid}')" title="Sacar">✕</button></div>`; }).join('') : '<div class="rtc-none">Todavía no agregaste hábitos. Tocá los de abajo en el orden en que los hacés.</div>'}</div>
+                    ${rest.length ? `<label class="rtc-lbl">Agregar a la rutina</label><div class="rtc-add">${rest.map(h => `<button onclick="rtEdit.steps.push('${h.id}'); openRoutineCfg('${wid}')">+ ${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}</button>`).join('')}</div>` : ''}
+                    <div class="fb-row rtc-tip"><span>Avisarme cuál sigue al completar uno</span><div class="switch-toggle ${e.tip !== false ? 'active' : ''}" onclick="rtEdit.tip = ${e.tip === false}; openRoutineCfg('${wid}')"></div></div>
+                    <button class="rtc-save" onclick="rtSave()">Guardar rutina</button>
+                </div>`);
+        }
+        function rtMove(k, d) { const a = rtEdit.steps; [a[k], a[k + d]] = [a[k + d], a[k]]; openRoutineCfg(rtEdit.wid); }
+        function rtSave() {
+            const w = findWidget(rtEdit.wid); if (!w) return;
+            const { wid, ...cfg } = rtEdit; cfg.name = String(cfg.name || '').trim() || 'Mi rutina';
+            w.cfg = Object.assign(w.cfg || {}, cfg); rtEdit = null;
+            saveData(); closeGenericModal(); renderWidgets(); showToast('🔗 Rutina guardada');
+        }
+
         function updateStatsCard() {
+            try { updateRoutineWidgets(); } catch (e) { }
             const todayStr = getTodayLocal();
             const habits = state.habits.filter(h => !h.archived);
             let completed = 0;
