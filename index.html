@@ -901,6 +901,25 @@
         .urge-time { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
         .urge-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .urge-btns button { padding: 12px; border-radius: 14px; font-weight: 800; background: var(--bg-body); color: var(--text-main); border: 0.5px solid var(--border-color); } .urge-btns .urge-ok { background: #2f8f4e; color: #fff; border: 0; }
         .urge-wins { font-size: 0.78rem; color: #f59e0b; font-weight: 800; }
+        .urge-box { max-height: calc(100vh - 32px); overflow-y: auto; }
+        .urge-head { display: flex; align-items: center; gap: 12px; text-align: left; padding-right: 24px; } .urge-head .urge-ico { font-size: 2rem; } .urge-head .urge-title { font-size: 1.08rem; }
+        .urge-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+        .urge-tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.7rem; font-weight: 700; }
+        .urge-tabs button i { font-style: normal; font-size: 1.15rem; } .urge-tabs button.on { border-color: #5ac8fa; color: var(--text-main); background: rgba(90,200,250,.14); }
+        .urge-body { display: flex; flex-direction: column; gap: 10px; min-height: 250px; }
+        .urge-info { font-size: 0.86rem; line-height: 1.4; color: var(--text-muted); text-align: left; background: var(--bg-body); border-radius: 14px; padding: 10px 14px; } .urge-info b { color: var(--text-main); }
+        .urge-wave { width: 100%; height: 110px; } .urge-step { font-size: 0.92rem; font-weight: 700; min-height: 2.6em; }
+        .urge-big { font-size: 3rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #5ac8fa; }
+        .urge-wide { width: 100%; padding: 12px; border-radius: 14px; background: #3b82f6; color: #fff; font-weight: 800; font-size: 0.9rem; } .urge-ghost { background: var(--bg-body); color: var(--text-muted); border: 1px solid var(--border-color); }
+        .urge-fut { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
+        .uf-col { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; font-size: 0.8rem; line-height: 1.35; } .uf-col i { font-style: normal; font-weight: 800; display: block; font-size: 0.7rem; text-transform: uppercase; opacity: .8; }
+        .uf-col.bad { background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.35); } .uf-col.good { background: rgba(47,158,87,.16); border: 1px solid rgba(47,158,87,.4); } .uf-col b { font-size: 0.9rem; }
+        .urge-plans { display: flex; flex-direction: column; gap: 6px; }
+        .up-row { display: grid; grid-template-columns: 1fr 1fr 30px; gap: 8px; align-items: center; text-align: left; font-size: 0.84rem; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 10px; }
+        .up-row small { display: block; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: #5ac8fa; } .up-row button { color: #ef4444; }
+        .up-form { display: flex; flex-direction: column; gap: 6px; } .up-form input { padding: 10px 12px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.88rem; }
+        #urgeWaitPill { position: fixed; right: 14px; bottom: 14px; z-index: 9350; background: #1e3a5f; color: #fff; font-weight: 800; font-size: 0.82rem; padding: 9px 14px; border-radius: 999px; border: 1.5px solid #5ac8fa; box-shadow: 0 6px 18px rgba(0,0,0,.4); font-variant-numeric: tabular-nums; }
+        #urgeAsk { position: fixed; inset: 0; z-index: 9600; background: rgba(5,10,25,.7); display: flex; align-items: center; justify-content: center; padding: 16px; } #urgeAsk .ua { gap: 10px; }
         #streakAlert { display: flex; align-items: center; gap: 10px; margin: 6px auto; padding: 8px 10px 8px 14px; border-radius: 14px; background: linear-gradient(90deg, #7f1d1d, #b91c1c); color: #fff; font-size: 0.86rem; box-shadow: 0 4px 14px rgba(185,28,28,.35); animation: saPulse 2.4s ease-in-out infinite; }
         #streakAlert .sa-txt { flex: 1; } #streakAlert .sa-ico { font-size: 1.2rem; }
         #streakAlert .sa-do { background: #fff; color: #b91c1c; font-weight: 800; padding: 7px 12px; border-radius: 999px; white-space: nowrap; } #streakAlert .sa-x { color: #fff; opacity: .8; padding: 4px 6px; }
@@ -3397,7 +3416,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-18d';
+        var APP_VERSION = '2026-12-18e';
         (function () {
             let busy = false;
             const check = () => {
@@ -3421,30 +3440,97 @@
         })();
 
         // ======== 🆘 "Tengo ganas": cuando te dan ganas de abandonar (o de recaer), te recuerda tus motivos y te acompaña a respirar 1 minuto ========
-        function openUrge(id) {
+        var URGE_TABS = [['breath', '🫁', 'Respirar'], ['wave', '🌊', 'La ola'], ['wait', '⏳', '10 min'], ['future', '🔮', 'Qué pasa'], ['plan', '📋', 'Mi plan']];
+        function openUrge(id, tab) {
             const h = state.habits.find(x => String(x.id) === String(id)); if (!h) return;
-            hdMigrateBenefits(h);
+            hdMigrateBenefits(h); tab = tab || 'breath'; window._urgeId = h.id; window._urgeTab = tab;
             const st = habitStreak(h), mot = (h.benefits || []).slice(0, 5), desc = String(h.description || '').trim();
             let ov = document.getElementById('urgeOverlay'); if (!ov) { ov = document.createElement('div'); ov.id = 'urgeOverlay'; document.body.appendChild(ov); }
+            let body = '';
+            if (tab === 'breath') body = `${mot.length || desc ? `<div class="urge-mot"><div class="urge-sub">Tus motivos</div>${mot.map(b => `<div class="urge-m">✓ ${escapeHTML(b)}</div>`).join('')}${!mot.length && desc ? `<div class="urge-m">${escapeHTML(desc.slice(0, 220))}</div>` : ''}</div>` : `<div class="urge-mot urge-empty">Tip: anotá tus motivos en "Beneficios" de este hábito y te los voy a recordar acá.</div>`}
+                <div class="urge-breath"><div class="urge-circle"><span id="urgeTxt">Inhalá…</span></div><div class="urge-time" id="urgeTime">60</div></div>`;
+            else if (tab === 'wave') body = `<div class="urge-info">Las ganas son como una ola: <b>suben, llegan a un pico y bajan solas</b>, casi siempre en 15 a 20 minutos. No tenés que pelearte con ellas, solo dejarlas pasar.</div>
+                <svg class="urge-wave" viewBox="0 0 300 110"><path d="M0 100 C 70 100, 90 12, 150 12 S 230 100, 300 100" fill="none" stroke="rgba(90,200,250,.35)" stroke-width="5" stroke-linecap="round"/><path id="urgeWaveDone" d="M0 100 C 70 100, 90 12, 150 12 S 230 100, 300 100" fill="none" stroke="#5ac8fa" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><circle id="urgeSurfer" r="9" cx="0" cy="100" fill="#fff" stroke="#5ac8fa" stroke-width="3"/><text x="150" y="8" text-anchor="middle" font-size="9" font-weight="800" fill="#9ca3af">PICO</text></svg>
+                <div class="urge-step" id="urgeStep">Cerrá los ojos un momento. ¿Dónde sentís las ganas en el cuerpo?</div><div class="urge-time" id="urgeTime">15:00</div>`;
+            else if (tab === 'wait') {
+                const w = urgeWaitGet();
+                body = `<div class="urge-info">No te digas "nunca". Decite <b>"ahora no, en 10 minutos lo vuelvo a pensar"</b>. Mientras tanto hacé otra cosa: tomá agua, caminá, ordená algo.</div>
+                ${w ? `<div class="urge-big" id="urgeWaitTxt">${urgeWaitLeft(w)}</div><div class="urge-step">Te aviso cuando pase el tiempo. Podés cerrar esto y seguir con lo tuyo.</div><button class="urge-wide urge-ghost" onclick="urgeWaitStop()">Cancelar la espera</button>`
+                    : `<button class="urge-wide" onclick="urgeWaitStart('${h.id}')">⏳ Empezar a esperar 10 minutos</button>`}`;
+            }
+            else if (tab === 'future') {
+                const L = habitLabel(h);
+                body = `<div class="urge-info">Antes de decidir, imaginá la película completa, no solo los primeros 5 minutos.</div>
+                <div class="urge-fut"><div class="uf-col bad"><b>😞 Si recaés</b><span><i>En 1 hora:</i> culpa y bajón por haber cedido.</span><span><i>Mañana:</i> ${st ? `tu racha de ${fmtNum(st)} ${st === 1 ? 'día' : 'días'} vuelve a 0.` : 'empezás otra vez desde cero.'}</span><span><i>En 1 mes:</i> las ganas siguen igual de fuertes.</span></div>
+                <div class="uf-col good"><b>💪 Si resistís</b><span><i>En 1 hora:</i> orgullo, las ganas ya bajaron.</span><span><i>Mañana:</i> ${st ? `llegás a ${fmtNum(st + 1)} días con ${escapeHTML(L)}.` : `sumás tu primer día con ${escapeHTML(L)}.`}</span><span><i>En 1 mes:</i> ${mot.length ? escapeHTML(mot.slice(0, 2).join(' y ').toLowerCase()) + '.' : 'cada vez cuesta menos.'}</span></div></div>`;
+            }
+            else if (tab === 'plan') {
+                const P = h.urgePlan || [];
+                body = `<div class="urge-info">Armá tu plan antes de que lleguen las ganas: <b>"Si pasa esto → hago aquello"</b>. Está comprobado que tener el plan escrito ayuda muchísimo.</div>
+                <div class="urge-plans">${P.length ? P.map((x, k) => `<div class="up-row"><div><small>Si</small> ${escapeHTML(x.si)}</div><div><small>Entonces</small> ${escapeHTML(x.hago)}</div><button onclick="urgePlanDel('${h.id}', ${k})" aria-label="Borrar">✕</button></div>`).join('') : '<div class="urge-empty" style="text-align:center">Todavía no tenés ningún plan. Agregá el primero 👇</div>'}</div>
+                <div class="up-form"><input id="upSi" maxlength="80" placeholder="Si… (ej: me dan ganas después de comer)"><input id="upHago" maxlength="80" placeholder="Entonces… (ej: me lavo los dientes y salgo a caminar)"><button class="urge-wide" onclick="urgePlanAdd('${h.id}')">+ Agregar al plan</button></div>`;
+            }
             ov.innerHTML = `<div class="urge-box">
                 <button class="urge-x" onclick="closeUrge()" aria-label="Cerrar">✕</button>
-                <div class="urge-ico">${escapeHTML(habitIcon(h))}</div>
-                <div class="urge-title">Tranqui, las ganas pasan 💙</div>
-                ${st ? `<div class="urge-streak">Llevás <b>${fmtNum(st)} ${st === 1 ? 'día' : 'días'}</b> con <b>${escapeHTML(habitLabel(h))}</b>. No los tires por un momento.</div>` : `<div class="urge-streak">Cada vez que resistís, te hacés más fuerte con <b>${escapeHTML(habitLabel(h))}</b>.</div>`}
-                ${mot.length || desc ? `<div class="urge-mot"><div class="urge-sub">Tus motivos</div>${mot.map(b => `<div class="urge-m">✓ ${escapeHTML(b)}</div>`).join('')}${!mot.length && desc ? `<div class="urge-m">${escapeHTML(desc.slice(0, 220))}</div>` : ''}</div>` : `<div class="urge-mot urge-empty">Tip: anotá tus motivos en "Beneficios" de este hábito y te los voy a recordar acá.</div>`}
-                <div class="urge-breath"><div class="urge-circle"><span id="urgeTxt">Inhalá…</span></div><div class="urge-time" id="urgeTime">60</div></div>
+                <div class="urge-head"><span class="urge-ico">${escapeHTML(habitIcon(h))}</span><div><div class="urge-title">Tranqui, las ganas pasan 💙</div>
+                ${st ? `<div class="urge-streak">Llevás <b>${fmtNum(st)} ${st === 1 ? 'día' : 'días'}</b> con <b>${escapeHTML(habitLabel(h))}</b>.</div>` : `<div class="urge-streak">Cada vez que resistís, te hacés más fuerte.</div>`}</div></div>
+                <div class="urge-tabs">${URGE_TABS.map(t => `<button class="${t[0] === tab ? 'on' : ''}" onclick="openUrge('${h.id}', '${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('')}</div>
+                <div class="urge-body">${body}</div>
                 <div class="urge-btns"><button class="urge-ok" onclick="urgeWin('${h.id}')">💪 Lo superé</button><button onclick="closeUrge()">Cerrar</button></div>
                 ${h.urgeWins ? `<div class="urge-wins">Ya resististe ${h.urgeWins} ${h.urgeWins === 1 ? 'vez' : 'veces'} 🏆</div>` : ''}
             </div>`;
             ov.classList.add('on');
-            const t0 = Date.now(); clearInterval(window._urgeT);
-            window._urgeT = setInterval(() => {
+            clearInterval(window._urgeT);
+            const t0 = Date.now();
+            if (tab === 'breath') window._urgeT = setInterval(() => {
                 const el = document.getElementById('urgeTxt'), tm = document.getElementById('urgeTime'); if (!el) { clearInterval(window._urgeT); return; }
                 const sec = Math.floor((Date.now() - t0) / 1000), left = Math.max(0, 60 - sec);
                 tm.textContent = left ? left : '✓'; el.textContent = left ? (sec % 8 < 4 ? 'Inhalá…' : 'Exhalá…') : '¡Bien hecho!';
                 if (!left) clearInterval(window._urgeT);
             }, 250);
+            if (tab === 'wave') {
+                const T = 15 * 60, start = window._urgeWave && window._urgeWave.id === h.id ? window._urgeWave.t0 : (window._urgeWave = { id: h.id, t0: Date.now() }).t0;
+                const STEPS = [[0, 'Cerrá los ojos un momento. ¿Dónde sentís las ganas en el cuerpo?'], [.12, 'Ponele un número del 1 al 10 a qué tan fuertes son.'], [.25, 'No luches ni les hagas caso. Solo mirálas, como si miraras una ola desde la orilla.'], [.42, 'Estás cerca del pico. Es lo más fuerte que se va a poner. Respirá lento.'], [.58, 'Pasaste el pico 🌊 Desde acá la ola empieza a bajar.'], [.75, '¿Qué número les darías ahora? Seguramente es menor.'], [.92, 'Casi termina. Lo lograste sin ceder.']];
+                const path = document.getElementById('urgeWaveDone'), dot = document.getElementById('urgeSurfer');
+                const tick = () => {
+                    const tm = document.getElementById('urgeTime'); if (!tm) { clearInterval(window._urgeT); return; }
+                    const sec = Math.floor((Date.now() - start) / 1000), left = Math.max(0, T - sec), f = Math.min(1, sec / T);
+                    tm.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '✓ La ola pasó';
+                    path.setAttribute('stroke-dasharray', `${f * 100} 100`);
+                    const pt = path.getPointAtLength(f * path.getTotalLength()); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+                    document.getElementById('urgeStep').textContent = STEPS.filter(x => f >= x[0]).pop()[1];
+                };
+                tick(); window._urgeT = setInterval(tick, 1000);
+            }
+            if (tab === 'wait') window._urgeT = setInterval(() => { const el = document.getElementById('urgeWaitTxt'), w = urgeWaitGet(); if (el && w) el.textContent = urgeWaitLeft(w); }, 1000);
         }
+        // ---- "Si pasa esto → hago aquello" ----
+        function urgePlanAdd(id) {
+            const h = state.habits.find(x => String(x.id) === String(id)); if (!h) return;
+            const si = document.getElementById('upSi').value.trim(), hago = document.getElementById('upHago').value.trim();
+            if (!si || !hago) return showToast('Completá las dos partes del plan');
+            (h.urgePlan = h.urgePlan || []).push({ si, hago }); saveData(); openUrge(id, 'plan');
+        }
+        function urgePlanDel(id, k) { const h = state.habits.find(x => String(x.id) === String(id)); if (!h || !h.urgePlan) return; h.urgePlan.splice(k, 1); saveData(); openUrge(id, 'plan'); }
+        // ---- Esperar 10 minutos (sigue contando aunque cierres o recargues la app) ----
+        function urgeWaitGet() { try { return JSON.parse(localStorage.getItem('htUrgeWait') || 'null'); } catch (e) { return null; } }
+        function urgeWaitLeft(w) { const l = Math.max(0, Math.round((w.end - Date.now()) / 1000)); return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; }
+        function urgeWaitStart(id, min) { try { localStorage.setItem('htUrgeWait', JSON.stringify({ id: String(id), end: Date.now() + (min || 10) * 60000 })); } catch (e) { } urgeWaitPill(); openUrge(id, 'wait'); }
+        function urgeWaitStop() { try { localStorage.removeItem('htUrgeWait'); } catch (e) { } urgeWaitPill(); if (window._urgeId != null) openUrge(window._urgeId, 'wait'); }
+        function urgeWaitPill() {
+            const w = urgeWaitGet(); let p = document.getElementById('urgeWaitPill');
+            if (!w) { if (p) p.remove(); return; }
+            if (!p) { p = document.createElement('button'); p.id = 'urgeWaitPill'; document.body.appendChild(p); }
+            p.onclick = () => openUrge(w.id, 'wait');
+            if (Date.now() < w.end) { p.textContent = '⏳ ' + urgeWaitLeft(w) + ' · Esperando'; return; }
+            p.remove(); try { localStorage.removeItem('htUrgeWait'); } catch (e) { }
+            const h = state.habits.find(x => String(x.id) === String(w.id)); if (!h) return;
+            let c = document.getElementById('urgeAsk'); if (!c) { c = document.createElement('div'); c.id = 'urgeAsk'; document.body.appendChild(c); }
+            c.innerHTML = `<div class="urge-box ua"><div class="urge-ico">⏳</div><div class="urge-title">Pasaron los 10 minutos</div><div class="urge-streak">¿Cómo están las ganas de ${escapeHTML(habitLabel(h))}?</div>
+                <div class="urge-btns"><button class="urge-ok" onclick="document.getElementById('urgeAsk').remove(); urgeWin('${h.id}')">💪 Se me pasaron</button><button onclick="document.getElementById('urgeAsk').remove(); urgeWaitStart('${h.id}')">Sigo con ganas: otros 10 min</button></div></div>`;
+            if (typeof buzz === 'function') buzz([40, 60, 40]);
+        }
+        setInterval(() => { if (urgeWaitGet() || document.getElementById('urgeWaitPill')) urgeWaitPill(); }, 1000);
         function urgeWin(id) { const h = state.habits.find(x => String(x.id) === String(id)); if (h) { h.urgeWins = (h.urgeWins || 0) + 1; saveData(); } closeUrge(); triggerConfetti(); showToast('💪 ¡Muy bien! Le ganaste a las ganas'); }
         function closeUrge() { clearInterval(window._urgeT); const ov = document.getElementById('urgeOverlay'); if (ov) { ov.classList.remove('on'); ov.innerHTML = ''; } }
 
