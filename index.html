@@ -1374,6 +1374,19 @@
         .rtc-none { font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 10px; border: 1px dashed var(--border-color); border-radius: 12px; }
         .rtc-add { display: flex; flex-wrap: wrap; gap: 6px; } .rtc-add button { padding: 8px 12px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.85rem; font-weight: 600; }
         .rtc-tip { margin-top: 6px; } .rtc-save { margin-top: 6px; padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; font-size: 0.95rem; }
+        .w-compare { padding: 14px 14px 12px; gap: 6px; background: linear-gradient(160deg, #1e293b, #0f172a); color: #fff; border: none; }
+        .cmp-top { font-size: 0.74rem; font-weight: 800; color: #cbd5e1; padding-right: 16px; } .cmp-big { font-size: 1.55rem; font-weight: 900; line-height: 1; }
+        .cmp-bars { display: flex; flex-direction: column; gap: 6px; margin-top: auto; } .cmp-row { display: grid; grid-template-columns: 28px 1fr 34px; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 800; color: #cbd5e1; } .cmp-row b { text-align: right; color: #fff; }
+        .cmp-bar { height: 8px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; } .cmp-bar i { display: block; height: 100%; border-radius: 9px; background: #64748b; }
+        .cmp-foot { font-size: 0.6rem; color: #94a3b8; font-weight: 600; }
+        .cmp-list { display: flex; flex-direction: column; gap: 6px; } .cmp-li { display: grid; grid-template-columns: 1fr 96px 70px; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.88rem; }
+        .cmp-h { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cmp-v { color: var(--text-muted); text-align: right; } .cmp-v b { color: var(--text-main); } .cmp-d { font-weight: 800; text-align: right; color: var(--text-muted); } .cmp-d.up { color: var(--success); } .cmp-d.down { color: #ef4444; }
+        .hd-fact { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--primary) 10%, var(--bg-body)); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); display: flex; flex-direction: column; gap: 6px; }
+        .hd-fact-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .hd-fact-top span { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+        .hd-fact-top button { font-size: 0.74rem; font-weight: 700; color: var(--text-main); background: var(--bg-surface-hover); padding: 4px 10px; border-radius: 999px; }
+        .hd-fact-txt { font-size: 0.9rem; font-weight: 600; color: var(--text-main); line-height: 1.4; } .hd-fact-next { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
+        .hd-fact-pick { display: none; flex-direction: column; gap: 6px; } .hd-fact.pick .hd-fact-pick { display: flex; } .hd-fact-pick small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+        .hd-fact-pick div { display: flex; flex-wrap: wrap; gap: 5px; } .hd-fact-pick button { font-size: 0.75rem; padding: 5px 9px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); } .hd-fact-pick button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 20%, transparent); }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -3170,6 +3183,7 @@
                         <input type="date" value="${h.autoSince || todayISO}" max="${todayISO}" onchange="hdSetSince(this.value)">
                     </label>
                     <div class="hd-sincecount">${(() => { const d0 = new Date((h.autoSince || todayISO) + 'T12:00:00'), n = Math.floor((new Date().setHours(12,0,0,0) - d0) / 86400000) + 1; return `Llevás <b>${fmtNum(n)}</b> ${n === 1 ? 'día' : 'días'} desde el ${d0.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`; })()}</div>` : ''}
+                    ${hdFactHTML(h)}
                 </div>
                 </div></div>`;
         }
@@ -3388,6 +3402,45 @@
             L.push('💪 No te rindas, seguí avanzando', '🌱 Un día más es un día ganado', '🧠 Lo que hacés hoy es lo que sos mañana');
             return [L, 'go'];
         }
+
+        // ======== 💡 Dato del día según el hábito (sin IA: se reconoce por palabras del nombre, o lo elegís vos) ========
+        var HABIT_FACTS = {
+            marihuana: { n: 'Dejar marihuana', i: '🌱', k: ['marihuana', 'porro', 'faso', 'cannabis', 'weed', 'cogollo'], quit: [[0, 'Los primeros días pueden aparecer irritabilidad o insomnio: es normal y es pasajero.'], [2, 'Entre el día 2 y el 6 suelen estar las ganas más fuertes. Después aflojan.'], [7, 'Pueden volver los sueños muy vívidos: es tu cerebro recuperando el sueño profundo.'], [14, 'A las 2 semanas la mayoría de los síntomas de abstinencia ya pasaron.'], [28, 'Alrededor del mes, los receptores del cerebro que afecta el THC vuelven casi a la normalidad.'], [60, 'Con 1 o 2 meses suelen mejorar la memoria, la concentración y la motivación.'], [90, 'A los 3 meses tus pulmones respiran mejor y la mente está más clara.']] },
+            tabaco: { n: 'Dejar de fumar', i: '🚭', k: ['tabaco', 'fumar', 'cigarr', 'pucho', 'nicotina', 'vape', 'vapeo'], quit: [[0, 'A los 20 minutos sin fumar, el pulso y la presión empiezan a bajar.'], [1, 'A las 12 horas, el monóxido de carbono en tu sangre vuelve a lo normal.'], [2, 'A los 2 días empiezan a mejorar el olfato y el gusto.'], [3, 'Los primeros 3 días suelen ser los más difíciles. Después las ganas fuertes aflojan.'], [14, 'Entre las 2 semanas y los 3 meses mejora la circulación y tus pulmones funcionan mejor.'], [30, 'Entre 1 y 9 meses bajan la tos y la falta de aire.'], [365, 'Al año, tu riesgo de enfermedad del corazón es más o menos la mitad que el de un fumador.'], [1825, 'Entre los 5 y 15 años, el riesgo de ACV llega a ser como el de alguien que nunca fumó.'], [3650, 'A los 10 años, el riesgo de cáncer de pulmón es más o menos la mitad que el de un fumador.']] },
+            alcohol: { n: 'Dejar el alcohol', i: '🍺', k: ['alcohol', 'cerveza', 'birra', 'vino', 'fernet', 'escabi', 'tragos', 'beber'], quit: [[0, 'Las primeras noches puede costar dormir, pero en pocos días el sueño se vuelve más profundo.'], [3, 'A los pocos días mejora la hidratación: se nota en la piel y en la energía.'], [7, 'Después de una semana lo normal es dormir mejor y estar más concentrado.'], [14, 'A las 2 o 3 semanas el hígado empieza a recuperarse y puede bajar la grasa acumulada.'], [30, 'Al mes, mucha gente nota mejor piel, más energía y la presión más baja.'], [90, 'A los 3 meses suele mejorar el ánimo y bajar la ansiedad.'], [365, 'Al año bajan bastante los riesgos para el hígado, el corazón y varios tipos de cáncer.']] },
+            apuestas: { n: 'Dejar las apuestas', i: '🎰', k: ['apuesta', 'apostar', 'casino', 'bet', 'binaria', 'timba', 'tragamoneda'], quit: [[0, 'Cada día sin apostar es plata que sigue en tu bolsillo.'], [3, 'Borrar la cuenta y bloquear las páginas de apuestas es una de las cosas que más ayuda.'], [7, 'La primera semana es la más difícil. Ya la estás pasando.'], [30, 'Al mes, el cerebro empieza a dejar de buscar esa emoción rápida de la apuesta.'], [90, 'A los 3 meses las ganas aparecen mucho menos seguido.'], [365, 'Un año sin apostar: sumá todo lo que no perdiste. Es tu premio real.']] },
+            azucar: { n: 'Menos azúcar', i: '🍭', k: ['azucar', 'dulce', 'gaseosa', 'golosina', 'chocolate', 'facturas'], tips: ['A los pocos días sin azúcar, las ganas de dulce empiezan a bajar.', 'La fruta entera calma las ganas de dulce y además suma fibra.', 'Una gaseosa común puede tener más de 8 cucharaditas de azúcar.', 'Si no lo comprás, no lo tenés a mano: es la forma más fácil de no comerlo.'] },
+            comida: { n: 'Comer sano', i: '🥗', k: ['chatarra', 'comida rapida', 'fast food', 'comer sano', 'verdura', 'dieta', 'ensalada'], tips: ['Cocinar en casa te da control de lo que comés y además ahorra plata.', 'Comer despacio ayuda a sentirte lleno con menos comida.', 'Llenar la mitad del plato con verduras es una regla simple que funciona.', 'Tener comida sana preparada evita pedir algo rápido cuando tenés hambre.'] },
+            celular: { n: 'Menos celular', i: '📵', k: ['celular', 'redes', 'instagram', 'tiktok', 'pantalla', 'scroll', 'youtube'], tips: ['Dejar el celular fuera de la habitación ayuda a dormir mejor.', 'Poner la pantalla en blanco y negro hace que el celular atraiga menos.', 'Cada notificación corta tu concentración: desactivá las que no necesitás.', 'Sacar las apps de redes de la pantalla principal reduce cuántas veces las abrís.'] },
+            ejercicio: { n: 'Ejercicio', i: '🏋️', k: ['ejercicio', 'flexion', 'gym', 'gimnasio', 'correr', 'caminar', 'entren', 'abdominal', 'sentadilla', 'deporte', 'bici', 'nadar', 'pesas', 'running', 'futbol', 'estirar', 'yoga'], tips: ['Moverte libera endorfinas: es de las formas más rápidas de mejorar el ánimo.', 'Hacer ejercicio de día ayuda a dormir mejor de noche.', 'El músculo crece mientras descansás: dormir bien también es entrenar.', 'Se recomiendan al menos 150 minutos de actividad por semana para cuidar el corazón.', 'Si hoy no tenés ganas, hacé solo 5 minutos: casi siempre terminás haciendo más.'] },
+            lectura: { n: 'Lectura', i: '📚', k: ['leer', 'libro', 'lectura', 'pagina'], tips: ['Leer 10 páginas por día son más o menos 12 libros por año.', 'Leer en papel antes de dormir ayuda a desconectarte de la pantalla.', 'Leer seguido mejora el vocabulario y la concentración.', 'Anotá una idea de lo que leíste: así te acordás mucho más.'] },
+            agua: { n: 'Tomar agua', i: '💧', k: ['agua', 'hidrat'], tips: ['Con poca falta de agua en el cuerpo ya baja la concentración.', 'Tener la botella a la vista hace que tomes más sin pensarlo.', 'Muchas veces el cansancio de la tarde es falta de agua.', 'Un vaso de agua al despertar es una forma fácil de empezar el día.'] },
+            meditar: { n: 'Meditar', i: '🧘', k: ['medit', 'respir', 'mindfulness', 'relaj'], tips: ['Unos minutos de meditación por día ayudan a bajar el estrés y la ansiedad.', 'Si la mente se distrae, no fallaste: volver es justamente el ejercicio.', 'Respirar lento, con la exhalación más larga que la inhalación, calma el cuerpo.', 'Es mejor meditar 5 minutos todos los días que 1 hora una vez por semana.'] },
+            dormir: { n: 'Dormir bien', i: '😴', k: ['dormir', 'sueño', 'sueno', 'acostar', 'despertar', 'madrug'], tips: ['Dormir entre 7 y 9 horas mejora la memoria, el ánimo y las defensas.', 'Acostarte siempre a la misma hora ordena tu reloj interno.', 'La luz del celular antes de dormir hace que te cueste más conciliar el sueño.', 'Un cuarto oscuro y fresco ayuda a dormir más profundo.'] },
+            ahorro: { n: 'Plata y ahorro', i: '💰', k: ['ahorr', 'gasto', 'plata', 'dinero', 'finanz', 'invert', 'presupuesto'], tips: ['Ahorrá primero y gastá lo que queda, no al revés.', 'Anotar tus gastos es el primer paso para controlarlos.', 'Los gastos chicos de todos los días son los que más suman a fin de mes.', 'Esperar 24 horas antes de una compra no planeada evita muchos gastos impulsivos.'] },
+            estudio: { n: 'Estudiar', i: '🧠', k: ['estudi', 'idioma', 'ingles', 'curso', 'aprender', 'programar', 'facultad'], tips: ['Repasar algo al día siguiente hace que lo recuerdes mucho más.', 'Estudiar 25 minutos y descansar 5 ayuda a mantener la concentración.', 'Explicar en voz alta lo que aprendiste es una de las mejores formas de fijarlo.', 'Ponerte a prueba (preguntas, ejercicios) sirve más que releer.'] },
+            general: { n: 'Otro', i: '⭐', k: [], tips: ['Un hábito tarda en promedio unos 66 días en volverse automático.', 'Hacerlo siempre a la misma hora y en el mismo lugar lo vuelve automático más rápido.', 'Fallar un día no arruina el hábito. Lo importante es no fallar dos seguidos.', 'Hacelo fácil: dejá todo preparado desde la noche anterior.', 'Pegarlo a algo que ya hacés (después del café, después de bañarte) ayuda a no olvidarlo.'] }
+        };
+        function habitFactCat(h) {
+            if (h.factCat && HABIT_FACTS[h.factCat]) return h.factCat;
+            const n = String(habitLabel(h) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            return Object.keys(HABIT_FACTS).find(c => HABIT_FACTS[c].k.some(w => n.includes(w))) || 'general';
+        }
+        function habitFact(h) {
+            const c = HABIT_FACTS[habitFactCat(h)], now = new Date(), day = Math.floor(now / 86400000);
+            if (c.quit) {
+                const st = habitStreak(h), cur = c.quit.filter(x => st >= x[0]).pop(), nx = c.quit.find(x => x[0] > st);
+                return { main: cur[1], next: nx ? `En ${fmtNum(nx[0] - st)} ${nx[0] - st === 1 ? 'día' : 'días'}: ${nx[1]}` : '', st };
+            }
+            return { main: c.tips[day % c.tips.length] };
+        }
+        function hdFactHTML(h) {
+            const f = habitFact(h), cat = habitFactCat(h), auto = !h.factCat;
+            return `<div class="hd-fact"><div class="hd-fact-top"><span>💡 Dato del día</span><button onclick="this.closest('.hd-fact').classList.toggle('pick')" title="Elegir de qué trata este hábito">${HABIT_FACTS[cat].i} ${escapeHTML(HABIT_FACTS[cat].n)} ▾</button></div>
+                <div class="hd-fact-txt">${escapeHTML(f.main)}</div>${f.next ? `<div class="hd-fact-next">🎯 ${escapeHTML(f.next)}</div>` : ''}
+                <div class="hd-fact-pick"><small>¿De qué trata este hábito?</small><div>${Object.keys(HABIT_FACTS).map(k => `<button class="${k === cat ? 'on' : ''}" onclick="hdSetFactCat('${k}')">${HABIT_FACTS[k].i} ${escapeHTML(HABIT_FACTS[k].n)}</button>`).join('')}</div></div></div>`;
+        }
+        function hdSetFactCat(k) { const h = state.habits.find(x => x.id === hdId); if (!h) return; h.factCat = k; saveData(); renderHabitDetail(); }
         var hdMotivList = [], hdMotivIdx = 0;
         function hdMotivHTML(h) {
             const t = hdMotivation(h); if (!t) return '';
@@ -3416,7 +3469,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-18e';
+        var APP_VERSION = '2026-12-18f';
         (function () {
             let busy = false;
             const check = () => {
@@ -4924,6 +4977,7 @@
             msgs.push(`📈 Progreso general de ${now.toLocaleDateString('es-ES', { month: 'long' })}: ${avg}%`);
             const frases = ['No te rindas, seguí avanzando', 'Un día más es un día ganado', 'Lo que hacés hoy es lo que sos mañana', 'La constancia le gana al talento', 'Pequeños pasos, grandes cambios', 'Hacelo aunque no tengas ganas'];
             msgs.push('💡 ' + frases[(now.getDate() + now.getMonth()) % frases.length]);
+            try { const fh = act[Math.floor(now / 86400000) % act.length], ff = habitFact(fh); msgs.push(`🧠 ${habitLabel(fh)}: ${ff.main}`); } catch (e) { }
             const txt = msgs.map(escapeHTML).join('<b class="led-sep">✦</b>');
             if (txt === ledLast) return; ledLast = txt;
             const track = box.querySelector('.led-track');
@@ -5375,7 +5429,8 @@
             pomodoro: { name: 'Pomodoro',       icon: '🍅', multi: false },
             water:    { name: 'Salud',          icon: '💧', multi: true },
             pet:      { name: 'Chuli',          icon: '🐣', multi: false },
-            routine:  { name: 'Rutina',         icon: '🔗', multi: true }
+            routine:  { name: 'Rutina',         icon: '🔗', multi: true },
+            compare:  { name: 'Mes vs mes',     icon: '📊', multi: false }
         };
         var widgetsLoaded, tickerTimer;
 
@@ -5442,6 +5497,7 @@
                         <div id="pomoStatus" style="font-size: 0.65rem; text-align: center; opacity: 0.8; font-weight: 600; margin-top: 4px; text-transform: uppercase;">${isPomoRunning ? 'Enfoque...' : 'Listo'}</div>
                     </div>`;
                 case 'water': return healthWidgetHTML(w);
+                case 'compare': return `<div class="ios-widget-card w-compare" data-wid="${id}" onclick="openCompareDetail()" title="Tocá para ver cada hábito">${compareInner()}</div>`;
                 case 'routine': return `<div class="ios-widget-card w-routine" data-wid="${id}" onclick="openRoutineCfg('${id}')" title="Tocá para configurar la rutina">${routineInner(w)}</div>`;
             }
             return '';
@@ -6147,8 +6203,32 @@
             saveData(); closeGenericModal(); renderWidgets(); showToast('🔗 Rutina guardada');
         }
 
+        // ======== 📊 Widget "Mes vs mes": compara este mes con el anterior hasta el mismo día ========
+        function monthCompareData(hs) {
+            const now = new Date(), y = now.getFullYear(), m = now.getMonth(), D = now.getDate(), py = m ? y : y - 1, pm = m ? m - 1 : 11;
+            const Dp = Math.min(D, new Date(py, pm + 1, 0).getDate()), p2 = n => String(n).padStart(2, '0');
+            const cnt = (h, yy, mm, n) => { let c = 0; for (let d = 1; d <= n; d++) { const v = (h.history || {})[`${yy}-${p2(mm + 1)}-${p2(d)}`]; if (v === 'done' || v === 'skip') c++; } return c; };
+            const a = hs.reduce((t, h) => t + cnt(h, y, m, D), 0), b = hs.reduce((t, h) => t + cnt(h, py, pm, Dp), 0);
+            const mn = mm => new Date(2026, mm, 1).toLocaleDateString('es-ES', { month: 'long' });
+            return { cur: hs.length ? Math.round(a / (hs.length * D) * 100) : 0, prev: hs.length ? Math.round(b / (hs.length * Dp) * 100) : 0, D, curName: mn(m), prevName: mn(pm) };
+        }
+        function compareInner() {
+            const hs = (state.habits || []).filter(h => !h.archived), c = monthCompareData(hs), diff = c.cur - c.prev, cap = x => x.replace(/^./, k => k.toUpperCase());
+            const col = diff > 0 ? '#34d399' : diff < 0 ? '#f87171' : '#cbd5e1';
+            return `<div class="cmp-top">Este mes vs ${escapeHTML(c.prevName)}</div>
+                <div class="cmp-big" style="color:${col}">${diff > 0 ? '▲ +' : diff < 0 ? '▼ ' : '= '}${diff}%</div>
+                <div class="cmp-bars"><div class="cmp-row"><span>${escapeHTML(cap(c.curName).slice(0, 3))}</span><div class="cmp-bar"><i style="width:${c.cur}%;background:${col}"></i></div><b>${c.cur}%</b></div>
+                <div class="cmp-row"><span>${escapeHTML(cap(c.prevName).slice(0, 3))}</span><div class="cmp-bar"><i style="width:${c.prev}%"></i></div><b>${c.prev}%</b></div></div>
+                <div class="cmp-foot">Del día 1 al ${c.D} de cada mes</div>`;
+        }
+        function updateCompareWidget() { const el = document.querySelector('.w-compare[data-wid]'); if (!el) return; const x = [...el.querySelectorAll('.w-x, .w-pin')], h = compareInner(); if (el._c !== h) { el._c = h; el.innerHTML = h; x.forEach(b => el.appendChild(b)); } }
+        function openCompareDetail() {
+            const hs = (state.habits || []).filter(h => !h.archived), all = monthCompareData(hs);
+            openGenericModal(`📊 Este mes vs ${all.prevName}`, `<p class="hl-help">Comparado del día 1 al ${all.D} de cada mes, para que sea justo.</p><div class="cmp-list">${hs.map(h => { const c = monthCompareData([h]), d = c.cur - c.prev; return `<div class="cmp-li"><span class="cmp-h">${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}</span><span class="cmp-v">${c.prev}% → <b>${c.cur}%</b></span><span class="cmp-d ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d}%</span></div>`; }).join('')}</div>`);
+        }
+
         function updateStatsCard() {
-            try { updateRoutineWidgets(); } catch (e) { }
+            try { updateRoutineWidgets(); updateCompareWidget(); } catch (e) { }
             const todayStr = getTodayLocal();
             const habits = state.habits.filter(h => !h.archived);
             let completed = 0;
