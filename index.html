@@ -3458,7 +3458,7 @@
         var widgetPushT = null;
         function widgetSnapshot() {
             const t = localISO(new Date());
-            return { d: t, h: (state.habits || []).filter(h => !h.archived).slice(0, 8).map(h => ({ id: String(h.id), n: habitLabel(h), i: habitIcon(h), q: isQty(h) ? 1 : 0, ok: ((h.history || {})[t] === 'done' || (h.history || {})[t] === 'skip') ? 1 : 0, st: habitStreak(h) })) };
+            return { d: t, h: (state.habits || []).filter(h => !h.archived).slice(0, 8).map(h => ({ id: String(h.id), n: habitLabel(h), i: habitIcon(h), q: isQty(h) ? 1 : 0, ok: (h.history || {})[t] === 'done' ? 1 : 0, s: ['done', 'fail', 'skip'].includes((h.history || {})[t]) ? (h.history || {})[t] : '', st: habitStreak(h) })) };
         }
         function widgetPushSoon() { if (!state.settings || !state.settings.widgetKey || !currentUser || !db) return; clearTimeout(widgetPushT); widgetPushT = setTimeout(widgetPush, 1500); }
         function widgetPush() {
@@ -3495,13 +3495,16 @@
         }
         // Links que abre el widget: ?mark=ID (marcar hoy) o ?open=ID (abrir el hábito)
         function widgetLinkCheck() {
-            const q = new URLSearchParams(location.search), mk = q.get('mark'), op = q.get('open'); if (!mk && !op) return;
-            q.delete('mark'); q.delete('open'); q.delete('d'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : ''));
+            const q = new URLSearchParams(location.search), mk = q.get('mark'), op = q.get('open'), want = q.get('s'); if (!mk && !op) return;
+            q.delete('mark'); q.delete('open'); q.delete('d'); q.delete('s'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : ''));
             const h = state.habits.find(x => String(x.id) === String(mk || op)); if (!h) return;
             const t = localISO(new Date());
             if (op || isQty(h)) return openHabitDetail(h.id);
-            if ((h.history || {})[t] !== 'done') { toggleDay(h.id, t); showToast(`✓ ${habitIcon(h)} ${habitLabel(h)} marcado`); }
-            else showToast(`${habitIcon(h)} ${habitLabel(h)} ya estaba hecho hoy`);
+            // El widget manda el estado que el usuario eligió (hecho → fallé → salteado → vacío): se llega con el mismo ciclo de la tabla
+            const target = want === null ? 'done' : (['done', 'fail', 'skip'].includes(want) ? want : '');
+            for (let i = 0; i < 4 && ((h.history || {})[t] || '') !== target; i++) toggleDay(h.id, t);
+            const L = { done: '✓ marcado como cumplido', fail: '✗ marcado como fallado', skip: '– marcado como salteado', '': 'desmarcado' };
+            showToast(`${habitIcon(h)} ${habitLabel(h)} ${L[target]}`);
             widgetPush();
         }
         setTimeout(() => { if (!currentUser) try { widgetLinkCheck(); } catch (e) { } }, 4000);
@@ -3534,7 +3537,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-18g';
+        var APP_VERSION = '2026-12-18h';
         (function () {
             let busy = false;
             const check = () => {

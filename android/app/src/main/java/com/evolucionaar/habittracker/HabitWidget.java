@@ -57,8 +57,10 @@ public class HabitWidget extends AppWidgetProvider {
                     if (h.getResponseCode() == 200) {
                         InputStream in = h.getInputStream(); ByteArrayOutputStream o = new ByteArrayOutputStream();
                         byte[] b = new byte[4096]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n);
-                        String j = new JSONObject(o.toString("UTF-8")).getJSONObject("fields").getJSONObject("j").getString("stringValue");
-                        prefs(c).edit().putString("j", j).apply();
+                        JSONObject f = new JSONObject(o.toString("UTF-8")).getJSONObject("fields");
+                        String j = f.getJSONObject("j").getString("stringValue");
+                        long ts = 0; try { JSONObject tv = f.getJSONObject("ts"); ts = tv.has("integerValue") ? Long.parseLong(tv.getString("integerValue")) : (long) tv.optDouble("doubleValue", 0); } catch (Exception ignored) { }
+                        prefs(c).edit().putString("j", j).putLong("jts", ts).apply();
                     }
                     h.disconnect();
                 }
@@ -79,6 +81,20 @@ public class HabitWidget extends AppWidgetProvider {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(SITE + q)).setClass(c, com.google.androidbrowserhelper.trusted.LauncherActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static String next(String s) { return s.isEmpty() ? "done" : "done".equals(s) ? "fail" : "fail".equals(s) ? "skip" : ""; }
+
+    // Estado de hoy: lo último que tocaste en el widget, salvo que después lo hayas cambiado en la app
+    static String state(SharedPreferences p, String t, String day, JSONObject h) {
+        String id = h.optString("id"), key = "m_" + t + "_" + id;
+        String snap = t.equals(day) ? h.optString("s", h.optInt("ok") == 1 ? "done" : "") : "";
+        if (p.contains(key)) {
+            long when = p.getLong(key + "_t", 0);
+            if (p.getLong("jts", 0) > when + 5000) { p.edit().remove(key).remove(key + "_t").apply(); return snap; }
+            return p.getString(key, "");
+        }
+        return snap;
     }
 
     static void render(Context c) {
@@ -107,7 +123,8 @@ public class HabitWidget extends AppWidgetProvider {
         for (int i = 0; i < n; i++) {
             JSONObject h = hs.optJSONObject(i); if (h == null) continue;
             String id = h.optString("id");
-            boolean ok = (t.equals(day) && h.optInt("ok") == 1) || p.getBoolean("m_" + t + "_" + id, false);
+            String stt = state(p, t, day, h);
+            boolean ok = "done".equals(stt);
             int st = h.optInt("st"); if (!t.equals(day) && !ok) st = 0;
             if (ok) done++;
             int r = c.getResources().getIdentifier("r" + i, "id", pkg), nm = c.getResources().getIdentifier("n" + i, "id", pkg),
@@ -115,10 +132,11 @@ public class HabitWidget extends AppWidgetProvider {
             v.setViewVisibility(r, View.VISIBLE);
             v.setTextViewText(nm, h.optString("i") + "  " + h.optString("n"));
             v.setTextViewText(k, st > 1 ? "🔥" + st : "");
-            v.setTextViewText(s, ok ? "✓" : "○");
-            v.setTextColor(s, ok ? 0xFF34D399 : 0xFF9CA3AF);
-            v.setTextColor(nm, ok ? 0xFF9CA3AF : 0xFFFFFFFF);
-            Intent mk = new Intent(c, MarkActivity.class).putExtra("id", id).putExtra("q", h.optInt("q") == 1 || ok);
+            // Mismo ciclo que en la app: vacío → ✓ hecho → ✗ fallé → – salteado → vacío
+            v.setTextViewText(s, ok ? "✓" : "fail".equals(stt) ? "✗" : "skip".equals(stt) ? "–" : "○");
+            v.setTextColor(s, ok ? 0xFF34D399 : "fail".equals(stt) ? 0xFFEF4444 : 0xFF9CA3AF);
+            v.setTextColor(nm, stt.isEmpty() ? 0xFFFFFFFF : 0xFF9CA3AF);
+            Intent mk = new Intent(c, MarkActivity.class).putExtra("id", id).putExtra("q", h.optInt("q") == 1).putExtra("next", next(stt));
             v.setOnClickPendingIntent(r, PendingIntent.getActivity(c, 100 + i, mk, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         }
         v.setTextViewText(R.id.count, done + "/" + n + " hoy");

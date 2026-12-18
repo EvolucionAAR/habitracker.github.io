@@ -12,12 +12,14 @@ public class MarkActivity extends Activity {
         super.onCreate(b);
         String id = getIntent().getStringExtra("id");
         boolean open = getIntent().getBooleanExtra("q", false);
+        String next = getIntent().getStringExtra("next"); if (next == null) next = "done";
         if (id != null) {
             if (!open) {
-                HabitWidget.prefs(this).edit().putBoolean("m_" + HabitWidget.today() + "_" + id, true).apply();
+                String key = "m_" + HabitWidget.today() + "_" + id;
+                HabitWidget.prefs(this).edit().putString(key, next).putLong(key + "_t", System.currentTimeMillis()).apply();
                 HabitWidget.render(this);
             }
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(HabitWidget.SITE + (open ? "?open=" : "?mark=") + Uri.encode(id)))
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(HabitWidget.SITE + (open ? "?open=" + Uri.encode(id) : "?mark=" + Uri.encode(id) + "&s=" + next)))
                 .setClass(this, com.google.androidbrowserhelper.trusted.LauncherActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
