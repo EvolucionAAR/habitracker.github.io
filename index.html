@@ -888,6 +888,30 @@
         .hs-n { font-size: 0.74rem; font-weight: 700; color: var(--text-main); text-align: center; line-height: 1.15; }
         .hs-p { font-size: 0.7rem; font-weight: 700; color: #f59e0b; }
         @media (min-width: 900px) { .hs-body { max-height: none; } .zen-sheet.house-sheet .hs-grid { grid-template-columns: repeat(3, 1fr); } }
+        .urge-btn { background: #e03131 !important; color: #fff !important; font-weight: 800; }
+        #urgeOverlay { position: fixed; inset: 0; z-index: 9500; background: rgba(5,10,25,.75); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+        #urgeOverlay.on { display: flex; }
+        .urge-box { position: relative; width: min(440px, 100%); background: linear-gradient(var(--bg-surface), var(--bg-surface)), #1c1c1e; border: 0.5px solid var(--border-color); border-radius: 22px; padding: 22px 20px 18px; text-align: center; color: var(--text-main); display: flex; flex-direction: column; gap: 10px; }
+        .urge-x { position: absolute; right: 12px; top: 10px; color: var(--text-muted); font-size: 1rem; }
+        .urge-ico { font-size: 2.2rem; } .urge-title { font-size: 1.2rem; font-weight: 900; } .urge-streak { font-size: 0.9rem; color: var(--text-muted); } .urge-streak b { color: var(--text-main); }
+        .urge-mot { text-align: left; background: var(--bg-body); border-radius: 14px; padding: 10px 14px; } .urge-sub { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; } .urge-m { font-size: 0.88rem; padding: 3px 0; } .urge-empty { font-size: 0.8rem; color: var(--text-muted); }
+        .urge-breath { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; }
+        .urge-circle { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(90,200,250,.55), rgba(90,200,250,.15)); color: #fff; font-weight: 800; animation: urgeBreath 8s ease-in-out infinite; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+        @keyframes urgeBreath { 0%, 100% { transform: scale(.72); } 50% { transform: scale(1.05); } }
+        .urge-time { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
+        .urge-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .urge-btns button { padding: 12px; border-radius: 14px; font-weight: 800; background: var(--bg-body); color: var(--text-main); border: 0.5px solid var(--border-color); } .urge-btns .urge-ok { background: #2f8f4e; color: #fff; border: 0; }
+        .urge-wins { font-size: 0.78rem; color: #f59e0b; font-weight: 800; }
+        #streakAlert { display: flex; align-items: center; gap: 10px; margin: 6px auto; padding: 8px 10px 8px 14px; border-radius: 14px; background: linear-gradient(90deg, #7f1d1d, #b91c1c); color: #fff; font-size: 0.86rem; box-shadow: 0 4px 14px rgba(185,28,28,.35); animation: saPulse 2.4s ease-in-out infinite; }
+        #streakAlert .sa-txt { flex: 1; } #streakAlert .sa-ico { font-size: 1.2rem; }
+        #streakAlert .sa-do { background: #fff; color: #b91c1c; font-weight: 800; padding: 7px 12px; border-radius: 999px; white-space: nowrap; } #streakAlert .sa-x { color: #fff; opacity: .8; padding: 4px 6px; }
+        @keyframes saPulse { 50% { box-shadow: 0 4px 22px rgba(239,68,68,.7); } }
+        #achieveCard { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); z-index: 9400; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; border-radius: 18px; background: linear-gradient(135deg, #1f2937, #111827); color: #fff; border: 1.5px solid #f59e0b; box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 24px rgba(245,158,11,.35); transition: transform .45s cubic-bezier(.2,1.4,.4,1); min-width: 260px; }
+        #achieveCard.on { transform: translate(-50%, 0); }
+        #achieveCard .ac-medal { font-size: 2.2rem; animation: acSpin 1.2s ease-out; } @keyframes acSpin { from { transform: rotateY(0) scale(.4); } to { transform: rotateY(720deg) scale(1); } }
+        #achieveCard .ac-txt { display: flex; flex-direction: column; flex: 1; } #achieveCard small { color: #fbbf24; font-weight: 800; text-transform: uppercase; font-size: 0.68rem; letter-spacing: .5px; } #achieveCard b { font-size: 1.05rem; } #achieveCard span { font-size: 0.82rem; color: #d1d5db; }
+        #achieveCard button { color: #9ca3af; padding: 4px; }
+        #offlineBadge { position: fixed; top: 8px; left: 50%; transform: translate(-50%, -150%); z-index: 9300; background: #374151; color: #fff; font-size: 0.78rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; transition: transform .3s; }
+        #offlineBadge.on { transform: translate(-50%, 0); }
         #cineOverlay { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; }
         #cineOverlay.on { display: flex; }
         .cine-box { width: min(96vw, 160vh, 1100px); display: flex; flex-direction: column; gap: 10px; }
@@ -3031,6 +3055,7 @@
                     </div>
                     </div>${hdMotivHTML(h)}
                     <div class="hd-headbtns">
+                        <button class="urge-btn" onclick="openUrge('${h.id}')" title="Si tenés ganas de abandonar o de recaer, tocá acá">🆘 Tengo ganas</button>
                         <button onclick="shareHabit('${h.id}')" title="Crear una imagen para compartir">📸</button>
                         ${h.archived ? '' : `<button class="gold" onclick="hdAchieve()" title="Lo lograste: pasa a la sección Logros (no se borra nada)">🏆 Logrado</button>`}
                         <button onclick="hdArchive()" title="${h.archived ? 'Desarchivar: volver a mostrarlo' : 'Archivar: ocultarlo sin borrar su historial'}">📦${h.archived ? ' Desarchivar' : ''}</button>
@@ -3350,7 +3375,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-18b';
+        var APP_VERSION = '2026-12-18c';
         (function () {
             let busy = false;
             const check = () => {
@@ -3372,12 +3397,78 @@
             document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(check, 1500); });
             setTimeout(check, 20000);
         })();
+
+        // ======== 🆘 "Tengo ganas": cuando te dan ganas de abandonar (o de recaer), te recuerda tus motivos y te acompaña a respirar 1 minuto ========
+        function openUrge(id) {
+            const h = state.habits.find(x => String(x.id) === String(id)); if (!h) return;
+            hdMigrateBenefits(h);
+            const st = habitStreak(h), mot = (h.benefits || []).slice(0, 5), desc = String(h.description || '').trim();
+            let ov = document.getElementById('urgeOverlay'); if (!ov) { ov = document.createElement('div'); ov.id = 'urgeOverlay'; document.body.appendChild(ov); }
+            ov.innerHTML = `<div class="urge-box">
+                <button class="urge-x" onclick="closeUrge()" aria-label="Cerrar">✕</button>
+                <div class="urge-ico">${escapeHTML(habitIcon(h))}</div>
+                <div class="urge-title">Tranqui, las ganas pasan 💙</div>
+                ${st ? `<div class="urge-streak">Llevás <b>${fmtNum(st)} ${st === 1 ? 'día' : 'días'}</b> con <b>${escapeHTML(habitLabel(h))}</b>. No los tires por un momento.</div>` : `<div class="urge-streak">Cada vez que resistís, te hacés más fuerte con <b>${escapeHTML(habitLabel(h))}</b>.</div>`}
+                ${mot.length || desc ? `<div class="urge-mot"><div class="urge-sub">Tus motivos</div>${mot.map(b => `<div class="urge-m">✓ ${escapeHTML(b)}</div>`).join('')}${!mot.length && desc ? `<div class="urge-m">${escapeHTML(desc.slice(0, 220))}</div>` : ''}</div>` : `<div class="urge-mot urge-empty">Tip: anotá tus motivos en "Beneficios" de este hábito y te los voy a recordar acá.</div>`}
+                <div class="urge-breath"><div class="urge-circle"><span id="urgeTxt">Inhalá…</span></div><div class="urge-time" id="urgeTime">60</div></div>
+                <div class="urge-btns"><button class="urge-ok" onclick="urgeWin('${h.id}')">💪 Lo superé</button><button onclick="closeUrge()">Cerrar</button></div>
+                ${h.urgeWins ? `<div class="urge-wins">Ya resististe ${h.urgeWins} ${h.urgeWins === 1 ? 'vez' : 'veces'} 🏆</div>` : ''}
+            </div>`;
+            ov.classList.add('on');
+            const t0 = Date.now(); clearInterval(window._urgeT);
+            window._urgeT = setInterval(() => {
+                const el = document.getElementById('urgeTxt'), tm = document.getElementById('urgeTime'); if (!el) { clearInterval(window._urgeT); return; }
+                const sec = Math.floor((Date.now() - t0) / 1000), left = Math.max(0, 60 - sec);
+                tm.textContent = left ? left : '✓'; el.textContent = left ? (sec % 8 < 4 ? 'Inhalá…' : 'Exhalá…') : '¡Bien hecho!';
+                if (!left) clearInterval(window._urgeT);
+            }, 250);
+        }
+        function urgeWin(id) { const h = state.habits.find(x => String(x.id) === String(id)); if (h) { h.urgeWins = (h.urgeWins || 0) + 1; saveData(); } closeUrge(); triggerConfetti(); showToast('💪 ¡Muy bien! Le ganaste a las ganas'); }
+        function closeUrge() { clearInterval(window._urgeT); const ov = document.getElementById('urgeOverlay'); if (ov) { ov.classList.remove('on'); ov.innerHTML = ''; } }
+
+        // ======== ⚠️ Racha en peligro: a la noche avisa si una racha larga se corta hoy ========
+        function renderStreakAlert() {
+            let bar = document.getElementById('streakAlert'); const led = document.getElementById('ledTicker'); if (!led) return;
+            if (!bar) { bar = document.createElement('div'); bar.id = 'streakAlert'; led.parentNode.insertBefore(bar, led); }
+            const now = new Date(), t = localISO(now), hr = now.getHours();
+            const dismissed = (state.settings.alertOff || '') === t;
+            const doneToday = h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) : (h.history || {})[t] === 'done';
+            const risk = hr >= 19 && !dismissed ? (state.habits || []).filter(h => !h.archived && !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t])).map(h => [h, habitStreak(h)]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]) : [];
+            if (!risk.length) { bar.style.display = 'none'; return; }
+            const [h, st] = risk[0], left = 24 - hr - (now.getMinutes() > 0 ? 1 : 0), more = risk.length - 1;
+            bar.style.display = '';
+            bar.innerHTML = `<span class="sa-ico">⚠️</span><span class="sa-txt">¡Tu racha de <b>${fmtNum(st)} días</b> en <b>${escapeHTML(habitLabel(h))}</b> se corta hoy!${left > 0 ? ` Quedan ${left} h.` : ' Queda menos de 1 h.'}${more ? ` (y ${more} más)` : ''}</span>${isQty(h) ? '' : `<button class="sa-do" onclick="streakAlertDone('${h.id}')">✓ Ya lo hice</button>`}<button class="sa-x" onclick="state.settings.alertOff='${t}'; saveData(); renderStreakAlert()" aria-label="Ocultar por hoy">✕</button>`;
+        }
+        function streakAlertDone(id) { const h = state.habits.find(x => String(x.id) === String(id)); if (!h) return; const t = localISO(new Date()); if (!(h.history || {})[t]) toggleDay(h.id, t); renderStreakAlert(); }
+
+        // ======== 🏅 Logro desbloqueado: cartel con confeti al llegar a rachas importantes (no ocupa toda la pantalla) ========
+        var STREAK_MILESTONES = [7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000];
+        function checkStreakMilestone(h) {
+            const st = habitStreak(h); if (!STREAK_MILESTONES.includes(st)) return;
+            h.celebrated = h.celebrated || {}; const key = 's' + st + '_' + (streakStartISO(h) || ''); if (h.celebrated[key]) return; h.celebrated[key] = 1;
+            const medal = st >= 365 ? '👑' : st >= 100 ? '💎' : st >= 30 ? '🥇' : st >= 14 ? '🥈' : '🥉';
+            let card = document.getElementById('achieveCard'); if (!card) { card = document.createElement('div'); card.id = 'achieveCard'; document.body.appendChild(card); }
+            card.innerHTML = `<div class="ac-medal">${medal}</div><div class="ac-txt"><small>¡Logro desbloqueado!</small><b>${fmtNum(st)} días seguidos</b><span>${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}</span></div><button onclick="this.parentNode.classList.remove('on')" aria-label="Cerrar">✕</button>`;
+            card.classList.remove('on'); void card.offsetWidth; card.classList.add('on'); triggerConfetti(); if (typeof buzz === 'function') buzz([30, 40, 30]);
+            clearTimeout(window._acT); window._acT = setTimeout(() => card.classList.remove('on'), 6000);
+        }
+
+        // ======== 📴 Sin internet: la app abre y se usa igual; al volver la conexión sube todo sola ========
+        function netStatusUpdate() {
+            let b = document.getElementById('offlineBadge'); if (!b) { b = document.createElement('div'); b.id = 'offlineBadge'; b.textContent = '📴 Sin internet · tus cambios se guardan en este dispositivo'; document.body.appendChild(b); }
+            b.classList.toggle('on', !navigator.onLine);
+        }
+        window.addEventListener('offline', () => { netStatusUpdate(); setSyncStatus('error'); });
+        window.addEventListener('online', () => { netStatusUpdate(); setTimeout(() => { try { uploadState(true); } catch (e) { } showToast('🌐 Volvió internet: se sincronizó todo'); }, 1200); });
+        if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); netStatusUpdate(); });
         // Cierra lo que esté abierto arriba de todo (lo usan la tecla ESC y el botón "atrás" del celular)
         function backOpen(id) { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none'; }
-        function anythingOpen() { const w = document.getElementById('wrapOv'), cv = document.getElementById('cineOverlay'); return !!(w && w.classList.contains('on')) || !!(cv && cv.classList.contains('on')) || ['confirmModal', 'noteModal', 'genericModal', 'adminPanel', 'newHabitModal', 'menuOverlay', 'customSectionOverlay'].some(backOpen); }
+        function anythingOpen() { const w = document.getElementById('wrapOv'), cv = document.getElementById('cineOverlay'); return !!(w && w.classList.contains('on')) || !!(cv && cv.classList.contains('on')) || !!(document.getElementById('urgeOverlay') || { classList: { contains: () => false } }).classList.contains('on') || ['confirmModal', 'noteModal', 'genericModal', 'adminPanel', 'newHabitModal', 'menuOverlay', 'customSectionOverlay'].some(backOpen); }
         function backStep() {
             const wov = document.getElementById('wrapOv'), cov = document.getElementById('cineOverlay');
-            if (cov && cov.classList.contains('on')) closeCine();
+            const uov = document.getElementById('urgeOverlay');
+            if (uov && uov.classList.contains('on')) closeUrge();
+            else if (cov && cov.classList.contains('on')) closeCine();
             else if (wov && wov.classList.contains('on')) closeWrapped();
             else if (backOpen('confirmModal')) closeConfirm();
             else if (backOpen('noteModal')) closeNoteModal();
@@ -3625,14 +3716,14 @@
                 const curr = h.history[iso]; const nextState = getNext(curr);
                 if(nextState) h.history[iso] = nextState; else delete h.history[iso];
                 if(nextState === 'done') {
-                    playSound(); celebrateIfComplete(h, iso);
+                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) checkStreakMilestone(h);
                     // Premio una sola vez por hábito y día (antes se podía repetir tocando varias veces)
                     if (!h.rewarded) h.rewarded = {};
                     if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
                 }
                 selectionAnchor = { id: id, date: iso, activeState: nextState, lastTarget: iso, snapshot: { ...h.history } };
             }
-            saveData(); renderCalendar();
+            saveData(); renderCalendar(); renderStreakAlert();
         }
 
 
@@ -4701,6 +4792,7 @@
         // Cartel LED que va pasando info de tus hábitos
         var ledLast = '';
         function renderLed() {
+            try { renderStreakAlert(); } catch (e) { }
             const box = document.getElementById('ledTicker'); if (!box) return;
             const act = (state.habits || []).filter(h => !h.archived);
             if (!act.length || state.settings.hideLed) { box.style.display = 'none'; return; }
@@ -4730,7 +4822,7 @@
             track.innerHTML = `<span>${txt}<b class="led-sep">✦</b></span><span aria-hidden="true">${txt}<b class="led-sep">✦</b></span>`;
             requestAnimationFrame(() => { const w = track.firstElementChild.offsetWidth; track.style.animationDuration = Math.max(15, w / 70) + 's'; });
         }
-        setInterval(() => { if (!document.hidden) renderLed(); }, 60000);
+        setInterval(() => { if (!document.hidden) { renderLed(); renderStreakAlert(); } }, 60000);
         function changeYear(d) { state.viewDate.setDate(1); state.viewDate.setFullYear(state.viewDate.getFullYear() + d); renderCalendar(); }
         function changeMonth(d) { state.viewDate.setMonth(state.viewDate.getMonth()+d); renderCalendar(); }
 
@@ -5108,10 +5200,10 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem(getStorageKey()) || JSON.stringify(state));
             const downloadAnchorNode = document.createElement('a');
             downloadAnchorNode.setAttribute("href", dataStr);
-            downloadAnchorNode.setAttribute("download", "habit_tracker_backup.json");
+            downloadAnchorNode.setAttribute("download", "habit-tracker-copia-" + localISO(new Date()) + ".json");
             document.body.appendChild(downloadAnchorNode);
             downloadAnchorNode.click();
-            downloadAnchorNode.remove();
+            downloadAnchorNode.remove(); showToast('💾 Copia descargada: guardala en un lugar seguro');
         }
 
         function importData() {
