@@ -1387,6 +1387,14 @@
         .hd-fact-txt { font-size: 0.9rem; font-weight: 600; color: var(--text-main); line-height: 1.4; } .hd-fact-next { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
         .hd-fact-pick { display: none; flex-direction: column; gap: 6px; } .hd-fact.pick .hd-fact-pick { display: flex; } .hd-fact-pick small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
         .hd-fact-pick div { display: flex; flex-wrap: wrap; gap: 5px; } .hd-fact-pick button { font-size: 0.75rem; padding: 5px 9px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); } .hd-fact-pick button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 20%, transparent); }
+        .aw { display: flex; flex-direction: column; gap: 12px; }
+        .aw-demo { align-self: center; width: 250px; padding: 12px 14px; border-radius: 20px; background: #16161c; color: #fff; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+        .aw-dh { display: flex; justify-content: space-between; font-size: 0.82rem; } .aw-dh span { color: #9ca3af; font-weight: 700; }
+        .aw-dr { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.07); } .aw-dr i { font-style: normal; font-weight: 900; color: #9ca3af; } .aw-dr i.ok { color: #34d399; }
+        .aw-steps { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: var(--text-main); } .aw-steps b:first-child { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; align-items: center; justify-content: center; font-size: 0.75rem; margin-right: 6px; }
+        .aw-btn { padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; }
+        .aw-ok { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; color: var(--success); } .aw-ok button { font-size: 0.78rem; color: #ef4444; font-weight: 700; }
+        .aw-warn { font-size: 0.82rem; color: #f59e0b; font-weight: 700; text-align: center; }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -1960,6 +1968,7 @@
                         <span>Copia mensual automática</span>
                         <div id="autoBackupToggle" class="switch-toggle active" onclick="event.stopPropagation(); toggleAutoBackupSetting()"></div>
                     </div>
+                    <div class="mnu-row mnu-subrow" onclick="openAndroidWidget()"><span>Widget de Android</span></div>
                     <div class="mnu-row mnu-subrow" onclick="resetData()" style="color:var(--danger);"><span>Eliminar todos los datos</span></div>
                 </div>
             </div>
@@ -2708,6 +2717,7 @@
             if (auto !== true) state._ts = Date.now();
             try { markFeedbackCheck(); } catch (e) {}
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
+            try { widgetPushSoon(); } catch (e) { }
             if (currentUser && cloudReady && !isInitializing) {
                 clearTimeout(syncTimeout);
                 setSyncStatus('pending');
@@ -3441,6 +3451,61 @@
                 <div class="hd-fact-pick"><small>¿De qué trata este hábito?</small><div>${Object.keys(HABIT_FACTS).map(k => `<button class="${k === cat ? 'on' : ''}" onclick="hdSetFactCat('${k}')">${HABIT_FACTS[k].i} ${escapeHTML(HABIT_FACTS[k].n)}</button>`).join('')}</div></div></div>`;
         }
         function hdSetFactCat(k) { const h = state.habits.find(x => x.id === hdId); if (!h) return; h.factCat = k; saveData(); renderHabitDetail(); }
+
+        // ======== 📱 Widget de Android (pantalla de inicio) ========
+        // La app sube una copia mínima de los hábitos de hoy (nombre, ícono, si está hecho) a un lugar con una llave secreta.
+        // El widget del celular lee solo esa copia con su llave. Al tocar un hábito abre la app con ?mark=… y se marca.
+        var widgetPushT = null;
+        function widgetSnapshot() {
+            const t = localISO(new Date());
+            return { d: t, h: (state.habits || []).filter(h => !h.archived).slice(0, 8).map(h => ({ id: String(h.id), n: habitLabel(h), i: habitIcon(h), q: isQty(h) ? 1 : 0, ok: ((h.history || {})[t] === 'done' || (h.history || {})[t] === 'skip') ? 1 : 0, st: habitStreak(h) })) };
+        }
+        function widgetPushSoon() { if (!state.settings || !state.settings.widgetKey || !currentUser || !db) return; clearTimeout(widgetPushT); widgetPushT = setTimeout(widgetPush, 1500); }
+        function widgetPush() {
+            const k = state.settings.widgetKey; if (!k || !currentUser || !db) return Promise.resolve(false);
+            const j = JSON.stringify(widgetSnapshot()); if (j === widgetPush._last) return Promise.resolve(true);
+            return db.collection('widgets').doc(k).set({ uid: currentUser.uid, j, ts: Date.now() })
+                .then(() => { widgetPush._last = j; window._widgetErr = false; return true; })
+                .catch(e => { console.warn('widget', e); window._widgetErr = true; return false; });
+        }
+        function openAndroidWidget() {
+            const k = state.settings.widgetKey, android = /Android/i.test(navigator.userAgent);
+            openGenericModal('📱 Widget de Android', `<div class="aw">
+                <div class="aw-demo">${(() => { const H = widgetSnapshot().h.slice(0, 4); return `<div class="aw-dh"><b>Habit Tracker</b><span>${H.filter(x => x.ok).length}/${H.length} hoy</span></div>`; })()}${widgetSnapshot().h.slice(0, 4).map(h => `<div class="aw-dr"><span>${escapeHTML(h.i)} ${escapeHTML(h.n)}</span><i class="${h.ok ? 'ok' : ''}">${h.ok ? '✓' : '○'}</i></div>`).join('')}</div>
+                <p class="hl-help" style="margin:0">Mirá tus hábitos de hoy desde la pantalla de inicio del celular y marcalos con un toque.</p>
+                ${!currentUser ? `<div class="aw-warn">Para usar el widget tenés que iniciar sesión.</div>` : `
+                <div class="aw-steps"><div><b>1</b> Instalá la última versión de la app de Android (HabitTracker.apk).</div><div><b>2</b> Desde la app de Android, tocá <b>Conectar widget</b>.</div><div><b>3</b> Mantené apretado un espacio vacío de la pantalla de inicio › Widgets › Habit Tracker.</div></div>
+                ${android ? `<button class="aw-btn" onclick="connectAndroidWidget()">🔗 Conectar widget</button>` : `<div class="aw-warn">Esto se hace desde el celular, en la app de Android.</div>`}
+                ${k ? `<div class="aw-ok">✓ Widget activado en tu cuenta <button onclick="disconnectAndroidWidget()">Desconectar</button></div>` : ''}
+                <div id="awErr" class="aw-warn" style="display:${window._widgetErr ? '' : 'none'}">No se pudo guardar la copia para el widget. Revisá el paso de Firebase.</div>`}
+            </div>`);
+        }
+        function connectAndroidWidget() {
+            if (!state.settings.widgetKey) { const a = new Uint8Array(18); crypto.getRandomValues(a); state.settings.widgetKey = [...a].map(x => x.toString(16).padStart(2, '0')).join(''); saveData(); }
+            widgetPush._last = null;
+            widgetPush().then(ok => {
+                if (!ok) { const e = document.getElementById('awErr'); if (e) e.style.display = ''; return showToast('⚠️ No se pudo activar el widget'); }
+                location.href = 'intent://pair?k=' + state.settings.widgetKey + '#Intent;scheme=habittracker;package=com.evolucionaar.habittracker;end';
+            });
+        }
+        function disconnectAndroidWidget() {
+            const k = state.settings.widgetKey; if (!k) return;
+            if (db && currentUser) db.collection('widgets').doc(k).delete().catch(() => { });
+            delete state.settings.widgetKey; saveData(); closeGenericModal(); showToast('Widget desconectado');
+        }
+        // Links que abre el widget: ?mark=ID (marcar hoy) o ?open=ID (abrir el hábito)
+        function widgetLinkCheck() {
+            const q = new URLSearchParams(location.search), mk = q.get('mark'), op = q.get('open'); if (!mk && !op) return;
+            q.delete('mark'); q.delete('open'); q.delete('d'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : ''));
+            const h = state.habits.find(x => String(x.id) === String(mk || op)); if (!h) return;
+            const t = localISO(new Date());
+            if (op || isQty(h)) return openHabitDetail(h.id);
+            if ((h.history || {})[t] !== 'done') { toggleDay(h.id, t); showToast(`✓ ${habitIcon(h)} ${habitLabel(h)} marcado`); }
+            else showToast(`${habitIcon(h)} ${habitLabel(h)} ya estaba hecho hoy`);
+            widgetPush();
+        }
+        setTimeout(() => { if (!currentUser) try { widgetLinkCheck(); } catch (e) { } }, 4000);
+        setInterval(() => { try { if (state.settings.widgetKey && widgetSnapshot().d !== (JSON.parse(widgetPush._last || '{}').d)) widgetPushSoon(); } catch (e) { } }, 60000);
         var hdMotivList = [], hdMotivIdx = 0;
         function hdMotivHTML(h) {
             const t = hdMotivation(h); if (!t) return '';
@@ -3469,7 +3534,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-18f';
+        var APP_VERSION = '2026-12-18g';
         (function () {
             let busy = false;
             const check = () => {
@@ -4774,6 +4839,7 @@
         // ======== Al tener los datos listos: semana perfecta del jardín y resumen del mes ========
         var afterReadyDone = false;
         function afterDataReady() {
+            try { widgetLinkCheck(); widgetPushSoon(); } catch (e) { }
             if (afterReadyDone) return; afterReadyDone = true;
             try { applySkins(); checkPerfectWeeks(); yearEndAchievements(); } catch (e) { console.warn(e); }
             setTimeout(() => { try { maybeShowWrapped(); } catch (e) { console.warn(e); } }, 900);

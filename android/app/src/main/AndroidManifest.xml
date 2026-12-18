@@ -28,5 +28,24 @@
                 <data android:scheme="https" android:host="evolucionaar.github.io" android:pathPrefix="/habitracker.github.io" />
             </intent-filter>
         </activity>
+        <!-- Widget de la pantalla de inicio -->
+        <receiver android:name=".HabitWidget" android:exported="true" android:label="Habit Tracker">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.evolucionaar.habittracker.WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/habit_widget_info" />
+        </receiver>
+        <activity android:name=".MarkActivity" android:exported="false" android:noHistory="true" android:excludeFromRecents="true"
+            android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name=".PairActivity" android:exported="true" android:noHistory="true" android:excludeFromRecents="true"
+            android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="habittracker" android:host="pair" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

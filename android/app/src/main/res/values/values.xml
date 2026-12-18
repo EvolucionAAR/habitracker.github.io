@@ -2,4 +2,5 @@
 <resources>
     <color name="bg">#0B0B0F</color>
     <string name="asset_statements">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://evolucionaar.github.io\" } }]</string>
+    <string name="widget_desc">Tus hábitos de hoy: marcalos con un toque</string>
 </resources>
