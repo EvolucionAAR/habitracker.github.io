@@ -888,6 +888,13 @@
         .hs-n { font-size: 0.74rem; font-weight: 700; color: var(--text-main); text-align: center; line-height: 1.15; }
         .hs-p { font-size: 0.7rem; font-weight: 700; color: #f59e0b; }
         @media (min-width: 900px) { .hs-body { max-height: none; } .zen-sheet.house-sheet .hs-grid { grid-template-columns: repeat(3, 1fr); } }
+        #cineOverlay { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; }
+        #cineOverlay.on { display: flex; }
+        .cine-box { width: min(96vw, 160vh, 1100px); display: flex; flex-direction: column; gap: 10px; }
+        .cine-box canvas { width: 100%; aspect-ratio: 16/9; height: auto; border-radius: 10px; box-shadow: 0 0 40px rgba(0,0,0,.6); background: #000; }
+        .cine-bar { display: flex; justify-content: space-between; align-items: center; color: #fff; font-weight: 800; }
+        .cine-bar button { background: rgba(255,255,255,.15); color: #fff; font-weight: 800; padding: 8px 16px; border-radius: 999px; }
+        .cine-open { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 999px; z-index: 6; backdrop-filter: blur(6px); }
         .tv-static { animation: tvStatic .55s steps(6) forwards; } @keyframes tvStatic { 0% { opacity: 1; transform: translate(0,0); } 50% { opacity: .9; transform: translate(-3px,2px); } 100% { opacity: 0; transform: translate(2px,-1px); } }
         .tv-ch { animation: tvCh 2.2s ease-out forwards; } @keyframes tvCh { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
         .fire { animation: fireFlick .35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes fireFlick { to { transform: scaleY(1.12) scaleX(.94); } }
@@ -3343,7 +3350,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-15c';
+        var APP_VERSION = '2026-12-18a';
         (function () {
             let busy = false;
             const check = () => {
@@ -3367,10 +3374,11 @@
         })();
         // Cierra lo que esté abierto arriba de todo (lo usan la tecla ESC y el botón "atrás" del celular)
         function backOpen(id) { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none'; }
-        function anythingOpen() { const w = document.getElementById('wrapOv'); return !!(w && w.classList.contains('on')) || ['confirmModal', 'noteModal', 'genericModal', 'adminPanel', 'newHabitModal', 'menuOverlay', 'customSectionOverlay'].some(backOpen); }
+        function anythingOpen() { const w = document.getElementById('wrapOv'), cv = document.getElementById('cineOverlay'); return !!(w && w.classList.contains('on')) || !!(cv && cv.classList.contains('on')) || ['confirmModal', 'noteModal', 'genericModal', 'adminPanel', 'newHabitModal', 'menuOverlay', 'customSectionOverlay'].some(backOpen); }
         function backStep() {
-            const wov = document.getElementById('wrapOv');
-            if (wov && wov.classList.contains('on')) closeWrapped();
+            const wov = document.getElementById('wrapOv'), cov = document.getElementById('cineOverlay');
+            if (cov && cov.classList.contains('on')) closeCine();
+            else if (wov && wov.classList.contains('on')) closeWrapped();
             else if (backOpen('confirmModal')) closeConfirm();
             else if (backOpen('noteModal')) closeNoteModal();
             else if (backOpen('genericModal')) closeGenericModal();
@@ -7824,10 +7832,11 @@
             return `<svg viewBox="${vb}" class="hs-th">${it.svg(col)}</svg>`;
         }
         // Posición en pantalla de cada objeto según su capa (pared, techo, alfombra o piso)
+        var HOUSE_K = 1.22; // tamaño general de muebles, Chuli y mascota dentro de la casa
         function houseTf(it) {
-            const { VW, VH, floorY } = window._hGeo, d = houseItem(it.id), depth = fy => 0.86 + fy * 0.28;
-            if (d.lay === 'wall') return `translate(${(it.fx * VW).toFixed(1)},${Math.max(50, floorY - (it.wy || 200)).toFixed(1)})`;
-            if (d.lay === 'ceil') return `translate(${(it.fx * VW).toFixed(1)},0)`;
+            const { VW, VH, floorY } = window._hGeo, d = houseItem(it.id), depth = fy => (0.86 + fy * 0.28) * HOUSE_K;
+            if (d.lay === 'wall') return `translate(${(it.fx * VW).toFixed(1)},${Math.max(50, floorY - (it.wy || 200)).toFixed(1)}) scale(${HOUSE_K})`;
+            if (d.lay === 'ceil') return `translate(${(it.fx * VW).toFixed(1)},0) scale(${HOUSE_K})`;
             const fy = it.fy == null ? 0.4 : it.fy; return `translate(${(it.fx * VW).toFixed(1)},${(floorY + 14 + fy * (VH - floorY - 30)).toFixed(1)}) scale(${depth(fy).toFixed(2)})`;
         }
         function housePt(e) { const svg = document.getElementById('houseSvg'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
@@ -7934,7 +7943,7 @@
                 ${selD.paint && window._housePal ? `<div class="house-pal">${HOUSE_COLORS.map(c => `<button style="background:${c}" class="${(sel.c || selD.def) === c ? 'on' : ''}" onclick="houseColor('${sel.u}','${c}')" aria-label="Color"></button>`).join('')}</div>` : ''}` : ''}
                 ${window._houseSheet ? houseSheetHTML() : (placing ? '' : window._houseEdit ? `<div class="house-editbar"><span>✏️ Tocá un objeto para editarlo · mantenelo apretado para moverlo</span><button onclick="window._houseSheet=true; window._houseSel=null; renderCasa()">🛍️ Catálogo</button><button class="done" onclick="window._houseEdit=false; window._houseSel=null; window._housePal=false; renderCasa()">✓ Terminar</button></div>` : `<button class="zen-plant-btn" onclick="window._houseEdit=true; window._houseSheet=true; window._houseSel=null; renderCasa()">🎨 Decorar</button>`)}
             </div>`;
-            startHousePet(VW, VH, floorY, items);
+            startHousePet(VW, VH, floorY, items); cineBtnUpdate(); cineKick();
         }
         function houseSheetHTML() {
             setTimeout(() => { window._hsAnimDone = !!window._houseSheet; }, 300);
@@ -7984,7 +7993,7 @@
             const el = document.getElementById('hPet'), body = document.getElementById('hPetBody'), bub = document.getElementById('hPetBub'); if (!el) return;
             const P = petState(), fyY = fy => floorY + 14 + fy * (VH - floorY - 30);
             // Muebles como obstáculos: el Chuli y la mascota los rodean en vez de atravesarlos
-            const obs = items.filter(it => { const d = houseItem(it.id); return d.lay === 'floor' && (d.w || 0) >= 44; }).map(it => { const d = houseItem(it.id), dp = 0.86 + (it.fy || 0) * 0.28; return { u: it.u, x: it.fx * VW, fy: it.fy || 0, rx: d.w / 2 * dp + 72, ry: 0.07 + d.w / 2400 }; });
+            const obs = items.filter(it => { const d = houseItem(it.id); return d.lay === 'floor' && (d.w || 0) >= 44; }).map(it => { const d = houseItem(it.id), dp = (0.86 + (it.fy || 0) * 0.28) * HOUSE_K; return { u: it.u, x: it.fx * VW, fy: it.fy || 0, rx: d.w / 2 * dp + 72 * HOUSE_K, ry: 0.07 + d.w / 2400 }; });
             window.hObsPush = (x, fy, ignore, grow) => {
                 // Cada mueble ocupa desde la pared hasta su frente: así nadie queda escondido detrás. Se los rodea por delante o por los costados.
                 if (ignore !== '*') for (let k = 0; k < 3; k++) obs.forEach(o => { if (o.u === ignore) return; const rx = o.rx * (grow || 1), front = o.fy + o.ry * (grow || 1); if (Math.abs(x - o.x) < rx && fy < front) { const dF = (front - fy) * 200, dL = x - (o.x - rx), dR = (o.x + rx) - x; if (dF <= dL && dF <= dR) fy = front; else if (dL < dR) x = o.x - rx; else x = o.x + rx; } });
@@ -8028,7 +8037,7 @@
                 }
                 hp.lift = (hp.lift || 0) + ((hp.liftT || 0) - (hp.lift || 0)) * 0.15;
                 const moving = !!hp.tgt, bob = moving ? Math.abs(Math.sin(frame / 6)) * 5 : (hp.dance && frame - hp.dance < Math.max(110, hp.wait || 0) ? Math.abs(Math.sin(frame / (hp.bounceAct ? 5 : 7))) * (hp.bounceAct ? 16 : 10) : 0) + (hp.tapAt && frame - hp.tapAt < 24 ? Math.sin((frame - hp.tapAt) / 24 * Math.PI) * 16 : 0);
-                const sc = 0.86 + hp.fy * 0.28;
+                const sc = (0.86 + hp.fy * 0.28) * HOUSE_K;
                 // Acostado en la cama: de costado, con la cabeza sobre la almohada
                 hp.lieK = (hp.lieK || 0) + ((hp.lie ? 1 : 0) - (hp.lieK || 0)) * 0.12;
                 const lk = hp.lieK, ld = hp.lie || hp.lieLast || -1; if (hp.lie) hp.lieLast = hp.lie;
@@ -8061,7 +8070,7 @@
                     if (dist > 4) { const v = Math.min(2.2, dist * 0.06), np = hObsPush(hc.x + dx / dist * v, hc.fy + dfy / dist * v, bed && bed.u); if (Math.abs(np[0] - hc.x) > 0.3) hc.dir = np[0] < hc.x ? -1 : 1; hc.x = np[0]; hc.fy = np[1]; hc.sleepAt = 0; }
                     else if (bed) { lie = true; if (!hc.sleepAt) hc.sleepAt = now; }
                     ce.classList.toggle('walking', dist > 4); ce.classList.toggle('lying', lie);
-                    const csc = (0.86 + hc.fy * 0.28) * 2.1, lift = lie ? 12 : 0;
+                    const csc = (0.86 + hc.fy * 0.28) * 2.1 * HOUSE_K, lift = lie ? 12 : 0;
                     let front = document.getElementById('hCritFront'); if (!front) { front = document.createElementNS('http://www.w3.org/2000/svg', 'g'); front.id = 'hCritFront'; ce.appendChild(front); }
                     if (lie && bed) { const key = bed.c || 'd'; if (front.dataset.k !== key) { front.dataset.k = key; front.innerHTML = `<g transform="translate(0,${(lift / 2.1).toFixed(2)}) scale(${(1 / 2.1).toFixed(4)})">${camitaFront(bed.c || houseItem('camita').def)}</g>`; } } else if (front.dataset.k) { front.dataset.k = ''; front.innerHTML = ''; }
                     ce.setAttribute('transform', `translate(${hc.x.toFixed(1)},${(fyY(hc.fy) - lift * (csc / 2.1)).toFixed(1)}) scale(${(csc * hc.dir).toFixed(3)},${csc.toFixed(3)})`);
@@ -8220,16 +8229,167 @@
                 ${tvTitle('E.T. EL CHULITERRESTRE', 86, '#fef3c7', '#1e3a5f', 8.5)}`;
         }
         // Dónde se para el Chuli para mirar la tele: al costado y un poco adelante, para no taparla
-        function tvSpot(it, VW) { const d = houseItem(it.id), half = d.w / 2 * (0.86 + (it.fy || 0) * 0.28), side = it.fx > 0.5 ? -1 : 1; let x = it.fx * VW + side * (half + 70); if (x < VW * 0.06 || x > VW * 0.94) x = it.fx * VW - side * (half + 70); let fy = Math.min(1, (it.fy || 0) + 0.22); if (window.hObsPush) [x, fy] = window.hObsPush(x, fy, it.u, 1.05); return { x, fy, seat: it }; }
+        function tvSpot(it, VW) { const d = houseItem(it.id), half = d.w / 2 * (0.86 + (it.fy || 0) * 0.28) * HOUSE_K, side = it.fx > 0.5 ? -1 : 1; let x = it.fx * VW + side * (half + 85); if (x < VW * 0.06 || x > VW * 0.94) x = it.fx * VW - side * (half + 85); let fy = Math.min(1, (it.fy || 0) + 0.22); if (window.hObsPush) [x, fy] = window.hObsPush(x, fy, it.u, 1.05); return { x, fy, seat: it }; }
+        // ================= CINE DE LA TELE: películas dibujadas cuadro a cuadro, con varias escenas, cámara, luces y efectos =================
+        var CINE = { films: {}, start: {}, imgs: {}, raf: 0 };
+        // Imagen del Chuli (con su color y ropa) para usar dentro de las películas
+        function cineChuli(expr, look, key) {
+            const k = (key || '') + (expr || '') + JSON.stringify(look || {}) + JSON.stringify(gardenData().petLook || {});
+            if (CINE.imgs[k]) return CINE.imgs[k];
+            const P = Object.assign({}, petState(), { look: Object.assign({}, gardenData().petLook || {}, look || {}) }); if (P.stage === 0) P.stage = 1;
+            let svg = petSVG(P, 200, expr); if (!/xmlns=/.test(svg)) svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+            const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); CINE.imgs[k] = img; return img;
+        }
+        function cineDrawImg(c, img, x, y, w, h) { if (img && img.complete && img.naturalWidth) c.drawImage(img, x, y, w, h); }
+        const cLerp = (a, b, t) => a + (b - a) * t, cClamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), cEase = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const cHash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+        function cineSub(c, txt, W, H, top) { // subtítulo de cine
+            c.save(); c.font = `700 ${Math.round(H * 0.058)}px sans-serif`; c.textAlign = 'center'; c.lineWidth = Math.max(3, H * 0.014); c.strokeStyle = 'rgba(0,0,0,.85)'; c.fillStyle = '#fff59d';
+            const yy = top ? H * 0.2 : H * 0.84; c.strokeText(txt, W / 2, yy); c.fillText(txt, W / 2, yy); c.restore();
+        }
+        function cineBars(c, W, H, k) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H * 0.09 * k); c.fillRect(0, H - H * 0.09 * k, W, H * 0.09 * k); }
+        function cineGrain(c, W, H, t) { c.save(); c.globalAlpha = .06; for (let i = 0; i < 60; i++) { const x = cHash(i + Math.floor(t * 24) * 7.3) * W, y = cHash(i * 3.1 + Math.floor(t * 24)) * H; c.fillStyle = i % 2 ? '#fff' : '#000'; c.fillRect(x, y, 1.5, 1.5); } c.restore(); }
+        function cineFade(c, W, H, a, col) { if (a <= 0) return; c.save(); c.globalAlpha = cClamp(a); c.fillStyle = col || '#000'; c.fillRect(0, 0, W, H); c.restore(); }
+
+        // ---------- Película 1: VOLVER AL CHUTURO ----------
+        CINE.films[1] = { dur: 26, name: 'Volver al Chuturo', draw(c, W, H, t) {
+            const S = H / 270; c.save(); c.scale(S, S); const w = W / S, h = 270;
+            const lot = (cam, night) => { // estacionamiento del shopping de noche, con neblina y faroles
+                const g = c.createLinearGradient(0, 0, 0, 150); g.addColorStop(0, '#05030f'); g.addColorStop(.7, '#1a1238'); g.addColorStop(1, '#3a2556'); c.fillStyle = g; c.fillRect(0, 0, w, 160);
+                for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(255,255,255,${.3 + cHash(i) * .7 * (0.6 + 0.4 * Math.sin(t * 2 + i))})`; c.fillRect(((cHash(i * 2) * w * 1.4 - cam * 0.05) % w + w) % w, cHash(i * 3) * 110, 1.3, 1.3); }
+                // shopping
+                c.save(); c.translate(-cam * 0.25, 0);
+                c.fillStyle = '#120c24'; c.fillRect(60, 70, 360, 80); c.fillStyle = '#1b1434'; c.fillRect(170, 50, 140, 30);
+                for (let i = 0; i < 14; i++) { c.fillStyle = i % 3 ? 'rgba(255,214,120,.55)' : 'rgba(120,170,255,.4)'; c.fillRect(75 + i * 24, 100, 14, 22); }
+                c.shadowColor = '#ff4fd8'; c.shadowBlur = 12; c.fillStyle = '#ff7ae6'; c.font = '900 17px sans-serif'; c.textAlign = 'center'; c.fillText('CHULI VALLEY MALL', 240, 70); c.shadowBlur = 0;
+                c.fillStyle = '#3b2a1a'; c.fillRect(232, 34, 16, 16); c.fillStyle = '#f5e6c8'; c.beginPath(); c.arc(240, 42, 6, 0, 7); c.fill(); c.strokeStyle = '#222'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(240, 42); c.lineTo(240, 38); c.moveTo(240, 42); c.lineTo(243, 43); c.stroke();
+                c.restore();
+                // asfalto con líneas de estacionamiento
+                const a = c.createLinearGradient(0, 150, 0, h); a.addColorStop(0, '#2a2833'); a.addColorStop(1, '#141319'); c.fillStyle = a; c.fillRect(0, 150, w, h - 150);
+                c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; for (let i = -2; i < 14; i++) { const x = ((i * 70 - cam) % 980 + 980) % 980 - 120; c.beginPath(); c.moveTo(x, 158); c.lineTo(x - 60, h); c.stroke(); }
+                // faroles con cono de luz
+                for (let i = -1; i < 6; i++) { const x = ((i * 190 - cam * 1.0) % 1140 + 1140) % 1140 - 140; c.fillStyle = '#2b2b35'; c.fillRect(x - 2, 60, 4, 110); c.fillRect(x - 2, 60, 22, 4); c.fillStyle = '#fff6c4'; c.fillRect(x + 12, 64, 10, 3);
+                    const cone = c.createLinearGradient(0, 66, 0, 200); cone.addColorStop(0, 'rgba(255,240,190,.35)'); cone.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = cone; c.beginPath(); c.moveTo(x + 13, 66); c.lineTo(x + 21, 66); c.lineTo(x + 60, 200); c.lineTo(x - 26, 200); c.fill();
+                    c.fillStyle = 'rgba(255,240,190,.12)'; c.beginPath(); c.ellipse(x + 17, 196, 46, 10, 0, 0, 7); c.fill(); }
+                // neblina
+                for (let i = 0; i < 4; i++) { const fx = ((t * 8 + i * 160) % (w + 200)) - 100, fg = c.createRadialGradient(fx, 175, 5, fx, 175, 120); fg.addColorStop(0, 'rgba(200,190,255,.12)'); fg.addColorStop(1, 'rgba(200,190,255,0)'); c.fillStyle = fg; c.fillRect(fx - 120, 100, 240, 150); }
+            };
+            const car = (x, y, s, opt) => { // auto del tiempo (vista lateral): acero cepillado, puertas, ventanillas, ventilación, bobinas que brillan
+                opt = opt || {}; c.save(); c.translate(x, y); c.scale(s, s);
+                c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(0, 4, 118, 10, 0, 0, 7); c.fill();
+                const body = c.createLinearGradient(0, -60, 0, 0); body.addColorStop(0, '#f2f4f7'); body.addColorStop(.35, '#c9ced6'); body.addColorStop(.6, '#9aa3ad'); body.addColorStop(1, '#5d6470'); c.fillStyle = body;
+                c.beginPath(); c.moveTo(-112, -8); c.lineTo(-110, -30); c.lineTo(-60, -36); c.lineTo(-30, -60); c.lineTo(34, -60); c.lineTo(58, -38); c.lineTo(108, -32); c.lineTo(114, -12); c.lineTo(112, -4); c.lineTo(-112, -4); c.closePath(); c.fill();
+                c.strokeStyle = '#4b5563'; c.lineWidth = 1.4; c.stroke();
+                c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = .7; for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(-104 + i * 15, -33); c.lineTo(-98 + i * 15, -10); c.stroke(); } // cepillado
+                c.fillStyle = '#1f2937'; c.fillRect(-112, -12, 226, 8); // franja negra inferior
+                // ventanillas con reflejo y el Chuli manejando
+                c.save(); c.beginPath(); c.moveTo(-24, -56); c.lineTo(30, -56); c.lineTo(50, -38); c.lineTo(-50, -38); c.closePath(); c.fillStyle = '#0f172a'; c.fill(); c.clip();
+                if (opt.driver) cineDrawImg(c, opt.driver, -4, -64, 38, 38);
+                const rf = c.createLinearGradient(-50, -56, 40, -38); rf.addColorStop(0, 'rgba(255,255,255,0)'); rf.addColorStop(.5, 'rgba(180,220,255,.35)'); rf.addColorStop(.6, 'rgba(255,255,255,0)'); c.fillStyle = rf; c.fillRect(-60, -60, 120, 30); c.restore();
+                c.strokeStyle = '#374151'; c.lineWidth = 2; c.beginPath(); c.moveTo(2, -58); c.lineTo(4, -38); c.stroke(); // separación de puertas
+                for (let i = 0; i < 6; i++) { c.fillStyle = '#2d333d'; c.fillRect(64 + i * 7, -34, 4, 18); } // ventilación trasera
+                c.fillStyle = '#ef4444'; c.fillRect(106, -28, 8, 6); c.fillStyle = '#fff6c4'; c.fillRect(-114, -26, 6, 5);
+                // bobinas del tiempo (azul)
+                const gl = opt.glow || 0; c.shadowColor = '#38bdf8'; c.shadowBlur = 8 + gl * 20; c.fillStyle = `rgba(56,189,248,${.6 + gl * .4})`; c.fillRect(-100, -16, 190, 3); c.shadowBlur = 0;
+                // ruedas con llantas que giran
+                [[-70, -6], [72, -6]].forEach(([wx, wy]) => { c.fillStyle = '#0b0b0f'; c.beginPath(); c.arc(wx, wy, 17, 0, 7); c.fill(); c.fillStyle = '#9ca3af'; c.beginPath(); c.arc(wx, wy, 9, 0, 7); c.fill(); c.strokeStyle = '#374151'; c.lineWidth = 2; const rot = opt.spin || 0;
+                    for (let k = 0; k < 5; k++) { const an = rot + k * 1.2566; c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + Math.cos(an) * 9, wy + Math.sin(an) * 9); c.stroke(); } c.fillStyle = '#1f2937'; c.beginPath(); c.arc(wx, wy, 2.5, 0, 7); c.fill(); });
+                c.restore();
+            };
+            const arcs = (x, y, s, k) => { // rayos eléctricos sobre el auto
+                c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = '#a5f3fc'; c.shadowColor = '#38bdf8'; c.shadowBlur = 14; c.lineWidth = 1.6;
+                const n = Math.floor(3 + k * 9); for (let i = 0; i < n; i++) { const seed = i * 13 + Math.floor(t * 30); let px = x + (cHash(seed) - .5) * 220 * s, py = y - cHash(seed + 1) * 70 * s; c.beginPath(); c.moveTo(px, py);
+                    for (let j = 0; j < 6; j++) { px += (cHash(seed + j * 3) - .5) * 40 * s; py += (cHash(seed + j * 5) - .5) * 30 * s; c.lineTo(px, py); } c.stroke(); }
+                c.restore();
+            };
+            const doc = cineChuli('sorpresa', { hat: null, glasses: 'redondos' }, 'doc'), marty = cineChuli('facha', { glasses: 'de_sol' }, 'marty');
+            const docFig = (x, y, s, talk) => { c.save(); c.translate(x, y); c.scale(s, s);
+                c.fillStyle = '#f8fafc'; c.beginPath(); c.moveTo(-24, -10); c.lineTo(24, -10); c.lineTo(30, 30); c.lineTo(-30, 30); c.fill(); c.strokeStyle = '#cbd5e1'; c.stroke(); // guardapolvo
+                cineDrawImg(c, doc, -34, -66, 68, 68);
+                c.strokeStyle = '#f1f5f9'; c.lineWidth = 4; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = -2.6 + i * .32; c.beginPath(); c.moveTo(Math.cos(a) * 18, -40 + Math.sin(a) * 18); c.lineTo(Math.cos(a) * (30 + (i % 3) * 4), -40 + Math.sin(a) * (30 + (i % 2) * 5)); c.stroke(); } // pelo de científico loco
+                c.fillStyle = '#374151'; c.fillRect(24, -8 + (talk ? Math.sin(t * 8) * 2 : 0), 12, 18); c.fillStyle = '#ef4444'; c.fillRect(27, -6, 6, 3); c.restore(); }; // control remoto
+            const P = t;
+            if (P < 6.5) { // ESCENA 1: el estacionamiento, el Doc-Chuli presenta el auto
+                const z = 1 + cEase(P / 6.5) * .18; c.save(); c.translate(w / 2, h * .62); c.scale(z, z); c.translate(-w / 2, -h * .62); lot(0); car(w * .62, 216, 1.05, { driver: marty, glow: .2 + .2 * Math.sin(t * 3) }); docFig(w * .2, 214, .95, P > 1.5 && P < 6); c.restore();
+                cineBars(c, w, h, 1); if (P > 1.5 && P < 4) cineSub(c, '¡Si mis cálculos son correctos...', w, h); if (P >= 4 && P < 6.4) cineSub(c, '...a 88 km/h vas a ver algo chulísimo!', w, h);
+                cineFade(c, w, h, 1 - P / .8);
+            } else if (P < 12) { // ESCENA 2: acelera por el estacionamiento (cámara que lo sigue)
+                const k = (P - 6.5) / 5.5, cam = cEase(k) * 1400; lot(cam);
+                c.save(); c.globalAlpha = .5 * k; c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.2; for (let i = 0; i < 24; i++) { const y = 140 + cHash(i) * 110, x = ((cHash(i * 2) * w - cam * 3) % w + w) % w; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 50 + k * 60, y); c.stroke(); } c.restore();
+                car(w * .5 + Math.sin(t * 40) * k, 220, 1.15, { driver: marty, spin: -t * 30, glow: .3 + k * .7 });
+                for (let i = 0; i < 10 * k; i++) { c.fillStyle = `rgba(255,${180 + cHash(i) * 70},80,${1 - cHash(i + t)})`; c.fillRect(w * .5 - 110 - cHash(i * 7 + Math.floor(t * 20)) * 40, 212 + cHash(i * 3) * 10, 3, 2); }
+                // velocímetro digital
+                const sp = Math.min(88, Math.round(60 + k * 30)); c.save(); c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(w - 128, 34, 104, 46); c.strokeStyle = '#ef4444'; c.lineWidth = 2; c.strokeRect(w - 128, 34, 104, 46);
+                c.shadowColor = '#ff2b2b'; c.shadowBlur = 10; c.fillStyle = '#ff4d4d'; c.font = '900 34px monospace'; c.textAlign = 'right'; c.fillText(String(sp), w - 54, 70); c.font = '700 11px monospace'; c.fillText('KM/H', w - 28, 70); c.restore();
+                cineBars(c, w, h, 1);
+            } else if (P < 14.2) { // ESCENA 3: llega a 88 km/h, rayos y destello
+                const k = (P - 12) / 2.2; lot(1400 + k * 400);
+                car(w * .5, 220, 1.15 + k * .05, { driver: marty, spin: -t * 40, glow: 1 }); arcs(w * .5, 200, 1.15, k);
+                c.save(); c.globalCompositeOperation = 'lighter'; const halo = c.createRadialGradient(w * .5, 190, 10, w * .5, 190, 200); halo.addColorStop(0, `rgba(120,220,255,${.5 * k})`); halo.addColorStop(1, 'rgba(120,220,255,0)'); c.fillStyle = halo; c.fillRect(0, 0, w, h); c.restore();
+                cineBars(c, w, h, 1); cineFade(c, w, h, cClamp((P - 13.7) / .4), '#ffffff');
+            } else if (P < 19.5) { // ESCENA 4: desapareció; quedan huellas de fuego, la patente girando y humo
+                const k = (P - 14.2) / 5.3; lot(1800);
+                c.save(); c.globalCompositeOperation = 'lighter';
+                [218, 236].forEach((yy, j) => { // dos huellas de fuego largas que brillan y se van apagando
+                    const len = w * .72, al = 1 - k * .55;
+                    c.save(); c.globalCompositeOperation = 'lighter'; c.shadowColor = '#ff7b00'; c.shadowBlur = 18; c.strokeStyle = `rgba(255,140,30,${al})`; c.lineWidth = 7; c.beginPath(); c.moveTo(-10, yy); c.lineTo(len, yy); c.stroke();
+                    c.shadowBlur = 0; c.strokeStyle = `rgba(255,240,170,${al})`; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-10, yy); c.lineTo(len, yy); c.stroke();
+                    for (let x = -10; x < len; x += 5) { const fl = (8 + 14 * cHash(x * .7 + j * 99 + Math.floor(t * 16))) * (1 - k * .5), sway = Math.sin(t * 9 + x * .2) * 2; const fg = c.createLinearGradient(0, yy - fl, 0, yy); fg.addColorStop(0, 'rgba(255,230,120,0)'); fg.addColorStop(.5, `rgba(255,170,40,${.55 * al})`); fg.addColorStop(1, `rgba(255,90,10,${.9 * al})`); c.fillStyle = fg; c.beginPath(); c.moveTo(x - 3, yy); c.quadraticCurveTo(x + sway, yy - fl * 1.1, x + 3, yy); c.fill(); }
+                    c.restore(); });
+                for (let i = 0; i < 14; i++) { const sx = cHash(i * 5) * w * .7, rise = ((t * 14 + i * 17) % 100), r = 14 + rise * .35, sg = c.createRadialGradient(sx, 214 - rise, 0, sx, 214 - rise, r); sg.addColorStop(0, `rgba(170,170,190,${.16 * (1 - rise / 100)})`); sg.addColorStop(1, 'rgba(170,170,190,0)'); c.fillStyle = sg; c.fillRect(sx - r, 214 - rise - r, r * 2, r * 2); }
+                // patente que gira en el piso
+                c.save(); c.translate(w * .62, 236); c.scale(Math.cos(t * 9), 1); c.fillStyle = '#f8fafc'; c.fillRect(-26, -9, 52, 18); c.strokeStyle = '#1e3a8a'; c.lineWidth = 2; c.strokeRect(-26, -9, 52, 18); c.fillStyle = '#1e3a8a'; c.font = '900 11px monospace'; c.textAlign = 'center'; c.fillText('CHULI88', 0, 4); c.restore();
+                docFig(w * .86, 200, .8, false); if (P > 15.5 && P < 18.8) cineSub(c, '¡Lo logramos! ¡Viajó en el tiempo!', w, h, true);
+                cineBars(c, w, h, 1); cineFade(c, w, h, 1 - (P - 14.2) / .6, '#ffffff');
+            } else { // ESCENA 5: título con letras cromadas y destello
+                const k = (P - 19.5) / 6.5; c.fillStyle = '#050310'; c.fillRect(0, 0, w, h);
+                for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(255,255,255,${cHash(i) * .8})`; c.fillRect(cHash(i * 7) * w, cHash(i * 9) * h, 1.2, 1.2); }
+                const sc = .8 + cEase(cClamp(k * 2)) * .2; c.save(); c.translate(w / 2, h * .45); c.scale(sc, sc); c.rotate(-.05);
+                const tg = c.createLinearGradient(0, -40, 0, 30); tg.addColorStop(0, '#fff7d6'); tg.addColorStop(.45, '#ffb02e'); tg.addColorStop(.5, '#b45309'); tg.addColorStop(1, '#ff6a00'); c.font = 'italic 900 46px Impact, sans-serif'; c.textAlign = 'center';
+                c.lineWidth = 8; c.strokeStyle = '#3b0d02'; c.strokeText('VOLVER AL', 0, -12); c.strokeText('CHUTURO', 0, 38); c.fillStyle = tg; c.fillText('VOLVER AL', 0, -12); c.fillText('CHUTURO', 0, 38);
+                c.lineWidth = 1.5; c.strokeStyle = '#fff3c4'; c.strokeText('VOLVER AL', 0, -12); c.strokeText('CHUTURO', 0, 38); c.restore();
+                const fx = cLerp(-50, w + 50, cClamp(k * 1.4)); c.save(); c.globalCompositeOperation = 'lighter'; const lf = c.createRadialGradient(fx, h * .4, 0, fx, h * .4, 70); lf.addColorStop(0, 'rgba(255,255,255,.9)'); lf.addColorStop(.2, 'rgba(255,200,120,.4)'); lf.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = lf; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,230,180,.5)'; c.fillRect(0, h * .4 - 1, w, 2); c.restore();
+                for (let i = 0; i < 14; i++) { const sx = (cHash(i * 3) * w + t * 30) % w; c.fillStyle = `rgba(255,${150 + cHash(i) * 100},40,.8)`; c.fillRect(sx, h * .72 + Math.sin(t * 3 + i) * 6, 3, 2); }
+                c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '700 12px sans-serif'; c.textAlign = 'center'; c.fillText('Una película de los Chulis', w / 2, h * .82);
+                cineFade(c, w, h, cClamp((P - 25.3) / .7));
+            }
+            cineGrain(c, w, h, t); c.restore();
+        } };
+
+        // Bucle que dibuja todas las teles prendidas con película
+        function cineLoop() {
+            const cvs = document.querySelectorAll('canvas.cine'); if (!cvs.length) { CINE.raf = 0; return; }
+            const now = performance.now();
+            cvs.forEach(cv => { const f = CINE.films[+cv.dataset.ch]; if (!f) return; const key = cv.dataset.key; if (!CINE.start[key]) CINE.start[key] = now; const t = ((now - CINE.start[key]) / 1000) % f.dur, c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); f.draw(c, cv.width, cv.height, t); });
+            CINE.raf = requestAnimationFrame(cineLoop);
+        }
+        function cineKick() { if (!CINE.raf) CINE.raf = requestAnimationFrame(cineLoop); }
+        // Ver la película en grande
+        function openCine(u) {
+            const ch = (window._tvCh || {})[u] || 1, f = CINE.films[ch]; if (!f) { showToast('Esta película todavía no tiene versión de cine'); return; }
+            let ov = document.getElementById('cineOverlay'); if (!ov) { ov = document.createElement('div'); ov.id = 'cineOverlay'; document.body.appendChild(ov); }
+            ov.innerHTML = `<div class="cine-box"><canvas class="cine" data-ch="${ch}" data-key="big${u}${ch}" width="960" height="540"></canvas><div class="cine-bar"><span>🎬 ${f.name}</span><button onclick="closeCine()">✕ Cerrar</button></div></div>`;
+            ov.classList.add('on'); CINE.start['big' + u + ch] = performance.now() - (((performance.now() - (CINE.start[u + ch] || performance.now())) / 1000) % f.dur) * 1000; cineKick();
+        }
+        // Botón "Ver en grande" mientras haya una tele con película prendida
+        function cineBtnUpdate() {
+            const wrap = document.querySelector('.house-wrap'); if (!wrap) return; let b = wrap.querySelector('.cine-open');
+            const on = houseData().items.find(it => it.r === houseRoom() && houseItem(it.id) && houseItem(it.id).tv && CINE.films[(window._tvCh || {})[it.u]]);
+            if (!on) { if (b) b.remove(); return; }
+            if (!b) { b = document.createElement('button'); b.className = 'cine-open'; wrap.appendChild(b); }
+            b.innerHTML = '🍿 Ver en grande'; b.onclick = () => openCine(on.u);
+        }
+        function closeCine() { const ov = document.getElementById('cineOverlay'); if (ov) { ov.classList.remove('on'); ov.innerHTML = ''; } }
         function tvScreenSVG(it, d) {
             const ch = (window._tvCh || {})[it.u] || 0, r = TV_SCREEN[it.id]; if (!r || !ch) return '';
-            return `<svg x="${it.fl ? -(r[0] + r[2]) : r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="tv-on" pointer-events="none"><g class="tv-scene">${tvScene(ch)}</g>
+            if (CINE.films[ch]) { setTimeout(cineKick, 0); const x = it.fl ? -(r[0] + r[2]) : r[0]; return `<foreignObject x="${x}" y="${r[1]}" width="${r[2]}" height="${r[3]}" pointer-events="none"><canvas xmlns="http://www.w3.org/1999/xhtml" class="cine" data-ch="${ch}" data-key="${it.u}${ch}" width="480" height="270" style="width:100%;height:100%;display:block"></canvas></foreignObject><svg x="${x}" y="${r[1]}" width="${r[2]}" height="${r[3]}" viewBox="0 0 160 90" pointer-events="none"><rect width="160" height="90" fill="url(#tvNoise)" class="tv-static"/><text x="150" y="22" text-anchor="end" font-size="14" font-weight="900" fill="#7CFF6B" font-family="monospace" class="tv-ch">CH ${ch}</text></svg>`; }
+            return `<svg x=""${it.fl ? -(r[0] + r[2]) : r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" class="tv-on" pointer-events="none"><g class="tv-scene">${tvScene(ch)}</g>
                 <rect width="160" height="90" fill="url(#tvNoise)" class="tv-static"/><text x="150" y="22" text-anchor="end" font-size="14" font-weight="900" fill="#7CFF6B" font-family="monospace" class="tv-ch">CH ${ch}</text></svg>`;
         }
         function tvTap(u) {
             window._tvCh = window._tvCh || {}; const ch = ((window._tvCh[u] || 0) + 1) % (TV_CHANNELS + 1); window._tvCh[u] = ch;
             const it = houseData().items.find(x => x.u === u), g = document.querySelector(`.hitem[data-u="${u}"]`); if (!it || !g) return ch;
-            g.innerHTML = houseArt(it); return ch;
+            g.innerHTML = houseArt(it); CINE.start[u + ch] = performance.now(); cineBtnUpdate(); return ch;
         }
         function houseArt(it) { const d = houseItem(it.id); return ['wall', 'floor'].includes(d.lay) ? `<g transform="scale(${it.fl ? -1 : 1},1)">${d.svg(it.c)}</g>${d.tv ? tvScreenSVG(it, d) : ''}` : d.svg(it.c); }
         function houseCritTap() { const hp = window._hpet; if (hp && hp.crit) { hp.crit.tapUntil = performance.now() + 1600; hp.crit.sleepAt = 0; } if (typeof buzz === 'function') buzz(10); }
