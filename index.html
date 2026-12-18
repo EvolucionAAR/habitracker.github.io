@@ -4587,24 +4587,54 @@
             const rec = rows.slice().sort((a, b) => b.best - a.best)[0];
             return { y, m, dim, name: new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long' }), rows, perfect, avg, best, imp, rec, qty: rows.filter(r => isQty(r.h) && r.total) };
         }
-        var wrapSlides = [], wrapIdx = 0, wrapTimer = null, wrapKey = '';
+        // Datos del resumen del año: cada hábito se cuenta desde que existe (no desde el 1 de enero)
+        function yearWrapData(y) {
+            const p2 = n => String(n).padStart(2, '0'), yStart = `${y}-01-01`, now = new Date();
+            const yEnd = y === now.getFullYear() ? localISO(now) : `${y}-12-31`;
+            const keys = h => Object.keys(h.history || {}).concat(Object.keys(h.amounts || {}));
+            const act = (state.habits || []).filter(h => !h.archived && keys(h).some(k => k <= yEnd));
+            if (!act.length || !act.some(h => keys(h).some(k => k >= yStart && k <= yEnd))) return null;
+            const span = (h, from, to) => { const first = keys(h).sort()[0]; const a = first > from ? first : from; const out = []; if (!first || a > to) return out; const d = new Date(a + 'T12:00:00'); while (localISO(d) <= to) { out.push(localISO(d)); d.setDate(d.getDate() + 1); } return out; };
+            const pctOf = (h, days) => { if (!days.length) return null; let c = 0; days.forEach(k => { const st = (h.history || {})[k]; if (st === 'done' || st === 'skip') c++; }); return Math.round(c / days.length * 100); };
+            const rows = act.map(h => {
+                const days = span(h, yStart, yEnd), pct = pctOf(h, days) || 0, prev = pctOf(h, span(h, `${y - 1}-01-01`, `${y - 1}-12-31`));
+                let run = 0, best = 0, done = 0;
+                days.forEach(k => { const st = (h.history || {})[k]; if (st === 'done' || st === 'skip') { run++; best = Math.max(best, run); if (st === 'done') done++; } else run = 0; });
+                return { h, pct, delta: prev === null ? 0 : pct - prev, best, done, total: isQty(h) ? qtySum(h, yStart, yEnd) : 0 };
+            });
+            let perfect = 0; const d = new Date(yStart + 'T12:00:00'); while (localISO(d) <= yEnd) { if (dayPerfect(localISO(d))) perfect++; d.setDate(d.getDate() + 1); }
+            let bestM = -1, bestMPct = -1;
+            for (let m = 0; m < 12; m++) { const mEnd = `${y}-${p2(m + 1)}-${p2(new Date(y, m + 1, 0).getDate())}`; if (`${y}-${p2(m + 1)}-01` > yEnd) break; const hs = act.filter(h => keys(h).some(k => k <= mEnd)); if (!hs.length) continue; const v = Math.round(hs.reduce((a, h) => a + monthProgress(h, y, m), 0) / hs.length); if (v > bestMPct) { bestMPct = v; bestM = m; } }
+            const dim = Math.max(1, Math.round((new Date(yEnd + 'T12:00:00') - new Date(yStart + 'T12:00:00')) / 864e5) + 1);
+            const avg = Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length);
+            return { y, m: null, year: true, dim, name: String(y), rows, perfect, avg, done: rows.reduce((a, r) => a + r.done, 0),
+                best: rows.slice().sort((a, b) => b.pct - a.pct)[0], imp: rows.slice().sort((a, b) => b.delta - a.delta)[0], rec: rows.slice().sort((a, b) => b.best - a.best)[0],
+                bestMonth: bestM >= 0 ? new Date(y, bestM, 1).toLocaleDateString('es-ES', { month: 'long' }) : '', bestMonthPct: bestMPct, qty: rows.filter(r => isQty(r.h) && r.total) };
+        }
+        var wrapSlides = [], wrapIdx = 0, wrapTimer = null, wrapKey = '', wrapNext = null;
+        // m === null: resumen del año completo
         function openWrapped(y, m, auto) {
-            const W = monthWrapData(y, m);
-            if (!W) { if (!auto) showToast('No hay datos de ese mes todavía'); return; }
+            const YR = m === null || m === undefined;
+            const W = YR ? yearWrapData(y) : monthWrapData(y, m);
+            if (!W) { if (!auto) showToast(YR ? 'No hay datos de ese año todavía' : 'No hay datos de ese mes todavía'); return false; }
             const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
             const L = h => escapeHTML(habitLabel(h));
-            wrapKey = `${y}-${String(m + 1).padStart(2, '0')}`;
-            const reward = 20 + Math.round(W.avg / 2);
+            const P = YR ? 'año' : 'mes';
+            wrapKey = YR ? String(y) : `${y}-${String(m + 1).padStart(2, '0')}`;
+            const reward = YR ? 100 + W.avg : 20 + Math.round(W.avg / 2);
             const S = [];
-            S.push({ bg: 'linear-gradient(160deg,#1d2b64,#7b2ff7)', html: `<small>Tu resumen de</small><h1>${cap(W.name)}</h1><h3>${W.y}</h3><p>Mirá cómo te fue este mes 👀</p>` });
-            S.push({ bg: 'linear-gradient(160deg,#0f5257,#1fa37a)', html: `<small>Progreso general</small><div class="wr-big">${W.avg}%</div><p>${W.avg >= 80 ? '¡Un mes enorme! 🔥' : W.avg >= 50 ? 'Buen mes, seguí así 💪' : 'Cada mes es una nueva oportunidad 🌱'}</p><div class="wr-pill">✨ ${W.perfect} ${W.perfect === 1 ? 'día perfecto' : 'días perfectos'}</div>` });
-            S.push({ bg: 'linear-gradient(160deg,#5b2a86,#d1495b)', html: `<small>Tu mejor hábito</small><div class="wr-ico">${escapeHTML(habitIcon(W.best.h) || '⭐')}</div><h2>${L(W.best.h)}</h2><div class="wr-big sm">${W.best.pct}%</div><p>del mes cumplido</p>` });
-            if (W.imp.delta > 0) S.push({ bg: 'linear-gradient(160deg,#7a3e00,#f2a541)', html: `<small>El que más mejoró</small><div class="wr-ico">${escapeHTML(habitIcon(W.imp.h) || '📈')}</div><h2>${L(W.imp.h)}</h2><div class="wr-big sm">▲ ${W.imp.delta}%</div><p>más que el mes anterior</p>` });
-            if (W.rec.best > 1) S.push({ bg: 'linear-gradient(160deg,#8e1b2e,#ff6a1f)', html: `<small>Tu récord del mes</small><div class="wr-ico">🔥</div><h2>${L(W.rec.h)}</h2><div class="wr-big sm">${W.rec.best} días</div><p>seguidos sin cortar</p>` });
+            if (YR) S.push({ bg: 'linear-gradient(160deg,#2b1055,#d4418e)', html: `<small>Tu resumen del año</small><h1>${W.y}</h1><p>Mirá todo lo que lograste este año 🎆</p>` });
+            else S.push({ bg: 'linear-gradient(160deg,#1d2b64,#7b2ff7)', html: `<small>Tu resumen de</small><h1>${cap(W.name)}</h1><h3>${W.y}</h3><p>Mirá cómo te fue este mes 👀</p>` });
+            S.push({ bg: 'linear-gradient(160deg,#0f5257,#1fa37a)', html: `<small>Progreso general</small><div class="wr-big">${W.avg}%</div><p>${W.avg >= 80 ? (YR ? '¡Un año enorme! 🔥' : '¡Un mes enorme! 🔥') : W.avg >= 50 ? (YR ? 'Buen año, seguí así 💪' : 'Buen mes, seguí así 💪') : (YR ? 'Cada año es una nueva oportunidad 🌱' : 'Cada mes es una nueva oportunidad 🌱')}</p><div class="wr-pill">✨ ${W.perfect} ${W.perfect === 1 ? 'día perfecto' : 'días perfectos'}</div>` });
+            if (YR && W.done) S.push({ bg: 'linear-gradient(160deg,#134e5e,#71b280)', html: `<small>En ${W.y} cumpliste</small><div class="wr-big">${fmtNum(W.done)}</div><h2>${W.done === 1 ? 'vez un hábito' : 'veces tus hábitos'}</h2><p>Cada una suma 🌱</p>` });
+            if (YR && W.bestMonth) S.push({ bg: 'linear-gradient(160deg,#3a1c71,#ffaf7b)', html: `<small>Tu mejor mes</small><div class="wr-ico">🌟</div><h2>${cap(W.bestMonth)}</h2><div class="wr-big sm">${W.bestMonthPct}%</div><p>de progreso general</p>` });
+            S.push({ bg: 'linear-gradient(160deg,#5b2a86,#d1495b)', html: `<small>Tu mejor hábito</small><div class="wr-ico">${escapeHTML(habitIcon(W.best.h) || '⭐')}</div><h2>${L(W.best.h)}</h2><div class="wr-big sm">${W.best.pct}%</div><p>del ${P} cumplido</p>` });
+            if (W.imp.delta > 0) S.push({ bg: 'linear-gradient(160deg,#7a3e00,#f2a541)', html: `<small>El que más mejoró</small><div class="wr-ico">${escapeHTML(habitIcon(W.imp.h) || '📈')}</div><h2>${L(W.imp.h)}</h2><div class="wr-big sm">▲ ${W.imp.delta}%</div><p>más que el ${P} anterior</p>` });
+            if (W.rec.best > 1) S.push({ bg: 'linear-gradient(160deg,#8e1b2e,#ff6a1f)', html: `<small>Tu récord del ${P}</small><div class="wr-ico">🔥</div><h2>${L(W.rec.h)}</h2><div class="wr-big sm">${W.rec.best} días</div><p>seguidos sin cortar</p>` });
             W.qty.forEach(r => S.push({ bg: 'linear-gradient(160deg,#22577a,#38a3a5)', html: `<small>En ${W.name} hiciste</small><div class="wr-big">${fmtNum(r.total)}</div><h2>${escapeHTML(r.h.unit || habitLabel(r.h))}</h2><p>${L(r.h)} · ${fmtNum(Math.round(r.total / W.dim))} por día en promedio</p>` }));
             S.push({ bg: 'linear-gradient(160deg,#141e46,#3a4a8c)', html: `<small>Todos tus hábitos</small><div class="wr-list">${W.rows.sort((a, b) => b.pct - a.pct).map(r => `<div><span>${escapeHTML(habitIcon(r.h) || '•')} ${L(r.h)}</span><i><b style="width:${r.pct}%"></b></i><em>${r.pct}%</em></div>`).join('')}</div>` });
             const seen = ((state.settings.wrapSeen || {})[wrapKey]);
-            S.push({ bg: 'linear-gradient(160deg,#1d2b64,#30d158)', html: `<div class="wr-ico">🏆</div><h2>¡A por el próximo mes!</h2>${seen ? '<p>Seguí sumando días 💪</p>' : `<div class="wr-pill">+🪙 ${reward} monedas por tu resumen</div>`}<button class="wr-close-btn" onclick="closeWrapped()">Cerrar</button>` });
+            S.push({ bg: 'linear-gradient(160deg,#1d2b64,#30d158)', html: `<div class="wr-ico">🏆</div><h2>¡A por el próximo ${P}!</h2>${seen ? '<p>Seguí sumando días 💪</p>' : `<div class="wr-pill">+🪙 ${reward} monedas por tu resumen</div>`}<button class="wr-close-btn" onclick="closeWrapped()">Cerrar</button>` });
             if (!seen) { state.settings.wrapSeen = state.settings.wrapSeen || {}; state.settings.wrapSeen[wrapKey] = true; awardCoins(reward); }
             wrapSlides = S; wrapIdx = 0;
             let ov = document.getElementById('wrapOv');
@@ -4612,6 +4642,7 @@
             ov.innerHTML = `<div class="wr-card"><div class="wr-bars">${S.map(() => '<i><b></b></i>').join('')}</div><button class="wr-x" onclick="closeWrapped()" aria-label="Cerrar">✕</button><div class="wr-body"></div>
                 <div class="wr-tap l" onclick="wrapGo(-1)"></div><div class="wr-tap r" onclick="wrapGo(1)"></div></div>`;
             ov.classList.add('on'); wrapShow();
+            return true;
         }
         function wrapShow() {
             const ov = document.getElementById('wrapOv'); if (!ov) return;
@@ -4623,14 +4654,17 @@
             if (wrapIdx < wrapSlides.length - 1) wrapTimer = setTimeout(() => wrapGo(1), 5500);
         }
         function wrapGo(d) { const n = wrapIdx + d; if (n < 0 || n >= wrapSlides.length) return; wrapIdx = n; wrapShow(); }
-        function closeWrapped() { clearTimeout(wrapTimer); const ov = document.getElementById('wrapOv'); if (ov) ov.classList.remove('on'); }
-        // Al entrar en un mes nuevo, se muestra el resumen del mes anterior (una sola vez)
+        function closeWrapped() { clearTimeout(wrapTimer); const ov = document.getElementById('wrapOv'); if (ov) ov.classList.remove('on'); const f = wrapNext; wrapNext = null; if (f) setTimeout(f, 400); }
+        // Al entrar en un mes nuevo, se muestra el resumen del mes anterior (una sola vez).
+        // En enero sale primero el resumen del año que terminó y, al cerrarlo, el de diciembre.
         function maybeShowWrapped() {
             const now = new Date(), m = now.getMonth() ? now.getMonth() - 1 : 11, y = now.getMonth() ? now.getFullYear() : now.getFullYear() - 1;
-            const key = `${y}-${String(m + 1).padStart(2, '0')}`;
-            if ((state.settings.wrapSeen || {})[key]) return;
-            if (!monthWrapData(y, m)) return;
-            openWrapped(y, m, true);
+            const key = `${y}-${String(m + 1).padStart(2, '0')}`, seen = state.settings.wrapSeen || {};
+            const monthPending = !seen[key] && !!monthWrapData(y, m);
+            if (now.getMonth() === 0 && !seen[String(y)] && yearWrapData(y)) {
+                if (openWrapped(y, null, true)) { if (monthPending) wrapNext = () => openWrapped(y, m, true); return; }
+            }
+            if (monthPending) openWrapped(y, m, true);
         }
 
         // ======== Skins del cartel LED y de las tarjetas (se compran con monedas) ========
@@ -6374,7 +6408,7 @@
                         </div>
                     </div>
 
-                    ${(() => { const n = new Date(), mm = n.getMonth() ? n.getMonth() - 1 : 11, yy = n.getMonth() ? n.getFullYear() : n.getFullYear() - 1; return `<div class="wr-launch"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 Resumen de ${n.toLocaleDateString('es-ES', { month: 'long' })} (hasta hoy)</button><button onclick="openWrapped(${yy}, ${mm})">🎁 Resumen de ${new Date(yy, mm, 1).toLocaleDateString('es-ES', { month: 'long' })}</button></div>`; })()}
+                    ${(() => { const n = new Date(), mm = n.getMonth() ? n.getMonth() - 1 : 11, yy = n.getMonth() ? n.getFullYear() : n.getFullYear() - 1; return `<div class="wr-launch"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 Resumen de ${n.toLocaleDateString('es-ES', { month: 'long' })} (hasta hoy)</button><button onclick="openWrapped(${yy}, ${mm})">🎁 Resumen de ${new Date(yy, mm, 1).toLocaleDateString('es-ES', { month: 'long' })}</button><button onclick="openWrapped(${progresoViewYear}, null)">🎆 Resumen de ${progresoViewYear}${progresoViewYear === n.getFullYear() ? ' (hasta hoy)' : ''}</button></div>`; })()}
                     <div class="flex justify-between items-center mb-6">
                         <h2 class="font-bold" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mi Progreso</h2>
                     </div>
