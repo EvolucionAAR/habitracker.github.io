@@ -1052,6 +1052,9 @@
         .hd-label { font-size: 0.72rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
         .hd-today { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
         .hd-today button { padding: 11px 4px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.85rem; }
+        /* Cumplido siempre en verde y Fallé siempre en rojo (más fuerte cuando está elegido) */
+        .hd-today button[onclick*="'done'"], .hd-qtystate button[onclick*="'done'"] { color: var(--success); border-color: color-mix(in srgb, var(--success) 55%, transparent); background: color-mix(in srgb, var(--success) 12%, var(--bg-body)); }
+        .hd-today button[onclick*="'fail'"], .hd-qtystate button[onclick*="'fail'"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); background: color-mix(in srgb, var(--danger) 12%, var(--bg-body)); }
         .hd-today button.on.done { background: var(--success); border-color: var(--success); color: #fff; }
         .hd-today button.on.fail { background: var(--danger); border-color: var(--danger); color: #fff; }
         .hd-today button.on.skip { background: var(--text-muted); border-color: var(--text-muted); color: var(--bg-body); }
@@ -3537,7 +3540,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-18h';
+        var APP_VERSION = '2026-12-19a';
         (function () {
             let busy = false;
             const check = () => {
