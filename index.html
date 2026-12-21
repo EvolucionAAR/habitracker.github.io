@@ -2258,6 +2258,42 @@
             return out;
         }
 
+        // Cada día de cada hábito guarda CUÁNDO lo cambiaste (h.hts). Así, al juntar PC y celular,
+        // se combinan día por día y gana el último cambio de ese día (nunca se pierde una marca hecha en otro dispositivo).
+        var histSnap = histSnap || {};
+        function stampHistory(stamp) {
+            const now = Date.now(), next = {};
+            (state.habits || []).forEach(h => {
+                const id = String(h.id), H = h.history || {}, A = h.amounts || {}, old = histSnap[id];
+                if (old && stamp) {
+                    const keys = new Set([...Object.keys(H), ...Object.keys(A), ...Object.keys(old.h), ...Object.keys(old.a)]);
+                    keys.forEach(k => { if (H[k] !== old.h[k] || A[k] !== old.a[k]) { if (!h.hts) h.hts = {}; h.hts[k] = now; } });
+                }
+                next[id] = { h: Object.assign({}, H), a: Object.assign({}, A) };
+            });
+            histSnap = next;
+        }
+        function mergeHabitDays(a, b, aIsNewer) {
+            const newer = aIsNewer ? a : b, older = aIsNewer ? b : a;
+            const out = Object.assign({}, older, newer), H = {}, A = {}, T = {};
+            const ah = a.history || {}, bh = b.history || {}, aa = a.amounts || {}, ba = b.amounts || {}, at = a.hts || {}, bt = b.hts || {};
+            const keys = new Set([...Object.keys(ah), ...Object.keys(bh), ...Object.keys(aa), ...Object.keys(ba), ...Object.keys(at), ...Object.keys(bt)]);
+            keys.forEach(k => {
+                const ta = at[k] || 0, tb = bt[k] || 0; let src;
+                if (ta !== tb) src = ta > tb ? 'a' : 'b';
+                else { const ha = ah[k] != null || aa[k] != null, hb = bh[k] != null || ba[k] != null; src = ha && !hb ? 'a' : hb && !ha ? 'b' : (aIsNewer ? 'a' : 'b'); }
+                const sh = src === 'a' ? ah : bh, sa = src === 'a' ? aa : ba;
+                if (sh[k] != null) H[k] = sh[k]; if (sa[k] != null) A[k] = sa[k]; if (ta || tb) T[k] = Math.max(ta, tb);
+            });
+            out.history = H; if (a.amounts || b.amounts) out.amounts = A; if (Object.keys(T).length) out.hts = T;
+            return out;
+        }
+        function mergeHabits(local, cloud, localIsNewer, deleted) {
+            const list = mergeList(local, cloud, localIsNewer, deleted);
+            const L = new Map((local || []).filter(Boolean).map(h => [String(h.id), h])), C = new Map((cloud || []).filter(Boolean).map(h => [String(h.id), h]));
+            return list.map(h => { const k = String(h.id), a = L.get(k), b = C.get(k); return a && b ? mergeHabitDays(a, b, localIsNewer) : h; });
+        }
+
         // Une los datos del dispositivo y de la nube sin perder nada.
         function mergeStates(local, cloud) {
             if (!cloud) return local;
@@ -2268,7 +2304,7 @@
             const newer = localIsNewer ? local : cloud;
             const older = localIsNewer ? cloud : local;
             const merged = Object.assign({}, older, newer);
-            merged.habits = mergeList(local.habits, cloud.habits, localIsNewer, deleted);
+            merged.habits = mergeHabits(local.habits, cloud.habits, localIsNewer, deleted);
             merged.categories = mergeList(local.categories, cloud.categories, localIsNewer, deleted);
             merged.metas = mergeList(local.metas, cloud.metas, localIsNewer, deleted);
             merged.pagosServices = mergeList(local.pagosServices, cloud.pagosServices, localIsNewer, deleted);
@@ -2348,6 +2384,7 @@
             const keepView = state.viewDate || new Date();
             normalizeState(obj);
             state.viewDate = keepView;
+            try { stampHistory(false); } catch (e) { }
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
             renderAll();
         }
@@ -2611,6 +2648,7 @@
             if (!Array.isArray(s.deletedIds)) s.deletedIds = [];
             s.viewDate = new Date();
             state = s;
+            try { stampHistory(false); } catch (e) { }
             loadedKey = getStorageKey();
         }
 
@@ -2718,6 +2756,7 @@
         // auto = cambio que hizo la app sola (no vos): se guarda, pero no cuenta como "último movimiento", así no pisa lo que hiciste en otro dispositivo
         function saveData(auto) {
             if (auto !== true) state._ts = Date.now();
+            try { stampHistory(auto !== true); } catch (e) { }
             try { markFeedbackCheck(); } catch (e) {}
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
             try { widgetPushSoon(); } catch (e) { }
@@ -3455,6 +3494,12 @@
         }
         function hdSetFactCat(k) { const h = state.habits.find(x => x.id === hdId); if (!h) return; h.factCat = k; saveData(); renderHabitDetail(); }
 
+        // Al volver a la app (por ejemplo después de usar la PC), trae lo último de la nube por si la conexión se había dormido
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden || !currentUser || !db || !cloudReady) return;
+            db.collection('users').doc(currentUser.uid).get({ source: 'server' }).then(d => { try { handleCloudSnapshot(d); } catch (e) { } }).catch(() => { });
+        });
+
         // ======== 📱 Widget de Android (pantalla de inicio) ========
         // La app sube una copia mínima de los hábitos de hoy (nombre, ícono, si está hecho) a un lugar con una llave secreta.
         // El widget del celular lee solo esa copia con su llave. Al tocar un hábito abre la app con ?mark=… y se marca.
@@ -3540,7 +3585,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-19a';
+        var APP_VERSION = '2026-12-21a';
         (function () {
             let busy = false;
             const check = () => {
