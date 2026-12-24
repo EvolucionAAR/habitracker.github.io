@@ -1398,6 +1398,29 @@
         .aw-btn { padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; }
         .aw-ok { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; color: var(--success); } .aw-ok button { font-size: 0.78rem; color: #ef4444; font-weight: 700; }
         .aw-warn { font-size: 0.82rem; color: #f59e0b; font-weight: 700; text-align: center; }
+        .hd-timer { margin-top: 4px; margin-bottom: 14px; padding: 12px 14px; border-radius: 16px; background: var(--bg-body); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 9px; }
+        .hd-timer .hd-label { margin: 0; } .hd-timer.run { border-color: var(--primary); }
+        .ht-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .ht-time { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--text-main); line-height: 1; }
+        .ht-btns { display: flex; gap: 6px; } .ht-btns button { height: 38px; min-width: 38px; padding: 0 12px; border-radius: 12px; background: var(--bg-surface-hover); color: var(--text-main); font-weight: 800; font-size: 0.85rem; }
+        .ht-btns .ht-play { background: var(--primary); color: #fff; } .ht-btns button:disabled { opacity: .4; }
+        .ht-bar { height: 6px; border-radius: 6px; background: var(--bg-surface-hover); overflow: hidden; } .ht-bar i { display: block; height: 100%; background: var(--primary); border-radius: 6px; transition: width .5s linear; }
+        .ht-mins { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .ht-mins button { height: 32px; border-radius: 10px; background: var(--bg-surface-hover); color: var(--text-main); font-weight: 700; font-size: 0.8rem; border: 1px solid transparent; }
+        .ht-mins button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 22%, transparent); }
+        .ht-fine { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 6px; } .ht-fine button { height: 32px; border-radius: 10px; background: var(--bg-surface-hover); color: var(--text-main); font-weight: 800; font-size: 1rem; } .ht-fine span { text-align: center; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); }
+        .ht-auto { font-size: 0.82rem; } .ht-note { font-size: 0.78rem; color: var(--text-muted); }
+        #timerPill { position: fixed; left: 14px; bottom: 14px; z-index: 9350; background: #1e293b; color: #fff; font-weight: 800; font-size: 0.85rem; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--primary); box-shadow: 0 6px 18px rgba(0,0,0,.4); font-variant-numeric: tabular-nums; }
+        .zen-pin.off { opacity: .55; text-decoration: line-through; }
+        .xmas-l { animation: xmasBlink 1.6s ease-in-out infinite; } @keyframes xmasBlink { 50% { opacity: .25; } }
+        .ssn-fall { animation: ssnFall var(--rd, 8s) linear infinite; animation-delay: var(--rdl, 0s); }
+        @keyframes ssnFall { 0% { transform: translate(0, 0); } 25% { transform: translate(var(--sw), calc(var(--rh) * .25)); } 50% { transform: translate(0, calc(var(--rh) * .5)); } 75% { transform: translate(var(--sw), calc(var(--rh) * .75)); } 100% { transform: translate(0, var(--rh)); } }
+        .ssn-spin { animation: ssnSpin 2.4s linear infinite; transform-box: fill-box; transform-origin: center; } @keyframes ssnSpin { to { transform: rotate(360deg); } }
+        .visitor.arrive .vis-move { animation: visIn 4.5s ease-out both; } @keyframes visIn { from { transform: translateX(var(--vx)); } to { transform: translateX(0); } }
+        .visitor.arrive .cr-leg.a { animation: crLegA .36s ease-in-out 12; } .visitor.arrive .cr-leg.b { animation: crLegB .36s ease-in-out 12; }
+        .visitor .vis-body { animation: visBreath 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes visBreath { 50% { transform: scaleY(1.04); } }
+        .visitor.arrive .vis-gift.late { animation: giftPop .5s 4.4s both; } @keyframes giftPop { from { transform: translate(44px, 0) scale(0); } 70% { transform: translate(44px, 0) scale(1.2); } to { transform: translate(44px, 0) scale(1); } }
+        .vis-gift { animation: giftBob 1.8s ease-in-out infinite; } @keyframes giftBob { 50% { transform: translate(44px, -3px); } }
+        .vis-heart { animation: giftBob2 1.8s ease-in-out infinite; } @keyframes giftBob2 { 50% { transform: translateY(-4px); } }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -3206,6 +3229,7 @@
                     <button class="${st === 'fail' ? 'on fail' : ''}" onclick="hdSetToday('fail', event)">✗ Fallé</button>
                     <button class="${st === 'skip' ? 'on skip' : ''}" onclick="hdSetToday('skip', event)">– Saltear</button>
                 </div>`}
+                ${hdTimerHTML(h)}
                 </div><div class="hd-right">
                 <div class="hd-calbox"><div class="hd-monthbar">
                     <button onclick="hdMonthMove(-1)" aria-label="Mes anterior">‹</button>
@@ -3276,7 +3300,7 @@
             if (v >= goal) {
                 h.history[iso] = 'done';
                 if (prev !== 'done') {
-                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) { checkStreakMilestone(h); routineNext(h); }
+                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) { checkStreakMilestone(h); routineNext(h); visitCheckAfterMark(); }
                     if (!h.rewarded) h.rewarded = {};
                     if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
                 }
@@ -3557,6 +3581,64 @@
         }
         setTimeout(() => { if (!currentUser) try { widgetLinkCheck(); } catch (e) { } }, 4000);
         setInterval(() => { try { if (state.settings.widgetKey && widgetSnapshot().d !== (JSON.parse(widgetPush._last || '{}').d)) widgetPushSoon(); } catch (e) { } }, 60000);
+
+        // ======== ⏱️ Temporizador dentro de cada hábito: elegís los minutos, lo iniciás y al terminar se marca solo ========
+        var TIMER_MINS = [5, 10, 15, 20, 30, 45, 60];
+        function htTimerGet() { try { return JSON.parse(localStorage.getItem('htTimer') || 'null'); } catch (e) { return null; } }
+        function htTimerSet(t) { try { t ? localStorage.setItem('htTimer', JSON.stringify(t)) : localStorage.removeItem('htTimer'); } catch (e) { } }
+        function htTimerLeft(t) { return Math.max(0, t.paused ? t.left : Math.round((t.end - Date.now()) / 1000)); }
+        function fmtClock(sec) { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+        function hdTimerHTML(h) {
+            const T = htTimerGet(), mine = T && String(T.id) === String(h.id), other = T && !mine;
+            const min = Math.max(1, Math.min(240, +h.timerMin || 20)), left = mine ? htTimerLeft(T) : min * 60, total = mine ? T.total : min * 60;
+            const pct = Math.round((1 - left / total) * 100), auto = h.timerAuto !== false;
+            return `<div class="hd-timer ${mine ? 'run' : ''}" id="hdTimer" data-hid="${h.id}">
+                <div class="hd-label">⏱️ Temporizador</div>
+                <div class="ht-main"><span class="ht-time" id="hdTimerTime">${fmtClock(left)}</span>
+                    <div class="ht-btns">${mine ? `<button class="ht-play" onclick="htTimerToggle()">${T.paused ? '▶ Seguir' : '⏸ Pausa'}</button><button onclick="htTimerStop()" title="Cancelar">↺</button>`
+                        : `<button class="ht-play" onclick="htTimerStart('${h.id}')" ${other ? 'disabled title="Ya hay otro temporizador andando"' : ''}>▶ Iniciar</button>`}</div></div>
+                <div class="ht-bar"><i id="hdTimerBar" style="width:${pct}%"></i></div>
+                ${mine ? '' : `<div class="ht-mins">${TIMER_MINS.map(m => `<button class="${m === min ? 'on' : ''}" onclick="htSetMin(${m})">${m}′</button>`).join('')}</div>
+                <div class="ht-fine"><button onclick="htSetMin(${min - 1})" aria-label="Un minuto menos">−</button><span>${min} min</span><button onclick="htSetMin(${min + 1})" aria-label="Un minuto más">+</button></div>
+                <div class="fb-row ht-auto"><span>Marcar como cumplido al terminar</span><div class="switch-toggle ${auto ? 'active' : ''}" onclick="htSetAuto(${!auto})"></div></div>`}
+                ${other ? `<div class="ht-note">Hay un temporizador andando en otro hábito.</div>` : ''}
+            </div>`;
+        }
+        function htRefresh() { const el = document.getElementById('hdTimer'); if (!el) return; const h = state.habits.find(x => String(x.id) === el.dataset.hid); if (h) el.outerHTML = hdTimerHTML(h); }
+        function htSetMin(m) { const h = state.habits.find(x => x.id === hdId); if (!h) return; h.timerMin = Math.max(1, Math.min(240, m)); saveData(); htRefresh(); }
+        function htSetAuto(v) { const h = state.habits.find(x => x.id === hdId); if (!h) return; h.timerAuto = v; saveData(); htRefresh(); }
+        function htTimerStart(id) {
+            const h = state.habits.find(x => String(x.id) === String(id)); if (!h) return;
+            const sec = Math.max(1, +h.timerMin || 20) * 60; htTimerSet({ id: String(h.id), end: Date.now() + sec * 1000, total: sec, paused: false, left: sec });
+            try { const c = _audioCtx || (_audioCtx = new (window.AudioContext || window.webkitAudioContext)()); if (c.state === 'suspended') c.resume(); } catch (e) { }
+            htRefresh(); htTick();
+        }
+        function htTimerToggle() { const T = htTimerGet(); if (!T) return; if (T.paused) { T.end = Date.now() + T.left * 1000; T.paused = false; } else { T.left = htTimerLeft(T); T.paused = true; } htTimerSet(T); htRefresh(); htTick(); }
+        function htTimerStop() { htTimerSet(null); htRefresh(); htTick(); }
+        function htBeep() { try { const c = _audioCtx || (_audioCtx = new (window.AudioContext || window.webkitAudioContext)()); if (c.state === 'suspended') c.resume(); [0, .35, .7].forEach(d => { const o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, c.currentTime + d); g.gain.exponentialRampToValueAtTime(0.12, c.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d + .28); o.start(c.currentTime + d); o.stop(c.currentTime + d + .3); }); } catch (e) { } }
+        function htTick() {
+            const T = htTimerGet(); let pill = document.getElementById('timerPill');
+            if (!T) { if (pill) pill.remove(); return; }
+            const left = htTimerLeft(T), h = state.habits.find(x => String(x.id) === String(T.id));
+            if (!h) { htTimerSet(null); if (pill) pill.remove(); return; }
+            const tt = document.getElementById('hdTimerTime'), bar = document.getElementById('hdTimerBar'), here0 = document.getElementById('hdTimer'), here = here0 && here0.offsetParent !== null && here0.getBoundingClientRect().width > 0 ? here0 : null;
+            if (here && here.dataset.hid === String(T.id)) { if (tt) tt.textContent = fmtClock(left); if (bar) bar.style.width = Math.round((1 - left / T.total) * 100) + '%'; }
+            const showPill = !(here && here.dataset.hid === String(T.id));
+            if (showPill) { if (!pill) { pill = document.createElement('button'); pill.id = 'timerPill'; document.body.appendChild(pill); } pill.onclick = () => openHabitDetail(h.id); pill.textContent = `⏱️ ${habitIcon(h)} ${fmtClock(left)}${T.paused ? ' · en pausa' : ''}`; }
+            else if (pill) pill.remove();
+            if (!T.paused && left <= 0) {
+                htTimerSet(null); if (pill) pill.remove(); htBeep(); if (typeof buzz === 'function') buzz([200, 100, 200]);
+                const t = localISO(new Date());
+                if (h.timerAuto !== false) {
+                    if (isQty(h)) qtySet(h, t, Math.max(qtyGet(h, t), Math.max(1, +h.goal || 1)));
+                    else for (let i = 0; i < 4 && (h.history || {})[t] !== 'done'; i++) toggleDay(h.id, t);
+                    showToast(`⏱️ ¡Tiempo cumplido! ${habitIcon(h)} ${habitLabel(h)} marcado como hecho`);
+                } else showToast(`⏱️ ¡Terminó el temporizador de ${habitIcon(h)} ${habitLabel(h)}!`);
+                triggerConfetti();
+                if (document.getElementById('hdTimer') && typeof renderHabitDetail === 'function' && hdId === h.id) renderHabitDetail(); else htRefresh();
+            }
+        }
+        setInterval(htTick, 500);
         var hdMotivList = [], hdMotivIdx = 0;
         function hdMotivHTML(h) {
             const t = hdMotivation(h); if (!t) return '';
@@ -3585,7 +3667,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-24a';
+        var APP_VERSION = '2026-12-24b';
         (function () {
             let busy = false;
             const check = () => {
@@ -3993,7 +4075,7 @@
                 const curr = h.history[iso]; const nextState = getNext(curr);
                 if(nextState) h.history[iso] = nextState; else delete h.history[iso];
                 if(nextState === 'done') {
-                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) { checkStreakMilestone(h); routineNext(h); }
+                    playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) { checkStreakMilestone(h); routineNext(h); visitCheckAfterMark(); }
                     // Premio una sola vez por hábito y día (antes se podía repetir tocando varias veces)
                     if (!h.rewarded) h.rewarded = {};
                     if (!h.rewarded[iso]) { h.rewarded[iso] = 1; awardXP(10); awardCoins(5); petCare(h); }
@@ -9163,6 +9245,110 @@
             ids.forEach(id => { const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); html = html.replace(new RegExp('(id="|#)' + esc + '(?=["\\)])', 'g'), '$1' + id + '_sf'); });
             return html.replace('<svg', '<svg aria-hidden="true"').replace(/class="zen-svg/, 'class="zen-svg sky-fade');
         }
+
+        // ======== 🍂 Estaciones del año y fechas especiales en el jardín ========
+        function seasonInfo() {
+            const now = new Date(), m = now.getMonth(), d = now.getDate();
+            let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
+            const south = /^(America\/(Argentina|Buenos_Aires|Cordoba|Mendoza|Montevideo|Santiago|Sao_Paulo|Asuncion|La_Paz|Lima|Punta_Arenas)|Australia|Pacific\/Auckland|Africa\/(Johannesburg|Maputo|Harare))/.test(tz);
+            const mm = south ? (m + 6) % 12 : m;
+            const k = mm === 11 || mm <= 1 ? 'invierno' : mm <= 4 ? 'primavera' : mm <= 7 ? 'verano' : 'otono';
+            const ev = (m === 11 && d >= 8) || (m === 0 && d <= 6) ? 'navidad' : (m === 9 && d >= 24) || (m === 10 && d <= 2) ? 'halloween' : '';
+            return { k, ev, name: { invierno: '❄️ Invierno', primavera: '🌸 Primavera', verano: '☀️ Verano', otono: '🍂 Otoño' }[k], evName: { navidad: '🎄 Navidad', halloween: '🎃 Halloween' }[ev] || '' };
+        }
+        function seasonOn() { return state.settings.seasonOff !== true; }
+        function toggleSeason() { state.settings.seasonOff = seasonOn(); saveData(); showToast(seasonOn() ? '🍂 Decoración de temporada activada' : 'Decoración de temporada desactivada'); renderJardin(); }
+        // Cosas en el piso según la estación (flores, hojas secas, escarcha)
+        function seasonGround(W, H, gt, zone, night) {
+            if (!seasonOn()) return ''; const S = seasonInfo(), r = rng(400 + zone), Y = fy => gt + 20 + fy * (H - gt - 40); let o = '';
+            if (S.k === 'primavera') for (let i = 0; i < 26; i++) { const x = r() * W, y = Y(0.05 + r() * 0.95), c = ['#ff8fc8', '#ffd43b', '#ffffff', '#b197fc', '#ff922b'][i % 5], sc = 1.1 + r() * 0.7;
+                o += `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${sc.toFixed(2)})"><path d="M0,0 v-9" stroke="#4e8a42" stroke-width="1.6"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-13" rx="2.6" ry="4" fill="${c}" transform="rotate(${a} 0 -9)"/>`).join('')}<circle cx="0" cy="-9" r="2" fill="${c === '#ffd43b' ? '#e67700' : '#ffd43b'}"/></g>`; }
+            if (S.k === 'otono') for (let i = 0; i < 14; i++) { const x = r() * W, y = Y(0.05 + r() * 0.95); let lv = '';
+                for (let j = 0; j < 9; j++) lv += `<ellipse cx="${((r() - 0.5) * 30).toFixed(1)}" cy="${(-(r() * 7)).toFixed(1)}" rx="5" ry="2.6" fill="${['#e8590c', '#f08c00', '#c92a2a', '#fab005', '#a0522d'][Math.floor(r() * 5)]}" transform="rotate(${(r() * 180).toFixed(0)} 0 0)"/>`;
+                o += `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})" opacity="${night ? .7 : .95}">${lv}</g>`; }
+            if (S.k === 'invierno') { o += `<path d="M0,${gt - 6} Q${W * 0.3},${gt - 14} ${W * 0.6},${gt - 6} T${W},${gt - 8} L${W},${gt + 6} L0,${gt + 6} Z" fill="#ffffff" opacity=".75"/>`;
+                for (let i = 0; i < 16; i++) o += `<ellipse cx="${(r() * W).toFixed(0)}" cy="${Y(r()).toFixed(0)}" rx="${(20 + r() * 40).toFixed(0)}" ry="${(4 + r() * 6).toFixed(0)}" fill="#ffffff" opacity="${(0.35 + r() * 0.3).toFixed(2)}"/>`; }
+            if (S.k === 'verano') [0.03, 0.08, 0.92, 0.97].forEach((fx, i) => { const x = W * fx, y = Y(0.02 + (i % 2) * 0.04), h = 50 + (i % 2) * 14;
+                o += `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})"><path d="M0,0 q-2,${-h / 2} 0,${-h}" stroke="#4e8a42" stroke-width="3" fill="none"/><ellipse cx="-6" cy="${-h * 0.45}" rx="7" ry="3.5" fill="#5c9a3e" transform="rotate(-30 -6 ${-h * 0.45})"/>${Array.from({ length: 12 }, (_, k) => `<ellipse cx="0" cy="${-h - 10}" rx="3.2" ry="7" fill="#ffd43b" transform="rotate(${k * 30} 0 ${-h})"/>`).join('')}<circle cx="0" cy="${-h}" r="6.5" fill="#7a4a1e"/></g>`; });
+            return o;
+        }
+        // Objetos de fechas especiales (se ordenan con el resto por profundidad)
+        function seasonObjs(W, H, gt, night) {
+            if (!seasonOn()) return []; const S = seasonInfo(), Y = fy => gt + 20 + fy * (H - gt - 40), out = [];
+            if (S.ev === 'navidad') { const fy = 0.26, x = W * 0.8, y = Y(fy), cols = ['#ff6b6b', '#ffd43b', '#4dabf7', '#ffffff', '#ff922b']; (window._gObs || []).push({ x, y, rx: 44, ry: 12 });
+                let lights = ''; [[-26, -40], [18, -52], [-14, -72], [12, -88], [-6, -104], [22, -32], [-30, -26], [6, -64]].forEach(([lx, ly], i) => lights += `<circle class="xmas-l" cx="${lx}" cy="${ly}" r="3.4" fill="${cols[i % 5]}" style="animation-delay:${(i * 0.3).toFixed(1)}s"/>`);
+                out.push({ y: fy, html: `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(1.15)"><ellipse cx="0" cy="2" rx="38" ry="7" fill="rgba(0,0,0,.2)"/><rect x="-6" y="-14" width="12" height="16" fill="#7a4a1e"/>
+                    <path d="M-40,-14 L0,-56 L40,-14 Z" fill="#2f8f46"/><path d="M-32,-46 L0,-84 L32,-46 Z" fill="#37a24f"/><path d="M-24,-76 L0,-110 L24,-76 Z" fill="#40b45a"/>
+                    <path d="M-34,-24 Q0,-12 30,-36 M-26,-58 Q0,-48 24,-66 M-16,-88 Q0,-82 14,-94" stroke="#ffd43b" stroke-width="2" fill="none"/>${lights}
+                    <path d="M0,-124 l4,9 l10,1 l-8,6 l3,10 l-9,-6 l-9,6 l3,-10 l-8,-6 l10,-1 Z" fill="#ffd43b"/>
+                    <rect x="22" y="-10" width="16" height="12" rx="2" fill="#e03131"/><rect x="28" y="-10" width="4" height="12" fill="#ffd43b"/><rect x="-40" y="-8" width="14" height="10" rx="2" fill="#4dabf7"/><rect x="-35" y="-8" width="4" height="10" fill="#fff"/></g>` }); }
+            if (S.ev === 'halloween') [[0.1, 0.35, 1.1], [0.88, 0.55, 1.3], [0.16, 0.42, 0.8]].forEach(([fx, fy, sc]) => (window._gObs || []).push({ x: W * fx, y: Y(fy), rx: 22 * sc, ry: 7 * sc }) && out.push({ y: fy, html: `<g transform="translate(${(W * fx).toFixed(0)},${Y(fy).toFixed(0)}) scale(${sc})"><ellipse cx="0" cy="2" rx="22" ry="5" fill="rgba(0,0,0,.2)"/>
+                <ellipse cx="-10" cy="-14" rx="11" ry="15" fill="#e8590c"/><ellipse cx="10" cy="-14" rx="11" ry="15" fill="#e8590c"/><ellipse cx="0" cy="-14" rx="12" ry="16" fill="#fd7e14"/><path d="M0,-29 q2,-7 6,-9" stroke="#2b8a3e" stroke-width="3" fill="none"/>
+                <path d="M-9,-19 l4,-5 l4,5 Z M1,-19 l4,-5 l4,5 Z M-10,-9 q10,8 20,0 l-3,3 l-3,-3 l-4,3 l-4,-3 l-3,3 Z" fill="${night ? '#ffe066' : '#5c2b00'}"/>${night ? '<circle cx="0" cy="-14" r="18" fill="rgba(255,200,60,.18)"/>' : ''}</g>` }));
+            return out;
+        }
+        // Cosas que caen o vuelan (hojas, pétalos, nieve, murciélagos)
+        function seasonSky(W, H, gt, night, wx) {
+            if (!seasonOn()) return ''; const S = seasonInfo(), r = rng(77); let o = '';
+            const fall = (n, mk) => { for (let i = 0; i < n; i++) o += `<g class="ssn-fall" style="--rd:${(6 + r() * 6).toFixed(1)}s; --rdl:${(-r() * 10).toFixed(1)}s; --rh:${H + 30}px; --sw:${(20 + r() * 40).toFixed(0)}px"><g transform="translate(${(r() * W).toFixed(0)},-15)">${mk(i)}</g></g>`; };
+            if (S.k === 'otono' && !wx.rain) fall(16, i => `<ellipse class="ssn-spin" rx="6" ry="3" fill="${['#e8590c', '#f08c00', '#c92a2a', '#fab005'][i % 4]}"/>`);
+            if (S.k === 'primavera' && !wx.rain) fall(18, i => `<ellipse class="ssn-spin" rx="3.4" ry="2.2" fill="${i % 3 ? '#ffc9de' : '#ffffff'}"/>`);
+            if (S.k === 'invierno' && !wx.rain && !wx.snow) fall(40, () => `<circle r="${(1.5 + r() * 2).toFixed(1)}" fill="#fff" opacity=".9"/>`);
+            if (S.ev === 'halloween' && night) for (let i = 0; i < 4; i++) o += `<g class="bird" style="--by:${60 + i * 30}px; --bd:${14 + i * 5}s; --bdl:${-i * 4}s"><path d="M-12,0 q4,-8 8,-2 q2,-4 4,0 q2,-4 4,0 q4,-6 8,2 q-6,-2 -8,2 q-2,-2 -4,0 q-2,-2 -4,0 q-2,-4 -8,-2 Z" fill="#1a1a1a"/></g>`;
+            return o ? `<g pointer-events="none">${o}</g>` : '';
+        }
+
+        // ======== 🦊 Visitas: cuando cumplís todos tus hábitos del día, un animalito viene al jardín y te deja un regalo ========
+        var VISITORS = {
+            zorro: { n: 'un zorrito', svg: `<ellipse cx="0" cy="2" rx="22" ry="4" fill="rgba(0,0,0,.2)"/><g class="cr-leg b"><path d="M-10,-8 v9" stroke="#3b2414" stroke-width="4" stroke-linecap="round"/></g><g class="cr-leg a"><path d="M9,-8 v9" stroke="#3b2414" stroke-width="4" stroke-linecap="round"/></g>
+                <path d="M-14,-16 q-22,-4 -24,-20 q10,4 14,0 q6,10 12,10 Z" fill="#e8590c"/><path d="M-36,-34 q-4,6 2,8 q4,-2 6,-6 Z" fill="#fff"/>
+                <ellipse cx="0" cy="-14" rx="16" ry="10" fill="#f76707"/><ellipse cx="5" cy="-11" rx="8" ry="6" fill="#fff4e6"/>
+                <g><path d="M8,-34 l3,-12 l6,9 Z M18,-32 l6,-11 l3,11 Z" fill="#e8590c"/><path d="M10,-36 l2,-6 l3,5 Z M20,-34 l3,-6 l2,6 Z" fill="#3b2414"/>
+                <path d="M4,-24 q10,-16 24,-4 l10,4 q-4,6 -12,5 q-14,2 -22,-5 Z" fill="#f76707"/><path d="M22,-18 q8,2 16,-2 q-2,5 -10,6 q-4,0 -6,-4 Z" fill="#fff4e6"/><circle cx="38" cy="-20" r="2.2" fill="#222"/><circle cx="20" cy="-25" r="2" fill="#222"/></g>` },
+            erizo: { n: 'un erizo', svg: `<ellipse cx="0" cy="2" rx="20" ry="4" fill="rgba(0,0,0,.2)"/><g class="cr-leg b"><path d="M-8,-4 v5" stroke="#5c3d2e" stroke-width="4" stroke-linecap="round"/></g><g class="cr-leg a"><path d="M8,-4 v5" stroke="#5c3d2e" stroke-width="4" stroke-linecap="round"/></g>
+                <path d="M-20,-4 l-4,-6 l3,-2 l-5,-6 l5,-1 l-3,-7 l6,1 l0,-7 l6,3 l2,-7 l5,5 l4,-6 l3,7 l6,-4 l0,8 l6,-2 l-2,7 l5,1 l-4,5 l3,4 Z" fill="#7a5533"/>
+                <path d="M-14,-10 l3,-4 M-6,-16 l2,-5 M4,-17 l2,-5 M12,-13 l3,-4" stroke="#5c3d2e" stroke-width="1.6"/>
+                <path d="M14,-4 q2,-14 12,-12 q6,2 8,8 q-6,6 -20,4 Z" fill="#e8c9a0"/><circle cx="34" cy="-6" r="2.6" fill="#222"/><circle cx="24" cy="-11" r="1.8" fill="#222"/><ellipse cx="22" cy="-6" rx="2.6" ry="1.6" fill="#ffa8a8" opacity=".7"/>` },
+            ardilla: { n: 'una ardillita', svg: `<ellipse cx="0" cy="2" rx="18" ry="4" fill="rgba(0,0,0,.2)"/><g class="cr-leg b"><path d="M-6,-6 v7" stroke="#8a4b20" stroke-width="4" stroke-linecap="round"/></g><g class="cr-leg a"><path d="M7,-6 v7" stroke="#8a4b20" stroke-width="4" stroke-linecap="round"/></g>
+                <path d="M-8,-10 q-22,-2 -20,-26 q2,-16 16,-14 q10,2 6,12 q-6,-8 -12,-2 q-4,8 8,18 Z" fill="#c8702e"/><path d="M-18,-40 q6,-6 12,-2" stroke="#e8a060" stroke-width="2" fill="none"/>
+                <ellipse cx="2" cy="-14" rx="12" ry="10" fill="#d9822b"/><ellipse cx="6" cy="-12" rx="6" ry="6" fill="#ffe8cc"/>
+                <circle cx="12" cy="-28" r="9" fill="#d9822b"/><path d="M6,-35 l1,-8 l5,6 Z M13,-36 l3,-8 l3,8 Z" fill="#c8702e"/><circle cx="16" cy="-30" r="2" fill="#222"/><circle cx="21" cy="-26" r="1.6" fill="#5c2b00"/><ellipse cx="16" cy="-24" rx="3" ry="2" fill="#ffe8cc"/>` },
+            pato: { n: 'un patito', svg: `<ellipse cx="0" cy="2" rx="16" ry="4" fill="rgba(0,0,0,.2)"/><g class="cr-leg b"><path d="M-5,-5 v6 h-4" stroke="#f08c00" stroke-width="3" stroke-linecap="round" fill="none"/></g><g class="cr-leg a"><path d="M5,-5 v6 h4" stroke="#f08c00" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+                <path d="M-18,-14 q0,-12 14,-12 h10 q12,0 12,10 q0,10 -14,10 h-12 q-10,0 -10,-8 Z" fill="#ffe066"/><path d="M-20,-16 l-6,-4 l2,6 Z" fill="#ffd43b"/><path d="M-6,-18 q8,-4 14,2 q-8,6 -14,-2 Z" fill="#fcc419"/>
+                <circle cx="12" cy="-30" r="9" fill="#ffe066"/><path d="M19,-30 h10 q0,5 -10,4 Z" fill="#fd7e14"/><circle cx="15" cy="-33" r="1.9" fill="#222"/>` }
+        };
+        function allHabitsDoneToday() {
+            const t = localISO(new Date()), hs = (state.habits || []).filter(h => !h.archived); if (!hs.length) return false;
+            return hs.every(h => { const v = (h.history || {})[t]; return v === 'skip' || (isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) || v === 'done' : v === 'done'); });
+        }
+        function visitToday(create) {
+            const g = gardenData(), t = localISO(new Date());
+            if (g.visit && g.visit.d === t) return g.visit;
+            if (!create || !allHabitsDoneToday()) return null;
+            const ks = Object.keys(VISITORS), seed = +t.replace(/-/g, '');
+            g.visit = { d: t, k: ks[seed % ks.length], coins: 15 + (seed % 4) * 5, claimed: false, fresh: true };
+            return g.visit;
+        }
+        function visitCheckAfterMark() {
+            const had = (gardenData().visit || {}).d === localISO(new Date()); const v = visitToday(true);
+            if (v && !had) { saveData(); setTimeout(() => showToast(`🎁 ¡Cumpliste todo hoy! ${VISITORS[v.k].n.replace(/^./, c => c.toUpperCase())} vino de visita a tu jardín con un regalo`), 1600); }
+        }
+        function visitorSVG(W, H, gt) {
+            const v = visitToday(true); if (!v) return '';
+            const fy = 0.78, x = W * 0.68, y = gt + 20 + fy * (H - gt - 40), sc = (0.62 + fy * 0.55) * 1.55, anim = v.fresh && !window._visShown;
+            window._visShown = true; if (v.fresh) { v.fresh = false; }
+            return `<g class="visitor ${anim ? 'arrive' : ''}" transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${sc.toFixed(2)})" onclick="event.stopPropagation(); visitTap()" style="cursor:pointer">
+                <rect x="-40" y="-60" width="110" height="66" fill="transparent"/>
+                <g class="vis-move" style="--vx:${(-W * 0.5 / sc).toFixed(0)}px"><g class="vis-body">${VISITORS[v.k].svg}</g></g>
+                ${v.claimed ? `<g class="vis-heart"><path d="M10,-52 c-4,-6 -12,-2 -8,4 l8,8 l8,-8 c4,-6 -4,-10 -8,-4 Z" fill="#ff6b8b"/></g>` : `<g class="vis-gift ${anim ? 'late' : ''}" transform="translate(44,0)"><ellipse cx="0" cy="2" rx="12" ry="3" fill="rgba(0,0,0,.2)"/><rect x="-11" y="-20" width="22" height="20" rx="2" fill="#e03131"/><rect x="-13" y="-24" width="26" height="6" rx="2" fill="#c92a2a"/><rect x="-2.5" y="-24" width="5" height="24" fill="#ffd43b"/><path d="M0,-24 q-10,-10 -10,-2 q0,4 10,2 q10,2 10,-2 q0,-8 -10,2 Z" fill="#ffd43b"/></g>`}
+            </g>`;
+        }
+        function visitTap() {
+            const v = visitToday(false); if (!v) return; const nm = VISITORS[v.k].n;
+            if (v.claimed) return showToast(`💛 ${nm.replace(/^./, c => c.toUpperCase())} está feliz en tu jardín. ¡Volvé a cumplir todo mañana!`);
+            v.claimed = true; const pr = state.settings.profile; pr.coins = (pr.coins || 0) + v.coins; saveData();
+            triggerConfetti(); showToast(`🎁 ¡${nm.replace(/^./, c => c.toUpperCase())} te regaló 🪙 ${v.coins}!`); renderJardin();
+        }
         function renderJardin() {
             if (window._inHouse) return renderCasa();
             const fadeHTML = window._skyFade ? skyCrossfade() : null; window._skyFade = false;
@@ -9301,6 +9487,7 @@
             // Camino de piedras
             if (biome === 'zen') for (let i = 0; i < 6; i++) s += `<ellipse cx="${W * 0.5 + (i % 2 ? 18 : -18)}" cy="${H - 18 - i * 42}" rx="${26 - i * 2.5}" ry="${8 - i * 0.6}" fill="${sky.night ? '#5d6166' : '#a9adb1'}" opacity=".9"/>`;
 
+            s += seasonGround(W, H, groundTop, zone, sky.night);
             // Objetos (árboles + decos) ordenados por profundidad
             const objs = [];
             // Lugares con los que la mascota puede interactuar en esta zona
@@ -9361,6 +9548,7 @@
                 const sc = decoScale(d.fy, d.id);
                 objs.push({ y: d.fy, html: `<g class="deco-obj" data-deco="${d.id}" onpointerdown="decoDown(event,'${d.id}')" oncontextmenu="return false" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
             });
+            seasonObjs(W, H, groundTop, sky.night).forEach(o => objs.push(o));
             g.fruits = []; // (se quitaron los frutos que daban monedas)
             (g.fruits || []).filter(f => f.zone === zone).forEach(f => {
                 const fxp = W * f.fx, fyp = groundTop + 20 + f.fy * (H - groundTop - 40), sc = 0.62 + f.fy * 0.55;
@@ -9390,6 +9578,7 @@
                 window._gSpots.push({ x: W * bp.fx, y: groundTop + 20 + bp.fy * (H - groundTop - 40), kind: 'pelota' });
             }
             if (g.companion) s += `<g id="gCrit" class="crit-${g.companion} pet-tap" onclick="event.stopPropagation(); critTap()"><rect x="-22" y="-36" width="44" height="40" fill="transparent"/><g id="gCritBody"><g class="crit-hop">${critterSVG(g.companion)}</g></g></g>`;
+            s += visitorSVG(W, H, groundTop);
             const pcol = petColor(petState()), pfoot = hexMix(pcol, '#000000', 0.18);
             s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetAcc"></g><g id="gPetUmb"></g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
@@ -9407,6 +9596,7 @@
                 }).join('')}</g>`;
             }
 
+            s += seasonSky(W, H, groundTop, sky.night, wx);
             const coins = (state.settings.profile && state.settings.profile.coins) || 0;
             const plantName = isPlanting ? (TREE_TYPES[window._plantingType] || { name: '' }).name : '';
             container.innerHTML = `
@@ -9416,6 +9606,7 @@
                         <span class="zen-chip">🪙 ${coins}</span>
                         <span class="zen-chip">${ZONE_NAMES[zone]} · ${zoneCount(zone)} / ${MAX_TREES}</span>
                         <span class="zen-chip">${sky.label}</span>
+                        ${(() => { const S = seasonInfo(); return `<button class="zen-chip zen-pin ${seasonOn() ? '' : 'off'}" onclick="toggleSeason()" title="${seasonOn() ? 'Tocá para quitar la decoración de temporada' : 'Tocá para activar la decoración de temporada'}">${S.evName || S.name}</button>`; })()}
                         ${(g.ownedDecos || []).includes('casita') ? `<button class="zen-chip zen-pin" onclick="enterHouse()">🏠 Casa</button>` : ''}
                         ${zoneOwned(zone) ? (+(gardenData().defaultZone || 0) === zone ? `<span class="zen-chip zen-pin on" title="Se abre esta pantalla al entrar">📌 Inicio</span>` : `<button class="zen-chip zen-pin" onclick="setDefaultZone()" title="Abrir esta pantalla al entrar al jardín">📌 Fijar como inicio</button>`) : ''}
                     </div>
