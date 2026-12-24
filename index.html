@@ -3585,7 +3585,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-21a';
+        var APP_VERSION = '2026-12-24a';
         (function () {
             let busy = false;
             const check = () => {
@@ -8429,7 +8429,7 @@
             if (night) s += `<rect width="${VW}" height="${VH}" fill="rgba(20,30,70,.16)" pointer-events="none"/>`;
             // El Chuli
             const P = petState();
-            s += `<g id="hPet" onclick="event.stopPropagation(); housePetTap()" style="cursor:pointer"><rect x="-72" y="-170" width="144" height="175" fill="transparent"/><g id="hPetBody">${petSVG(P, 175).replace('<svg ', '<svg x="-87" y="-160" ')}</g><g id="hPetBlanket"></g><g id="hPetBub"></g></g>`;
+            s += `<g id="hPet" onclick="event.stopPropagation(); housePetTap()" style="cursor:pointer"><rect x="-72" y="-170" width="144" height="175" fill="transparent"/>${(() => { const pf = hexMix(petColor(P), '#000000', 0.18); return `<g id="hPetFeet" ${P.stage === 0 ? 'style="display:none"' : ''}><ellipse class="hpf a" cx="-27" cy="-4" rx="17" ry="10" fill="${pf}"/><ellipse class="hpf b" cx="27" cy="-4" rx="17" ry="10" fill="${pf}"/></g>`; })()}<g id="hPetBody">${petSVG(P, 175).replace('<svg ', '<svg x="-87" y="-160" ')}</g><g id="hPetBlanket"></g><g id="hPetBub"></g></g>`;
             const cid = gardenData().companion;
             if (cid) s += `<g id="hCrit" class="crit-${cid}" onclick="event.stopPropagation(); houseCritTap()" style="cursor:pointer"><rect x="-30" y="-50" width="60" height="55" fill="transparent"/><g id="hCritIn"><g class="crit-hop">${critterSVG(cid)}</g></g><g id="hCritBub"></g></g>`;
             const placing = window._housePlacing, sel = window._houseSel && h.items.find(x => x.u === window._houseSel), selD = sel && houseItem(sel.id);
@@ -8544,6 +8544,13 @@
                 const lk = hp.lieK, ld = hp.lie || hp.lieLast || -1; if (hp.lie) hp.lieLast = hp.lie;
                 const btf = lk > 0.01 ? `translate(${(ld * 50 * lk).toFixed(1)},${(30 * lk).toFixed(1)}) rotate(${(ld * 84 * lk).toFixed(1)} 0 -40) scale(${(1 - 0.38 * lk).toFixed(3)})` : '';
                 body.setAttribute('transform', btf);
+                // Pies: se ven parado y caminando (al caminar se levantan uno y otro); se esconden sentado o acostado
+                const feet = document.getElementById('hPetFeet');
+                if (feet) {
+                    feet.style.display = (P.stage === 0 || (hp.sit && (hp.liftT || 0) > 0) || lk > 0.05) ? 'none' : '';
+                    const fs = moving ? Math.sin(frame / 4) : 0, fa = feet.firstElementChild, fb = feet.lastElementChild;
+                    fa.setAttribute('transform', `translate(0,${(-Math.max(0, fs) * 9).toFixed(1)})`); fb.setAttribute('transform', `translate(0,${(-Math.max(0, -fs) * 9).toFixed(1)})`);
+                }
                 el.setAttribute('transform', `translate(${hp.x.toFixed(1)},${(fyY(hp.fy) - hp.lift * sc - bob * (1 - lk)).toFixed(1)}) scale(${sc.toFixed(3)})`);
                 // Dormido en la cama: acostado de costado con la cabeza en la almohada, y la frazada toma la forma de su cuerpo (lo tapa del cuello a los pies)
                 const bl = document.getElementById('hPetBlanket'), lb = hp.lie && hp.lieBed && /^cama_/.test(hp.lieBed.id) ? hp.lieBed : null, bk = lb ? lb.u + (lb.c || '') : '';
