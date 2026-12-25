@@ -1449,6 +1449,16 @@
         .wp-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wp-row i { flex-shrink: 0; pointer-events: none; }
         .wp-ok { margin-top: 4px; padding: 12px; border-radius: 14px; background: #30d158; color: #fff; font-weight: 800; }
         .hd-privrow small { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+        .wr-share-btn { position: relative; z-index: 7; margin-top: 14px; padding: 12px 20px; border-radius: 999px; background: #fff; color: #1d2b64; font-weight: 900; font-size: 0.95rem; }
+        .pcs { display: flex; flex-direction: column; gap: 10px; } .pcs-seg { display: grid !important; grid-template-columns: 1fr 1fr; }
+        .pcs-lbl { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); } .pcs-lbl small { text-transform: none; font-weight: 600; }
+        .pcs-habs { display: flex; flex-wrap: wrap; gap: 6px; } .pcs-habs button { padding: 7px 11px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.82rem; font-weight: 700; } .pcs-habs button.on { border-color: var(--primary); color: var(--text-main); background: color-mix(in srgb, var(--primary) 18%, transparent); }
+        .pcs-note { font-size: 0.78rem; color: #f59e0b; font-weight: 700; }
+        .pcs-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .pcs-thumbs button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px; border-radius: 14px; border: 2px solid transparent; background: var(--bg-body); color: var(--text-muted); font-size: 0.76rem; font-weight: 800; }
+        .pcs-thumbs button.on { border-color: var(--primary); color: var(--text-main); } .pcs-thumbs img { width: 100%; border-radius: 10px; display: block; }
+        .pcs-big { width: 100%; max-width: 380px; align-self: center; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+        .pcs-l, .pcs-r { display: flex; flex-direction: column; gap: 10px; }
+        @media (min-width: 900px) { .pcs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: start; } .pcs-big { width: auto; max-width: none; height: min(58vh, 520px); } .pcs-r { align-items: center; } .pcs-r .sh-btns { width: 100%; } }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -2005,6 +2015,7 @@
                 <div class="mnu-row" onclick="openSection('metas')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Metas</span></div>
                 <div class="mnu-row" onclick="openSection('progreso')"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>Progreso</span></div>
                 <div class="mnu-row" onclick="toggleMenu && toggleMenu(false); openWeeklySummary()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 14h2M8 17h6"/></svg><span>Resumen semanal</span></div>
+                <div class="mnu-row" onclick="toggleMenu && toggleMenu(false); openProgressShare('month')"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Compartir mi progreso</span></div>
                 <div class="mnu-row" onclick="openSection('logros')"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Logros</span></div>
                 <div class="mnu-row" onclick="openSection('pagos')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Pagos</span></div>
                 <div class="mnu-row" onclick="openSection('tienda')"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Tienda</span></div>
@@ -3845,6 +3856,126 @@
             pick.forEach((x, k) => state.habits.push(Object.assign({ id: now + k, name: x[0], icon: x[1], category: cat, subcategory: null, history: {}, notes: {}, description: '', archived: false, created: new Date().toISOString() }, x[2] || {})));
             tplSel = null; saveData(); closeGenericModal(); if (window.toggleNewHabit) window.toggleNewHabit(false); renderAll(); triggerConfetti(); showToast(`📋 Se agregaron ${pick.length} hábitos de "${t.n}"`);
         }
+
+        // ======== 📸 Tarjeta para compartir tu progreso (3 diseños, elegís hábitos y período) ========
+        var pcState = null;
+        function pcData() {
+            const P = pcState, p2 = n => String(n).padStart(2, '0'), now = new Date(), t = localISO(now);
+            const y = P.y, m = P.m, yr = P.period === 'year';
+            const start = yr ? `${y}-01-01` : `${y}-${p2(m + 1)}-01`;
+            const lastDay = yr ? `${y}-12-31` : `${y}-${p2(m + 1)}-${p2(new Date(y, m + 1, 0).getDate())}`, end = lastDay < t ? lastDay : t;
+            const days = []; const d = new Date(start + 'T12:00:00'); while (localISO(d) <= end) { days.push(localISO(d)); d.setDate(d.getDate() + 1); }
+            const hs = (state.habits || []).filter(h => !h.archived && P.ids.has(String(h.id)));
+            const rows = hs.map(h => {
+                const keys = Object.keys(h.history || {}).concat(Object.keys(h.amounts || {})).sort();
+                const hs0 = [keys[0], h.created ? String(h.created).slice(0, 10) : null].filter(Boolean).sort()[0] || start;
+                const dh = days.filter(x => x >= hs0), E = effHist(h);
+                let ok = 0, done = 0, run = 0, best = 0;
+                dh.forEach(x => { const v = E[x], r = (h.history || {})[x]; if (v === 'done' || v === 'skip') { ok++; run++; best = Math.max(best, run); } else run = 0; if (r === 'done') done++; });
+                return { h, days: dh, total: dh.length, ok, done, pct: dh.length ? Math.round(ok / dh.length * 100) : 0, streak: habitStreak(h), best, qty: isQty(h) ? qtySum(h, start, end) : 0, late: hs0 > start };
+            });
+            let perfect = 0; days.forEach(x => { if (typeof dayPerfect === 'function' && dayPerfect(x)) perfect++; });
+            const monthName = new Date(y, m || 0, 1).toLocaleDateString('es-ES', { month: 'long' });
+            const prof = (state.settings && state.settings.profile) || {}, name = prof.name || (currentUser && currentUser.displayName) || '';
+            return { yr, y, label: yr ? String(y) : monthName.charAt(0).toUpperCase() + monthName.slice(1), monthName, days, rows, perfect,
+                avg: rows.length ? Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length) : 0, done: rows.reduce((a, r) => a + r.done, 0),
+                bestStreak: Math.max(0, ...rows.map(r => r.streak)), name: name.split(' ')[0] || '', initial: (name || 'H').trim().charAt(0).toUpperCase() };
+        }
+        // Herramientas de dibujo (se dibuja en 540x675 y se escala x2: imagen de 1080x1350)
+        function pcFont(w, sz) { return `${w} ${sz}px "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif`; }
+        function pcRR(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+        function pcFit(x, txt, maxW) { let t = String(txt); if (x.measureText(t).width <= maxW) return t; while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+        function pcAvatar(x, D, cx, cy, fill) { x.fillStyle = fill; x.beginPath(); x.arc(cx, cy, 24, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.font = pcFont(900, 20); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(D.initial, cx, cy + 1); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
+        function pcFooter(x, D, col, right) { x.font = pcFont(700, 12); x.fillStyle = col; x.fillText((D.name ? D.name + ' · ' : '') + 'Habit Tracker', 32, 651); x.textAlign = 'right'; x.fillText(right, 508, 651); x.textAlign = 'left'; }
+        var PC_COLS = ['#34d399', '#60a5fa', '#f59e0b', '#f472b6', '#a78bfa', '#22d3ee'];
+        function pcDrawA(x, D) {
+            x.fillStyle = '#0d0f1a'; x.fillRect(0, 0, 540, 675);
+            let g = x.createRadialGradient(0, 0, 10, 0, 0, 420); g.addColorStop(0, 'rgba(59,42,140,1)'); g.addColorStop(1, 'rgba(59,42,140,0)'); x.fillStyle = g; x.fillRect(0, 0, 540, 675);
+            g = x.createRadialGradient(540, 675, 10, 540, 675, 420); g.addColorStop(0, 'rgba(14,122,95,1)'); g.addColorStop(1, 'rgba(14,122,95,0)'); x.fillStyle = g; x.fillRect(0, 0, 540, 675);
+            x.font = pcFont(800, 13); x.fillStyle = '#a5b4fc'; x.fillText((D.yr ? 'MI AÑO EN HÁBITOS' : 'MI MES EN HÁBITOS'), 32, 56);
+            x.font = pcFont(900, 40); x.fillStyle = '#fff'; x.fillText(D.yr ? D.label : `${D.label} ${D.y}`, 32, 100);
+            pcAvatar(x, D, 484, 62, '#7c6cf0');
+            const box = [[D.avg + '%', 'de constancia'], [fmtNum(D.done), 'veces cumplidos'], ['🔥 ' + fmtNum(D.bestStreak), 'mejor racha']];
+            box.forEach((b, i) => { const X = 32 + i * 163; x.fillStyle = 'rgba(255,255,255,.07)'; pcRR(x, X, 122, 151, 72, 16); x.fill(); x.strokeStyle = 'rgba(255,255,255,.1)'; x.stroke();
+                x.fillStyle = '#fff'; x.font = pcFont(900, 28); x.fillText(pcFit(x, b[0], 130), X + 14, 160); x.font = pcFont(700, 12); x.fillStyle = '#cbd5e1'; x.fillText(b[1], X + 14, 182); });
+            const ra = D.rows.slice(0, 6), oa = Math.max(0, Math.round((620 - 226 - ra.length * 66) / 2));
+            ra.forEach((r, i) => {
+                const Y = 226 + oa + i * 66, col = PC_COLS[i % PC_COLS.length];
+                x.font = pcFont(400, 26); x.fillStyle = '#fff'; x.fillText(habitIcon(r.h), 34, Y + 26);
+                x.fillStyle = '#fff'; x.font = pcFont(800, 16); x.fillText(pcFit(x, habitLabel(r.h), 300), 78, Y + 14);
+                const sub = r.qty ? `${fmtNum(r.qty)} ${r.h.unit || ''} ${D.yr ? 'en el año' : 'este mes'}` : r.streak >= 3 ? `${fmtNum(r.streak)} días seguidos` : `${fmtNum(r.done)} días cumplidos`;
+                x.font = pcFont(600, 12); x.fillStyle = '#cbd5e1'; x.fillText(pcFit(x, sub, 300), 78, Y + 32);
+                x.fillStyle = 'rgba(255,255,255,.12)'; pcRR(x, 78, Y + 42, 330, 8, 4); x.fill(); x.fillStyle = col; pcRR(x, 78, Y + 42, Math.max(8, 330 * r.pct / 100), 8, 4); x.fill();
+                x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = pcFont(900, 20); x.fillText(r.pct + '%', 508, Y + 22); x.font = pcFont(700, 11); x.fillStyle = '#94a3b8'; x.fillText('cumplido', 508, Y + 38); x.textAlign = 'left';
+            });
+            pcFooter(x, D, '#94a3b8', '🌱 Un día a la vez');
+        }
+        function pcDrawB(x, D) {
+            const g = x.createLinearGradient(0, 0, 300, 675); g.addColorStop(0, '#ff7a59'); g.addColorStop(.48, '#d63384'); g.addColorStop(1, '#5f3dc4'); x.fillStyle = g; x.fillRect(0, 0, 540, 675);
+            x.font = pcFont(800, 13); x.fillStyle = '#ffe3d8'; x.fillText(D.yr ? `MIS HÁBITOS DE ${D.y}` : `MIS RACHAS DE ${D.monthName.toUpperCase()}`, 32, 56);
+            x.font = pcFont(900, 36); x.fillStyle = '#fff'; x.fillText(D.avg >= 85 ? '¡Imparable! 🔥' : D.avg >= 60 ? '¡Muy bien! 💪' : 'Sigo avanzando 🌱', 32, 98);
+            pcAvatar(x, D, 484, 62, 'rgba(255,255,255,.28)');
+            const rs = D.rows.slice(0, 6), ob = Math.max(0, Math.round((622 - 120 - (Math.ceil(rs.length / 2) * 78 + 82)) / 2));
+            rs.forEach((r, i) => {
+                const X = 32 + (i % 2) * 245, Y = 120 + ob + Math.floor(i / 2) * 78;
+                x.fillStyle = 'rgba(255,255,255,.14)'; pcRR(x, X, Y, 231, 68, 18); x.fill(); x.strokeStyle = 'rgba(255,255,255,.22)'; x.stroke();
+                const cx = X + 36, cy = Y + 34; x.lineWidth = 6; x.strokeStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.arc(cx, cy, 24, 0, Math.PI * 2); x.stroke();
+                x.strokeStyle = '#fff'; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.01, r.pct / 100)); x.stroke(); x.lineWidth = 1; x.lineCap = 'butt';
+                x.font = pcFont(400, 20); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(habitIcon(r.h), cx, cy + 1); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+                x.fillStyle = '#fff'; x.font = pcFont(900, 22); const big = r.qty ? fmtNum(r.qty) : fmtNum(r.done); x.fillText(big, X + 72, Y + 28);
+                x.font = pcFont(700, 11); x.fillStyle = '#ffe9f2'; x.fillText(pcFit(x, r.qty ? (r.h.unit || 'en total') : (r.done === r.total ? 'días · ¡todos!' : `de ${r.total} días`), 150), X + 72, Y + 43);
+                x.font = pcFont(800, 12); x.fillStyle = '#fff'; x.fillText(pcFit(x, habitLabel(r.h), 150), X + 72, Y + 59);
+            });
+            const hy = 120 + ob + Math.ceil(rs.length / 2) * 78 + 4;
+            x.fillStyle = 'rgba(0,0,0,.18)'; pcRR(x, 32, hy, 476, 74, 18); x.fill();
+            x.font = pcFont(700, 13); x.fillStyle = '#ffe9f2'; x.fillText(D.yr ? 'Promedio del año' : 'Promedio del mes', 48, hy + 26); x.textAlign = 'right'; x.fillText('Días perfectos', 492, hy + 26);
+            x.font = pcFont(900, 32); x.fillStyle = '#fff'; x.fillText(fmtNum(D.perfect), 492, hy + 60); x.textAlign = 'left'; x.fillText(D.avg + '%', 48, hy + 60);
+            pcFooter(x, D, '#ffe3d8', 'Un día a la vez 💪');
+        }
+        function pcDrawC(x, D) {
+            x.fillStyle = '#f6f3ea'; x.fillRect(0, 0, 540, 675);
+            x.font = pcFont(800, 13); x.fillStyle = '#9a6b1f'; x.fillText(`MI CONSTANCIA · ${D.yr ? D.y : D.label.toUpperCase() + ' ' + D.y}`, 30, 54);
+            x.font = pcFont(900, 28); x.fillStyle = '#1f2937'; x.fillText('Cada cuadradito es un día ✓', 30, 92);
+            pcAvatar(x, D, 486, 60, '#7c6cf0');
+            const cols = ['#2f9e44', '#e8590c', '#d6336c', '#7048e8', '#1c7ed6', '#0ca678'], rs = D.rows.slice(0, D.yr ? 4 : 6);
+            const bh = D.yr ? 118 : 74, n = D.days.length;
+            const oc = Math.max(0, Math.round((622 - 110 - rs.length * (bh + 10)) / 2));
+            rs.forEach((r, i) => {
+                const Y = 110 + oc + i * (bh + 10), col = cols[i % cols.length];
+                x.fillStyle = '#fff'; pcRR(x, 30, Y, 480, bh, 16); x.fill(); x.fillStyle = '#e7e1d2'; x.fillRect(46, Y + bh, 448, 2);
+                x.fillStyle = '#1f2937'; x.font = pcFont(800, 15); x.fillText(pcFit(x, habitIcon(r.h) + ' ' + habitLabel(r.h), 330), 44, Y + 24);
+                x.textAlign = 'right'; x.font = pcFont(700, 12); x.fillStyle = '#6b7280'; x.fillText(r.late ? `${fmtNum(r.done)} de ${fmtNum(r.total)} días` : `${fmtNum(r.done)} días`, 496, Y + 24); x.textAlign = 'left';
+                const E = effHist(r.h), set = new Set(r.days);
+                if (D.yr) { const cw = 452 / 53, sz = cw - 1.6; D.days.forEach((dd, k) => { const cx = 44 + Math.floor(k / 7) * cw, cy = Y + 36 + (k % 7) * cw; const v = (r.h.history || {})[dd]; x.fillStyle = v === 'done' ? col : (set.has(dd) && E[dd] === 'skip') ? col + '55' : '#e9e4d6'; pcRR(x, cx, cy, sz, sz, 2); x.fill(); }); }
+                else { const cw = 452 / Math.max(n, 28), sz = cw - 2; D.days.forEach((dd, k) => { const v = (r.h.history || {})[dd]; x.fillStyle = v === 'done' ? col : (set.has(dd) && E[dd] === 'skip') ? col + '55' : '#e9e4d6'; pcRR(x, 44 + k * cw, Y + 38, sz, 24, 4); x.fill(); }); }
+            });
+            pcFooter(x, D, '#8a8170', `${fmtNum(D.days.length)} días · ${D.rows.length} ${D.rows.length === 1 ? 'hábito' : 'hábitos'}`);
+        }
+        function pcRender(design) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'); x.scale(2, 2); const D = pcData(); ({ A: pcDrawA, B: pcDrawB, C: pcDrawC })[design](x, D); return c.toDataURL('image/png'); }
+        function openProgressShare(period, y, m) {
+            const now = new Date(), hs = (state.habits || []).filter(h => !h.archived);
+            if (!hs.length) return showToast('Primero creá algún hábito');
+            if (!pcState || period) pcState = { period: period || 'month', y: y != null ? y : now.getFullYear(), m: m != null ? m : now.getMonth(), design: 'A', ids: new Set(hs.filter(h => !h.private).slice(0, 6).map(h => String(h.id))) };
+            pcRefresh();
+        }
+        function pcRefresh() {
+            const P = pcState, hs = (state.habits || []).filter(h => !h.archived), now = new Date();
+            const lim = { A: 6, B: 6, C: P.period === 'year' ? 4 : 6 }[P.design], n = [...P.ids].filter(id => hs.some(h => String(h.id) === id)).length;
+            const imgs = n ? { A: pcRender('A'), B: pcRender('B'), C: pcRender('C') } : null; window._shareURL = imgs ? imgs[P.design] : '';
+            const mname = new Date(P.y, P.m, 1).toLocaleDateString('es-ES', { month: 'long' });
+            openGenericModal('📸 Compartir mi progreso', `<div class="pcs"><div class="pcs-l">
+                <div class="hd-seg pcs-seg"><button class="${P.period === 'month' ? 'on' : ''}" onclick="pcState.period='month'; pcRefresh()">${mname.charAt(0).toUpperCase() + mname.slice(1)}</button><button class="${P.period === 'year' ? 'on' : ''}" onclick="pcState.period='year'; pcRefresh()">Año ${P.y}</button></div>
+                <div class="pcs-lbl">Hábitos que se muestran <small>(los apagados no aparecen)</small></div>
+                <div class="pcs-habs">${hs.map(h => `<button class="${P.ids.has(String(h.id)) ? 'on' : ''}" onclick="pcToggle('${h.id}')">${P.ids.has(String(h.id)) ? '✓ ' : ''}${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}</button>`).join('')}</div>
+                ${n > lim ? `<div class="pcs-note">Este diseño muestra hasta ${lim} hábitos: van los primeros ${lim}.</div>` : ''}
+                ${imgs ? `<div class="pcs-lbl">Elegí el diseño</div>
+                <div class="pcs-thumbs">${['A', 'B', 'C'].map(k => `<button class="${P.design === k ? 'on' : ''}" onclick="pcState.design='${k}'; pcRefresh()"><img src="${imgs[k]}" alt="Diseño ${k}"><span>${{ A: 'Barras', B: 'Anillos', C: 'Calendario' }[k]}</span></button>`).join('')}</div>
+                </div><div class="pcs-r"><img class="pcs-big" src="${imgs[P.design]}" alt="Tarjeta para compartir">
+                <div class="sh-btns"><button class="primary-btn" onclick="shareImageNow()">📤 Compartir</button><a class="sh-dl" href="${imgs[P.design]}" download="mi-progreso.png">⬇️ Descargar</a></div></div>` : '<div class="pcs-note">Elegí al menos un hábito para armar la tarjeta.</div></div>'}
+            </div>`);
+            document.getElementById('gModalContent').classList.add('modal-wide');
+        }
+        function pcToggle(id) { const s = pcState.ids; s.has(String(id)) ? s.delete(String(id)) : s.add(String(id)); pcRefresh(); }
         var hdMotivList = [], hdMotivIdx = 0;
         function hdMotivHTML(h) {
             const t = hdMotivation(h); if (!t) return '';
@@ -3873,7 +4004,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25d';
+        var APP_VERSION = '2026-12-25e';
         (function () {
             let busy = false;
             const check = () => {
@@ -5294,7 +5425,7 @@
             W.qty.forEach(r => S.push({ bg: 'linear-gradient(160deg,#22577a,#38a3a5)', html: `<small>En ${W.name} hiciste</small><div class="wr-big">${fmtNum(r.total)}</div><h2>${escapeHTML(r.h.unit || habitLabel(r.h))}</h2><p>${L(r.h)} · ${fmtNum(Math.round(r.total / W.dim))} por día en promedio</p>` }));
             if (W.rows.length) S.push({ bg: 'linear-gradient(160deg,#141e46,#3a4a8c)', html: `<small>Todos tus hábitos</small><div class="wr-list">${W.rows.sort((a, b) => b.pct - a.pct).map(r => `<div><span>${escapeHTML(habitIcon(r.h) || '•')} ${L(r.h)}</span><i><b style="width:${r.pct}%"></b></i><em>${r.pct}%</em></div>`).join('')}</div>` });
             const seen = ((state.settings.wrapSeen || {})[wrapKey]);
-            S.push({ bg: 'linear-gradient(160deg,#1d2b64,#30d158)', html: `<div class="wr-ico">🏆</div><h2>¡A por el próximo ${P}!</h2>${seen ? '<p>Seguí sumando días 💪</p>' : `<div class="wr-pill">+🪙 ${reward} monedas por tu resumen</div>`}<button class="wr-close-btn" onclick="closeWrapped()">Cerrar</button>` });
+            S.push({ bg: 'linear-gradient(160deg,#1d2b64,#30d158)', html: `<div class="wr-ico">🏆</div><h2>¡A por el próximo ${P}!</h2>${seen ? '<p>Seguí sumando días 💪</p>' : `<div class="wr-pill">+🪙 ${reward} monedas por tu resumen</div>`}<button class="wr-share-btn" onclick="event.stopPropagation(); closeWrapped(); openProgressShare('${YR ? 'year' : 'month'}', ${y}, ${YR ? 0 : m})">📸 Compartir mi progreso</button><button class="wr-close-btn" onclick="closeWrapped()">Cerrar</button>` });
             if (!seen) { state.settings.wrapSeen = state.settings.wrapSeen || {}; state.settings.wrapSeen[wrapKey] = true; awardCoins(reward); }
             wrapSlides = S; wrapIdx = 0;
             let ov = document.getElementById('wrapOv');
