@@ -1554,6 +1554,16 @@
         .rd-links { display: flex; flex-wrap: wrap; gap: 4px 14px; } .pf-book em { position: absolute; top: 12px; font-style: normal; font-size: 0.55rem; }
         #chapPrompt { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 160%); z-index: 9800; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-radius: 18px; background: #1e293b; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.12); transition: transform .35s cubic-bezier(.2,1.3,.4,1); font-size: 0.86rem; font-weight: 700; white-space: nowrap; }
         #chapPrompt.on { transform: translate(-50%, 0); } #chapPrompt button { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font-weight: 800; font-size: 0.8rem; } #chapPrompt .cp-yes { background: var(--primary); }
+        .vest-cp { display: block !important; } .cp { display: flex; flex-direction: column; gap: 10px; }
+        .cp-sv { position: relative; height: 130px; border-radius: 16px; cursor: crosshair; touch-action: none; overflow: hidden; } .cp-w, .cp-b { position: absolute; inset: 0; } .cp-w { background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); } .cp-b { background: linear-gradient(0deg, #000, rgba(0,0,0,0)); }
+        .cp-sv i { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.4); pointer-events: none; }
+        .cp-hue { position: relative; height: 22px; border-radius: 999px; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor: pointer; touch-action: none; }
+        .cp-hue i { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.4); pointer-events: none; }
+        .cp-quick { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; } .cp-quick button { aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); }
+        .cp-row { display: flex; align-items: center; gap: 10px; } .cp-sw { width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--border-color); } .cp-row b { flex: 1; font-family: monospace; font-size: 0.95rem; color: var(--text-main); }
+        .cp-orig { padding: 8px 12px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.82rem; } .cp-orig.on { border-color: var(--success); color: var(--success); }
+        .cp-apply { padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; } .cp-apply.poor { opacity: .5; } .cp-note { font-size: 0.76rem; color: var(--text-muted); text-align: center; }
+        .tap-mark { animation: tapMark .7s ease-out forwards; pointer-events: none; } @keyframes tapMark { from { opacity: 1; } to { opacity: 0; } }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -4114,7 +4124,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25j';
+        var APP_VERSION = '2026-12-25k';
         (function () {
             let busy = false;
             const check = () => {
@@ -4866,6 +4876,7 @@
                                 else if (k === 'sombra' || k === 'siesta') { say('💤', '', 4000); face('dormido', 4500); pet.wait = 280; }
                                 else { say(tr && (tr.growth || 0) >= 100 ? '😮' : '🌱'); face('curioso', 2000); pet.wait = 120; }
                             }
+                            else if (t.user) { say('👍'); face('guino', 1800); pet.wait = 420; }
                             else if (t.idle) {
                                 const night = new Date().getHours() >= 21 || new Date().getHours() < 7, k = t.idle;
                                 if (k === 'baile') { say('🎵', '<text x="22" y="-60" font-size="16">🎶</text>', 3000); face('risa', 3000); pet.dance = frame; pet.wait = 180; }
@@ -5383,7 +5394,7 @@
             if (P.stage === 0) { showToast('🥚 Todavía es un huevo: cuando nazca lo vas a poder vestir'); return; }
             const prev = look => petSVG(Object.assign({}, P, { look }), 64);
             let grid = '';
-            if (tab === 'color') {
+            if (tab === 'color') { grid = vestColorPicker(P, L, own, coins); } else if (false) {
                 grid = `<button class="vest-card ${!L.color ? 'on' : ''}" onclick="vestSet('color', null)">${prev(Object.assign({}, L, { color: null }))}<span>Original</span><small>${!L.color ? '✓ Puesto' : 'Gratis'}</small></button>` +
                     PET_COLORS.filter(c => c !== PET_STAGE_COLS[P.stage]).concat(L.color && !PET_COLORS.includes(L.color) ? [L.color] : []).map(c => { const o = own.includes('c' + c); return `<button class="vest-card ${L.color === c ? 'on' : ''}" onclick="vestSet('color','${c}')">${prev(Object.assign({}, L, { color: c }))}<span><i class="vest-dot" style="background:${c}"></i></span><small>${L.color === c ? '✓ Puesto' : o ? 'Tuyo' : '🪙 40'}</small></button>`; }).join('');
             } else {
@@ -5394,8 +5405,41 @@
                 <div class="vest-big">${petSVG(Object.assign({}, P, { look: L }), 150)}</div>
                 <div class="vest-coins">🪙 ${coins}</div>
                 <div class="hs-tabs vest-tabs">${[['color', '🎨 Color'], ['hat', '🎩 Cabeza'], ['glasses', '🕶️ Anteojos'], ['neck', '🧣 Cuello']].map(([id, l]) => `<button class="${tab === id ? 'on' : ''}" onclick="openVestidor('${id}')">${l}</button>`).join('')}</div>
-                <div class="vest-grid">${grid}</div></div>`);
+                <div class="vest-grid ${tab === 'color' ? 'vest-cp' : ''}">${grid}</div></div>`);
+            if (tab === 'color') cpBind();
         }
+        // ---- Selector de color libre (se desbloquea una sola vez) ----
+        var cpCur = null;
+        function hsv2hex(h, s, v) { const f = n => { const k = (n + h / 60) % 6, c = v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); }; return '#' + f(5) + f(3) + f(1); }
+        function hex2hsv(hex) { const n = parseInt(String(hex || '#bf8bff').slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; return { h, s: mx ? d / mx : 0, v: mx }; }
+        function cpUnlocked(own) { return own.includes('cpick') || own.some(k => /^c#/.test(k)); }
+        function vestColorPicker(P, L, own, coins) {
+            const base = L.color || PET_STAGE_COLS[P.stage]; cpCur = Object.assign(hex2hsv(base), { hex: base });
+            const ok = cpUnlocked(own), quick = ['#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33', '#ff6b6b', '#ff8fab', '#ffa94d', '#2f9e44', '#1c7ed6', '#7048e8', '#8d5524', '#343a40'];
+            return `<div class="cp">
+                <div class="cp-sv" id="cpSV"><div class="cp-w"></div><div class="cp-b"></div><i id="cpSVk"></i></div>
+                <div class="cp-hue" id="cpH"><i id="cpHk"></i></div>
+                <div class="cp-quick">${quick.map(c => `<button style="background:${c}" onclick="cpSet('${c}')" aria-label="Color"></button>`).join('')}</div>
+                <div class="cp-row"><span class="cp-sw" id="cpSw"></span><b id="cpHex"></b><button class="cp-orig ${!L.color ? 'on' : ''}" onclick="vestSet('color', null)">↺ Original</button></div>
+                ${ok ? `<button class="cp-apply" onclick="cpApply()">✓ Usar este color</button>` : `<button class="cp-apply ${coins < 100 ? 'poor' : ''}" onclick="cpUnlock()">🎨 Desbloquear colores libres · 🪙 100</button><div class="cp-note">Pagás una sola vez y después elegís cualquier color, todas las veces que quieras.</div>`}
+            </div>`;
+        }
+        function cpPaint() {
+            const c = cpCur; if (!c) return; c.hex = hsv2hex(c.h, c.s, c.v);
+            const sv = document.getElementById('cpSV'), k = document.getElementById('cpSVk'), hk = document.getElementById('cpHk'); if (!sv) return;
+            sv.style.background = `hsl(${c.h},100%,50%)`; k.style.left = (c.s * 100) + '%'; k.style.top = ((1 - c.v) * 100) + '%'; k.style.background = c.hex; hk.style.left = (c.h / 360 * 100) + '%'; hk.style.background = `hsl(${c.h},100%,50%)`;
+            document.getElementById('cpSw').style.background = c.hex; document.getElementById('cpHex').textContent = c.hex.toUpperCase();
+            cancelAnimationFrame(window._cpRaf); window._cpRaf = requestAnimationFrame(() => { const big = document.querySelector('.vest-big'); if (big) { const P = petState(), L = Object.assign({}, gardenData().petLook || {}, { color: c.hex }); big.innerHTML = petSVG(Object.assign({}, P, { look: L }), 150); } });
+        }
+        function cpSet(hex) { cpCur = Object.assign(hex2hsv(hex), { hex }); cpPaint(); }
+        function cpBind() {
+            const sv = document.getElementById('cpSV'), hu = document.getElementById('cpH'); if (!sv) return; cpPaint();
+            const drag = (el, fn) => { const mv = e => { const r = el.getBoundingClientRect(); fn(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))); cpPaint(); };
+                el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); mv(e); const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); }; el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); }); };
+            drag(sv, (x, y) => { cpCur.s = x; cpCur.v = 1 - y; }); drag(hu, x => { cpCur.h = x * 360; });
+        }
+        function cpApply() { const g = gardenData(); g.petLook = Object.assign({}, g.petLook || {}, { color: cpCur.hex }); saveData(); openVestidor('color'); if (window._inHouse) renderCasa(); else renderJardinIfOpen(); try { renderWidgets(); } catch (e) { } showToast('🎨 ¡Color nuevo puesto!'); }
+        function cpUnlock() { const pr = state.settings.profile, g = gardenData(); if ((pr.coins || 0) < 100) return showToast(`Te faltan 🪙 ${100 - (pr.coins || 0)}`); showConfirm('¿Desbloquear colores libres por 🪙 100?', () => { pr.coins -= 100; g.ownedWear = g.ownedWear || []; g.ownedWear.push('cpick'); const hx = cpCur && cpCur.hex; saveData(); openVestidor('color'); if (hx) { cpSet(hx); } showToast('🎨 ¡Listo! Ya podés usar cualquier color'); }); }
         function vestSet(slot, val) {
             const g = gardenData(); g.petLook = Object.assign({}, g.petLook || {}); g.ownedWear = g.ownedWear || [];
             const key = slot === 'color' ? (val ? 'c' + val : null) : val, w = slot !== 'color' && PET_WEAR.find(x => x.id === val), price = slot === 'color' ? 40 : (w ? w.price : 0);
@@ -9302,7 +9346,7 @@
         function houseItemTap(u) { if (window._housePlacing) return; window._housePal = false; window._houseSel = window._houseSel === u ? null : u; window._houseSheet = window.innerWidth >= 900 && window._houseSheet; renderCasa(); }
         function houseClick(e) {
             if (window._hSuppress && Date.now() - window._hSuppress < 350) return;
-            const it = window._housePlacing; if (!it) { if (window._houseSel) { window._houseSel = null; renderCasa(); } return; }
+            const it = window._housePlacing; if (!it) { if (window._houseSel) { window._houseSel = null; renderCasa(); return; } houseWalkTo(e); return; }
             const p = housePt(e), d = houseItem(it.id), { floorY } = window._hGeo;
             if ((d.lay === 'floor' || d.lay === 'rug') && p.y < floorY) return showToast('Ponelo en el piso');
             houseApplyPt(it, p);
@@ -9341,6 +9385,7 @@
                             if (t.seat) { const d = houseItem(t.seat.id); if (d.tv) { const chn = (window._tvCh || {})[t.seat.u] || 0; hp.sit = 520; face(['risa', 'facha', 'sorpresa', 'sorpresa', 'sorpresa', 'facha', 'amor'][chn], 7000); say(['📺', '🚗', '🚀', '🦖', '🦍', '🕶️', '👽'][chn], 3000); } else { hp.liftT = d.seat; hp.sit = d.sleep ? 600 : 400; if (d.sleep) { hp.lie = t.seat.fl ? 1 : -1; hp.lieBed = t.seat; face('dormido', 9500); say('💤', 4000); } else { face('guino', 2000); say('😊'); } hp.fy = t.seat.fy + 0.002; } }
                             else if (t.vest) { face('facha', 2500); say('🪞', 1500); hp.wait = 120; setTimeout(() => openVestidor(), 600); }
                             else if (t.act) { const A = HOUSE_ACT[t.act] || ['✨', 'curioso', 2500]; if (A[0]) { face(A[1], A[2]); say(A[0], A[2]); } hp.wait = Math.round(A[2] / 16); if (A[3]) hp.dance = frame; hp.bounceAct = A[3] === 'bounce'; }
+                            else if (t.user) { face('guino', 1800); say('👍', 1400); hp.wait = 420; }
                             else hp.wait = 60 + Math.random() * 120;
                         } else {
                             const v = 1.6, np = hObsPush(hp.x + dx / dist * v, hp.fy + dfy / dist * v, hp.tgt.seat ? (dist < 90 ? '*' : hp.tgt.seat.u) : null); hp.x = np[0]; hp.fy = np[1]; hp.dir = dx < 0 ? -1 : 1;
@@ -9361,7 +9406,9 @@
                 // Acostado en la cama: de costado, con la cabeza sobre la almohada
                 hp.lieK = (hp.lieK || 0) + ((hp.lie ? 1 : 0) - (hp.lieK || 0)) * 0.12;
                 const lk = hp.lieK, ld = hp.lie || hp.lieLast || -1; if (hp.lie) hp.lieLast = hp.lie;
-                const btf = lk > 0.01 ? `translate(${(ld * 50 * lk).toFixed(1)},${(30 * lk).toFixed(1)}) rotate(${(ld * 84 * lk).toFixed(1)} 0 -40) scale(${(1 - 0.38 * lk).toFixed(3)})` : '';
+                // Dormido: el Chuli se acuesta con la cabeza en la almohada (un poco inclinado) y la frazada lo tapa hasta el cuello
+                const SL = window._SLP || { tx: 58, ty: 8, rot: 16, s: 0.6 };
+                const btf = lk > 0.01 ? `translate(${(ld * SL.tx * lk).toFixed(1)},${(SL.ty * lk).toFixed(1)}) rotate(${(ld * SL.rot * lk).toFixed(1)} 0 -40) scale(${(1 - (1 - SL.s) * lk).toFixed(3)})` : '';
                 body.setAttribute('transform', btf);
                 // Pies: se ven parado y caminando (al caminar se levantan uno y otro); se esconden sentado o acostado
                 const feet = document.getElementById('hPetFeet');
@@ -9374,17 +9421,20 @@
                 // Dormido en la cama: acostado de costado con la cabeza en la almohada, y la frazada toma la forma de su cuerpo (lo tapa del cuello a los pies)
                 const bl = document.getElementById('hPetBlanket'), lb = hp.lie && hp.lieBed && /^cama_/.test(hp.lieBed.id) ? hp.lieBed : null, bk = lb ? lb.u + (lb.c || '') : '';
                 if (bl && bl.dataset.k !== bk) { bl.dataset.k = bk; if (!lb) bl.innerHTML = ''; else {
-                    const c = lb.c || houseItem(lb.id).def, dd = hexMix(c, '#000000', 0.25), sil = petSVG(P, 175, 'dormido').replace('<svg ', '<svg x="-87" y="-160" ');
-                    const ql = hexMix(c, '#ffffff', 0.35);
-                    bl.innerHTML = `<defs><filter id="blkO" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="dilate" radius="7" in="SourceAlpha" result="d"/><feFlood flood-color="${dd}"/><feComposite in2="d" operator="in"/><feOffset dy="2"/></filter>
-                        <filter id="blkW" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="dilate" radius="5" in="SourceAlpha" result="d"/><feFlood flood-color="#ffffff"/><feComposite in2="d" operator="in"/></filter>
-                        <clipPath id="blkC"><rect x="-160" y="-50" width="320" height="160"/></clipPath><clipPath id="blkSC"><rect x="-160" y="-58" width="320" height="12"/></clipPath>
-                        <pattern id="blkQ" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="${c}"/><path d="M0,0 H22 M0,0 V22" stroke="${ql}" stroke-width="2"/><circle cx="11" cy="11" r="2" fill="${ql}"/></pattern>
-                        <mask id="blkM"><g clip-path="url(#blkC)"><g filter="url(#blkW)">${sil}</g></g></mask></defs>
-                        <g transform="scale(${lb.fl ? -1 : 1},1)"><path d="M-56,-12 Q-60,14 -54,42 L106,42 L106,-4 Q100,-14 86,-14 Z" fill="${dd}" transform="translate(0,3)"/><path d="M-56,-12 Q-60,14 -54,42 L106,42 L106,-4 Q100,-14 86,-14 Z" fill="url(#blkQ)"/></g>
-                        <g class="pet-blk"><g clip-path="url(#blkC)"><g filter="url(#blkO)">${sil}</g></g><rect x="-200" y="-250" width="400" height="400" fill="url(#blkQ)" mask="url(#blkM)"/>
-                        <g clip-path="url(#blkSC)"><g filter="url(#blkW)">${sil}</g></g></g>`; } }
-                if (bl) { const g0 = bl.querySelector('.pet-blk'); if (g0) g0.setAttribute('transform', btf); bl.style.opacity = lk.toFixed(2); }
+                    const c = lb.c || houseItem(lb.id).def, dd = hexMix(c, '#000000', 0.28), ql = hexMix(c, '#ffffff', 0.35), hl = hexMix(c, '#ffffff', 0.18);
+                    // Frazada acolchada: cubre la cama desde el cuello hasta los pies, con un bulto donde está el cuerpo y el borde de la sábana doblado
+                    const top = 'M-94,-12 C-80,-20 -56,-22 -34,-16 C-14,-10 4,-8 24,-8 L108,-8';
+                    bl.innerHTML = `<defs><pattern id="blkQ" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="${c}"/><path d="M0,0 H24 M0,0 V24" stroke="${ql}" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="${ql}"/></pattern>
+                        <linearGradient id="blkSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
+                        <g class="blk-all" transform="scale(${lb.fl ? -1 : 1},1)">
+                          <path d="${top} Q114,-8 112,0 L110,36 L-90,36 Q-96,10 -94,-12 Z" fill="${dd}" transform="translate(0,3)"/>
+                          <path d="${top} Q114,-8 112,0 L110,36 L-90,36 Q-96,10 -94,-12 Z" fill="url(#blkQ)"/>
+                          <path d="${top} Q114,-8 112,0 L110,36 L-90,36 Q-96,10 -94,-12 Z" fill="url(#blkSh)"/>
+                          <path d="M-94,-12 C-80,-20 -56,-22 -34,-16 C-14,-10 4,-8 24,-8 L26,0 C4,0 -14,-2 -36,-8 C-56,-14 -80,-12 -93,-4 Z" fill="#ffffff"/>
+                          <path d="M-93,-4 C-80,-12 -56,-14 -36,-8 C-14,-2 4,0 26,0" stroke="#e6e0d6" stroke-width="2" fill="none"/>
+                          <path d="M-20,12 q10,5 22,3 M44,10 q12,5 26,2 M-60,24 q14,5 30,2" stroke="${dd}" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round"/>
+                        </g>`; } }
+                if (bl) bl.style.opacity = Math.max(0, (lk - 0.35) / 0.65).toFixed(2);
                 if (frame % 8 === 0) zSortChar(el, hp.fy + 0.0005, 0.0001);
                 const ce = document.getElementById('hCrit');
                 if (ce) {
@@ -9973,6 +10023,16 @@
         }
         function houseArt(it) { const d = houseItem(it.id); return ['wall', 'floor'].includes(d.lay) ? `<g transform="scale(${it.fl ? -1 : 1},1)">${d.svg(it.c)}</g>${d.tv ? tvScreenSVG(it, d) : ''}` : d.svg(it.c); }
         function houseCritTap() { const hp = window._hpet; if (hp && hp.crit) { hp.crit.tapUntil = performance.now() + 1600; hp.crit.sleepAt = 0; } if (typeof buzz === 'function') buzz(10); }
+        // Tocar un lugar del piso: el Chuli camina hasta ahí (si estaba durmiendo o sentado, se levanta)
+        function houseWalkTo(e) {
+            const hp = window._hpet, G = window._hGeo; if (!hp || !G || petState().stage === 0) return;
+            const p = housePt(e); if (p.y < G.floorY) return;
+            let fy = Math.max(0, Math.min(1, (p.y - G.floorY - 14) / (G.VH - G.floorY - 30)));
+            const np = window.hObsPush ? hObsPush(p.x, fy, null, 1.1) : [p.x, fy];
+            hp.lie = 0; hp.lieBed = null; hp.sit = 0; hp.liftT = 0; hp.tapReq = false; hp.wait = 0; hp.tgt = { x: np[0], fy: np[1], user: true }; hp.best = undefined; hp.np = 0;
+            tapMark(document.getElementById('houseSvg'), p.x, p.y);
+        }
+        function tapMark(svg, x, y) { if (!svg) return; const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'tap-mark'); g.setAttribute('transform', `translate(${x},${y})`); g.innerHTML = '<ellipse rx="22" ry="8" fill="none" stroke="#fff" stroke-width="3"/><ellipse rx="10" ry="4" fill="rgba(255,255,255,.6)"/>'; svg.appendChild(g); setTimeout(() => g.remove(), 700); }
         function housePetTap() { const hp = window._hpet; if (!hp) return; hp.tapReq = true; if (typeof buzz === 'function') buzz(10); if (window._hPetFace) { window._hPetFace('amor', 2000); window._hPetSay('💕'); } }
         // Cuando el cielo cambia solo (pasa la hora), la imagen vieja se desvanece despacio sobre la nueva en vez de cambiar de golpe
         function skyCrossfade() {
@@ -10545,6 +10605,14 @@
         var _zenResizeT = null;
         window.addEventListener('resize', () => { clearTimeout(_zenResizeT); _zenResizeT = setTimeout(renderJardinIfOpen, 200); });
 
+        // Tocar el suelo del jardín: el Chuli va caminando hasta ahí
+        function gardenWalkTo(e, W, H, groundTop) {
+            const pet = window._pet; if (!pet || pet.hidden || petState().stage === 0 || pet.zone !== gardenZone()) return;
+            const svg = document.getElementById('zenSvg'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+            const p = pt.matrixTransform(svg.getScreenCTM().inverse()); if (p.y < groundTop + 10) return;
+            pet.target = { x: Math.max(W * 0.04, Math.min(W * 0.96, p.x)), y: Math.max(groundTop + 20, Math.min(H - 20, p.y)), user: true }; pet.wait = 0; pet.sit = 0;
+            tapMark(svg, p.x, p.y);
+        }
         function zenClick(e, W, H, groundTop) {
             if (window._movingTree !== null && window._movingTree !== undefined) {
                 const svg = document.getElementById('zenSvg'), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
@@ -10564,7 +10632,7 @@
                 window._placingDeco = null; saveData(); renderJardin(); showToast('✓ Listo, quedó ahí');
                 return;
             }
-            if (!window._plantingType) { gardenSelected = -1; return; }
+            if (!window._plantingType) { gardenSelected = -1; gardenWalkTo(e, W, H, groundTop); return; }
             const svg = document.getElementById('zenSvg');
             const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
             const p = pt.matrixTransform(svg.getScreenCTM().inverse());
