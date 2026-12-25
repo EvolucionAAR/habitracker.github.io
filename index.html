@@ -4114,7 +4114,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25i';
+        var APP_VERSION = '2026-12-25j';
         (function () {
             let busy = false;
             const check = () => {
@@ -5354,7 +5354,8 @@
 
         // ======== Vestidor del Chuli: color y ropa (se guarda en el jardín para que se combine bien entre dispositivos) ========
         var PET_STAGE_COLS = ['#f5e6c8', '#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33'];
-        var PET_COLORS = ['#7ee0a1', '#5ac8fa', '#bf8bff', '#ffcc33', '#ff8fab', '#ff6b6b', '#ffa94d', '#8ce99a', '#66d9e8', '#748ffc', '#f783ac', '#e599f7', '#c0a080', '#ced4da', '#ffffff', '#495057'];
+        // 16 colores bien distintos entre sí (sin tonos repetidos)
+        var PET_COLORS = ['#7ee0a1', '#2f9e44', '#5ac8fa', '#1c7ed6', '#bf8bff', '#7048e8', '#ffcc33', '#ffa94d', '#ff6b6b', '#ff8fab', '#d6336c', '#12b886', '#c0a080', '#8d5524', '#ced4da', '#343a40'];
         var PET_WEAR = [
             { id: 'gorro_lana', name: 'Gorro de lana', slot: 'hat', price: 60, svg: '<path d="M27 34 Q27 11 50 10 Q73 11 73 34 Z" fill="#e0574f"/><path d="M34 16 v18 M42 12 v22 M50 11 v23 M58 12 v22 M66 16 v18" stroke="rgba(0,0,0,.12)" stroke-width="2"/><rect x="24" y="29" width="52" height="9" rx="4.5" fill="#f2f2f2"/><circle cx="50" cy="8" r="6" fill="#f2f2f2"/>' },
             { id: 'galera', name: 'Galera', slot: 'hat', price: 120, svg: '<ellipse cx="50" cy="24" rx="27" ry="5" fill="#222"/><rect x="36" y="-4" width="28" height="28" rx="3" fill="#2a2a2a"/><rect x="36" y="14" width="28" height="6" fill="#c92a2a"/><path d="M39 -1 v20" stroke="rgba(255,255,255,.15)" stroke-width="3"/>' },
@@ -5384,7 +5385,7 @@
             let grid = '';
             if (tab === 'color') {
                 grid = `<button class="vest-card ${!L.color ? 'on' : ''}" onclick="vestSet('color', null)">${prev(Object.assign({}, L, { color: null }))}<span>Original</span><small>${!L.color ? '✓ Puesto' : 'Gratis'}</small></button>` +
-                    PET_COLORS.map(c => { const o = own.includes('c' + c); return `<button class="vest-card ${L.color === c ? 'on' : ''}" onclick="vestSet('color','${c}')">${prev(Object.assign({}, L, { color: c }))}<span><i class="vest-dot" style="background:${c}"></i></span><small>${L.color === c ? '✓ Puesto' : o ? 'Tuyo' : '🪙 40'}</small></button>`; }).join('');
+                    PET_COLORS.filter(c => c !== PET_STAGE_COLS[P.stage]).concat(L.color && !PET_COLORS.includes(L.color) ? [L.color] : []).map(c => { const o = own.includes('c' + c); return `<button class="vest-card ${L.color === c ? 'on' : ''}" onclick="vestSet('color','${c}')">${prev(Object.assign({}, L, { color: c }))}<span><i class="vest-dot" style="background:${c}"></i></span><small>${L.color === c ? '✓ Puesto' : o ? 'Tuyo' : '🪙 40'}</small></button>`; }).join('');
             } else {
                 grid = `<button class="vest-card ${!L[tab] ? 'on' : ''}" onclick="vestSet('${tab}', null)">${prev(Object.assign({}, L, { [tab]: null }))}<span>Nada</span><small>${!L[tab] ? '✓ Puesto' : ''}</small></button>` +
                     PET_WEAR.filter(w => w.slot === tab).map(w => { const o = own.includes(w.id), on = L[tab] === w.id; return `<button class="vest-card ${on ? 'on' : ''} ${!o && coins < w.price ? 'poor' : ''}" onclick="vestSet('${tab}','${w.id}')">${prev(Object.assign({}, L, { [tab]: w.id }))}<span>${w.name}</span><small>${on ? '✓ Puesto' : o ? 'Tuyo' : '🪙 ' + w.price}</small></button>`; }).join('');
