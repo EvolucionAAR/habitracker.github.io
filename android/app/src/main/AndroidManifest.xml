@@ -2,6 +2,8 @@
 <!-- Habit Tracker: abre la web a pantalla completa con Chrome (así el inicio de sesión con Google funciona) -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
         android:label="Habit Tracker"
         android:icon="@mipmap/ic_launcher"
@@ -36,9 +38,12 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/habit_widget_info" />
         </receiver>
+        <receiver android:name=".Reminders" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
         <activity android:name=".MarkActivity" android:exported="false" android:noHistory="true" android:excludeFromRecents="true"
             android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-        <activity android:name=".PairActivity" android:exported="true" android:noHistory="true" android:excludeFromRecents="true"
+        <activity android:name=".PairActivity" android:exported="true" android:excludeFromRecents="true"
             android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

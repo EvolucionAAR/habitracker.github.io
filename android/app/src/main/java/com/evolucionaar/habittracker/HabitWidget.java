@@ -65,6 +65,7 @@ public class HabitWidget extends AppWidgetProvider {
                     h.disconnect();
                 }
             } catch (Exception ignored) { }
+            Reminders.schedule(c);
             render(c);
             if (pr != null) pr.finish();
         }).start();
