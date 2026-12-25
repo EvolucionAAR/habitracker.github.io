@@ -1422,7 +1422,7 @@
         .vis-gift { animation: giftBob 1.8s ease-in-out infinite; } @keyframes giftBob { 50% { transform: translate(60px, -3px); } }
         .vis-heart { animation: giftBob2 1.8s ease-in-out infinite; } @keyframes giftBob2 { 50% { transform: translateY(-4px); } }
         .hd-freq { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; } .hd-flabel { font-size: 0.78rem; font-weight: 800; color: var(--text-main); }
-        .hd-seg3 { display: grid !important; grid-template-columns: repeat(3, 1fr); } .hd-seg3 button { font-size: 0.74rem !important; padding: 8px 4px !important; }
+        .hd-seg3 { display: grid !important; grid-template-columns: repeat(4, 1fr); } .hd-seg3 button { font-size: 0.74rem !important; padding: 8px 4px !important; }
         .hd-wdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .hd-wdays button { height: 34px; border-radius: 10px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-muted); font-weight: 800; font-size: 0.82rem; }
         .hd-wdays button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
         .hd-wkn { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 6px; } .hd-wkn button { height: 34px; border-radius: 10px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 800; font-size: 1rem; } .hd-wkn span { text-align: center; font-size: 0.86rem; color: var(--text-main); }
@@ -3675,11 +3675,12 @@
         function habitDaysMode(h) { return h.freq === 'days' && Array.isArray(h.days) && h.days.length > 0 && h.days.length < 7; }
         function dayScheduled(h, iso) { return !habitDaysMode(h) || h.days.includes(new Date(iso + 'T12:00:00').getDay()); }
         function weeklyN(h) { return Math.max(1, Math.min(6, Math.round(+h.weeklyN || 3))); }
+        function monthlyN(h) { return Math.max(1, Math.min(28, Math.round(+h.monthlyN || 4))); }
         function mondayOf(iso) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return localISO(d); }
         function effHist(h) {
             const base = h.history || {};
-            const weekly = h.freq === 'weekly', pz = (h.pauses || []).length;
-            if (!pz && !habitDaysMode(h) && !weekly) return base;
+            const weekly = h.freq === 'weekly', monthly = h.freq === 'monthly', pz = (h.pauses || []).length;
+            if (!pz && !habitDaysMode(h) && !weekly && !monthly) return base;
             const t = localISO(new Date()), key = String(h.id);
             if (effCache[key] && effCache[key].t === t) return effCache[key].v;
             const out = Object.assign({}, base);
@@ -3687,10 +3688,12 @@
             const d = new Date(((starts[0] && starts[0] < t) ? starts[0] : t) + 'T12:00:00'), lim = new Date(); lim.setDate(lim.getDate() - 3660); if (d < lim) d.setTime(lim.getTime());
             const curMon = mondayOf(t);
             let wk = null, wkDays = [], wkDone = 0;
-            const flush = () => { if (weekly && wk && (wkDone >= weeklyN(h) || wk === curMon)) wkDays.forEach(x => { if (!out[x]) out[x] = 'skip'; }); };
+            const curMonth = t.slice(0, 7), N = weekly ? weeklyN(h) : monthlyN(h);
+            // En "por semana" / "por mes": si cumpliste la cantidad (o el período sigue en curso), los demás días no cortan la racha
+            const flush = () => { if ((weekly || monthly) && wk && (wkDone >= N || wk === curMon || wk === curMonth)) wkDays.forEach(x => { if (!out[x]) out[x] = 'skip'; }); };
             while (localISO(d) <= t) {
                 const iso = localISO(d);
-                if (weekly) { const m = mondayOf(iso); if (m !== wk) { flush(); wk = m; wkDays = []; wkDone = 0; } wkDays.push(iso); if (base[iso] === 'done') wkDone++; }
+                if (weekly || monthly) { const m = weekly ? mondayOf(iso) : iso.slice(0, 7); if (m !== wk) { flush(); wk = m; wkDays = []; wkDone = 0; } wkDays.push(iso); if (base[iso] === 'done') wkDone++; }
                 if (!out[iso] && (habitPausedOn(h, iso) || !dayScheduled(h, iso))) out[iso] = 'skip';
                 d.setDate(d.getDate() + 1);
             }
@@ -3703,20 +3706,24 @@
             const t = localISO(new Date());
             if (habitIsPaused(h) || !dayScheduled(h, t)) return false;
             if (h.freq === 'weekly') { const m = mondayOf(t); let c = 0; Object.keys(h.history || {}).forEach(k => { if (k >= m && k < t && h.history[k] === 'done') c++; }); return c < weeklyN(h) || (h.history || {})[t] === 'done'; }
+            if (h.freq === 'monthly') { const m = t.slice(0, 7) + '-01'; let c = 0; Object.keys(h.history || {}).forEach(k => { if (k >= m && k < t && h.history[k] === 'done') c++; }); return c < monthlyN(h) || (h.history || {})[t] === 'done'; }
             return true;
         }
         function freqLabel(h) {
             if (h.freq === 'weekly') return `${weeklyN(h)} ${weeklyN(h) === 1 ? 'vez' : 'veces'} por semana`;
+            if (h.freq === 'monthly') return `${monthlyN(h)} ${monthlyN(h) === 1 ? 'vez' : 'veces'} por mes`;
             if (habitDaysMode(h)) return [1, 2, 3, 4, 5, 6, 0].filter(x => h.days.includes(x)).map(x => WD_NAMES[x]).join(' · ');
             return 'Todos los días';
         }
         function hdFreqHTML(h) {
-            const mode = h.freq === 'weekly' ? 'weekly' : habitDaysMode(h) || h.freq === 'days' ? 'days' : 'daily', days = Array.isArray(h.days) && h.days.length ? h.days : [1, 2, 3, 4, 5];
+            const mode = h.freq === 'weekly' ? 'weekly' : h.freq === 'monthly' ? 'monthly' : habitDaysMode(h) || h.freq === 'days' ? 'days' : 'daily', days = Array.isArray(h.days) && h.days.length ? h.days : [1, 2, 3, 4, 5];
             const paused = habitIsPaused(h), cur = (h.pauses || []).find(p => p && !p.to);
             return `<div class="hd-freq"><div class="hd-flabel">📅 Frecuencia</div>
-                <div class="hd-seg hd-seg3"><button class="${mode === 'daily' ? 'on' : ''}" onclick="hdSetFreq('daily')">Todos los días</button><button class="${mode === 'days' ? 'on' : ''}" onclick="hdSetFreq('days')">Días elegidos</button><button class="${mode === 'weekly' ? 'on' : ''}" onclick="hdSetFreq('weekly')">Veces por semana</button></div>
+                <div class="hd-seg hd-seg3"><button class="${mode === 'daily' ? 'on' : ''}" onclick="hdSetFreq('daily')">Todos los días</button><button class="${mode === 'days' ? 'on' : ''}" onclick="hdSetFreq('days')">Días elegidos</button><button class="${mode === 'weekly' ? 'on' : ''}" onclick="hdSetFreq('weekly')">Por semana</button><button class="${mode === 'monthly' ? 'on' : ''}" onclick="hdSetFreq('monthly')">Por mes</button></div>
                 ${mode === 'days' ? `<div class="hd-wdays">${[1, 2, 3, 4, 5, 6, 0].map(x => `<button class="${days.includes(x) ? 'on' : ''}" onclick="hdToggleWd(${x})">${WD_NAMES[x]}</button>`).join('')}</div>` : ''}
                 ${mode === 'weekly' ? `<div class="hd-wkn"><button onclick="hdSetWeeklyN(${weeklyN(h) - 1})" aria-label="Menos">−</button><span><b>${weeklyN(h)}</b> ${weeklyN(h) === 1 ? 'vez' : 'veces'} por semana</span><button onclick="hdSetWeeklyN(${weeklyN(h) + 1})" aria-label="Más">+</button></div><div class="hd-fhelp">La racha sigue mientras cumplas ${weeklyN(h)} ${weeklyN(h) === 1 ? 'vez' : 'veces'} cada semana (de lunes a domingo).</div>` : ''}
+                ${mode === 'monthly' ? `<div class="hd-wkn"><button onclick="hdSetMonthlyN(${monthlyN(h) - 1})" aria-label="Menos">−</button><span><b>${monthlyN(h)}</b> ${monthlyN(h) === 1 ? 'vez' : 'veces'} por mes</span><button onclick="hdSetMonthlyN(${monthlyN(h) + 1})" aria-label="Más">+</button></div><div class="hd-fhelp">La racha sigue mientras cumplas ${monthlyN(h)} ${monthlyN(h) === 1 ? 'vez' : 'veces'} cada mes. Este mes llevás <b>${Object.keys(h.history || {}).filter(k => k.startsWith(localISO(new Date()).slice(0, 7)) && h.history[k] === 'done').length}</b>.</div>` : ''}
+                ${mode === 'weekly' ? `<div class="hd-fhelp">Esta semana llevás <b>${Object.keys(h.history || {}).filter(k => k >= mondayOf(localISO(new Date())) && h.history[k] === 'done').length}</b>.</div>` : ''}
                 ${mode === 'days' ? `<div class="hd-fhelp">Los días que no tocan no cortan la racha ni bajan el porcentaje.</div>` : ''}
                 </div>
                 <div class="hd-row2">
@@ -3726,8 +3733,9 @@
                 ${paused && cur ? `<div class="hd-fhelp hd-paused">⏸️ En pausa desde el ${new Date(cur.from + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}. Los días en pausa no cortan la racha.</div>` : ''}
                 ${h.remind ? `<label class="hd-field hd-since"><span>⏰ Avisarme a las</span><input type="time" value="${h.remind}" onchange="hdSetRemind(this.value || '09:00')"></label><div class="hd-fhelp">${remindHelp()}</div>` : ''}`;
         }
-        function hdSetFreq(m) { const h = hdHabit(); if (!h) return; h.freq = m === 'daily' ? undefined : m; if (m === 'days' && !(Array.isArray(h.days) && h.days.length)) h.days = [1, 2, 3, 4, 5]; if (m === 'weekly' && !h.weeklyN) h.weeklyN = 3; saveData(); renderCalendar(); renderHabitDetail(); }
+        function hdSetFreq(m) { const h = hdHabit(); if (!h) return; h.freq = m === 'daily' ? undefined : m; if (m === 'days' && !(Array.isArray(h.days) && h.days.length)) h.days = [1, 2, 3, 4, 5]; if (m === 'weekly' && !h.weeklyN) h.weeklyN = 3; if (m === 'monthly' && !h.monthlyN) h.monthlyN = 4; saveData(); renderCalendar(); renderHabitDetail(); }
         function hdToggleWd(x) { const h = hdHabit(); if (!h) return; const d = new Set(Array.isArray(h.days) && h.days.length ? h.days : [1, 2, 3, 4, 5]); d.has(x) ? d.delete(x) : d.add(x); if (!d.size) return showToast('Elegí al menos un día'); h.days = [...d].sort(); saveData(); renderCalendar(); renderHabitDetail(); }
+        function hdSetMonthlyN(n) { const h = hdHabit(); if (!h) return; h.monthlyN = Math.max(1, Math.min(28, n)); saveData(); renderCalendar(); renderHabitDetail(); }
         function hdSetWeeklyN(n) { const h = hdHabit(); if (!h) return; h.weeklyN = Math.max(1, Math.min(6, n)); saveData(); renderCalendar(); renderHabitDetail(); }
         function hdSetPause(on) {
             const h = hdHabit(); if (!h) return; const t = localISO(new Date()); h.pauses = (h.pauses || []).filter(Boolean);
@@ -3857,7 +3865,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25a';
+        var APP_VERSION = '2026-12-25b';
         (function () {
             let busy = false;
             const check = () => {
@@ -3982,7 +3990,7 @@
             const now = new Date(), t = localISO(now), hr = now.getHours();
             const dismissed = (state.settings.alertOff || '') === t;
             const doneToday = h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) : (h.history || {})[t] === 'done';
-            const risk = hr >= 19 && !dismissed ? (state.habits || []).filter(h => !h.archived && !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]) && habitDueToday(h) && h.freq !== 'weekly').map(h => [h, habitStreak(h)]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]) : [];
+            const risk = hr >= 19 && !dismissed ? (state.habits || []).filter(h => !h.archived && !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]) && habitDueToday(h) && h.freq !== 'weekly' && h.freq !== 'monthly').map(h => [h, habitStreak(h)]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]) : [];
             if (!risk.length) { bar.style.display = 'none'; return; }
             const [h, st] = risk[0], left = 24 - hr - (now.getMinutes() > 0 ? 1 : 0), more = risk.length - 1;
             bar.style.display = '';
