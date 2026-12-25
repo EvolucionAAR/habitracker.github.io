@@ -1520,6 +1520,20 @@
         .bk-colors { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; } .bk-colors button { aspect-ratio: 1; border-radius: 8px; border: 2px solid transparent; } .bk-colors button.on { border-color: var(--text-main); box-shadow: 0 0 0 2px var(--bg-surface) inset; }
         @media (max-width: 600px) { .bk-colors { grid-template-columns: repeat(6, 1fr); } }
         .bk-btns { display: flex; gap: 8px; } .bk-btns button { flex: 1; padding: 13px; border-radius: 14px; font-weight: 800; } .bk-save { background: var(--primary); color: #fff; } .bk-del { background: var(--bg-body); color: var(--danger); border: 1px solid var(--border-color); flex: 0 0 auto !important; padding: 13px 16px !important; }
+        .hd-seg-t { display: grid !important; grid-template-columns: repeat(3, 1fr); } .hd-seg-t button { font-size: 0.78rem !important; padding: 8px 4px !important; }
+        .rd-cfg { display: flex; flex-direction: column; gap: 7px; } .rd-two { display: grid !important; grid-template-columns: 1fr 1fr; } .rd-three { grid-template-columns: repeat(3, 1fr) !important; }
+        .rd-card { margin: 4px 0 12px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 16%, var(--bg-body)), var(--bg-body)); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 12px; }
+        .rd-gt { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; } .rd-gt span { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); } .rd-gt b { font-size: 1rem; color: var(--text-main); } .rd-ok { color: var(--success); font-weight: 800; font-size: 0.78rem; }
+        .rd-book { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+        .rd-spine { width: 40px; height: 108px; border-radius: 5px 5px 3px 3px; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.14) 18%, rgba(0,0,0,0) 30%, rgba(0,0,0,.3)), var(--bc); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(0,0,0,.35); overflow: hidden; }
+        .rd-spine span { writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; font-weight: 800; font-size: 0.66rem; max-height: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rd-binfo { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .rd-binfo small { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); } .rd-binfo b { font-size: 1rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rd-binfo i { font-size: 0.8rem; color: var(--text-muted); }
+        .rd-bprog { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; } .rd-bprog span { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+        .rd-change { align-self: flex-start; font-size: 0.74rem; font-weight: 700; color: var(--primary); padding: 2px 0; }
+        .rd-pick { padding: 14px; border-radius: 14px; border: 1px dashed var(--primary); color: var(--text-main); font-weight: 800; background: transparent; }
+        .rd-acts { display: flex; gap: 6px; } .rd-acts button { flex: 1; padding: 11px 6px; border-radius: 12px; background: var(--bg-surface-hover); color: var(--text-main); font-weight: 800; font-size: 0.84rem; } .rd-acts .rd-main { background: var(--success); color: #fff; flex: 1.6; }
+        .rb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .rb-two > div { display: flex; flex-direction: column; gap: 4px; }
+        .rf { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; } .rf h3 { margin: 6px 0 0; font-size: 1.2rem; color: var(--text-main); } .rf p { margin: 0; color: var(--text-muted); } .rf-btn { width: 100%; margin-top: 6px; padding: 13px; border-radius: 14px; }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -3312,17 +3326,18 @@
                     <div><b>${habitBestStreak(h)}</b><span>Mejor racha</span></div>
                     <div><b>${total}</b><span>Días cumplidos</span></div>
                 </div>`}
+                ${isReading(h) ? readCardHTML(h) : ''}
                 ${qty ? (() => {
                     const v = qtyGet(h, hdSel), g = Math.max(1, +h.goal || 1), pct = Math.min(100, Math.round(v / g * 100));
                     const dLabel = hdSel === todayISO ? 'Hoy' : new Date(hdSel + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-                    return `<div class="hd-label hd-label-row"><span>${dLabel}</span><span class="hd-streakchip">🔥 ${habitStreak(h)} días · meta ${fmtNum(g)}${unit ? ' ' + unit : ''}</span></div>
+                    return `<div class="hd-label hd-label-row"><span>${dLabel}</span><span class="hd-streakchip">🔥 ${habitStreak(h)} ${habitStreak(h) === 1 ? 'día' : 'días'} · ${isReading(h) && h.reading.period !== 'day' ? `meta ${fmtNum(h.reading.target)} ${h.reading.unit} por ${h.reading.period === 'week' ? 'semana' : 'mes'}` : `meta ${fmtNum(g)}${unit ? ' ' + (g === 1 && /s$/.test(unit) ? unit.slice(0, -1) : unit) : ''}`}</span></div>
                     <div class="hd-qty">
                         <button onclick="hdQtyAdd(-1)" aria-label="Restar uno">−</button>
                         <input type="number" inputmode="numeric" min="0" value="${v}" onchange="hdQtySet(this.value)" onkeydown="if(event.key==='Enter') this.blur()">
                         <button onclick="hdQtyAdd(1)" aria-label="Sumar uno">+</button>
                     </div>
                     <div class="hd-qtybar"><div style="width:${pct}%; background:${v >= g ? 'var(--success)' : 'var(--primary)'}"></div></div>
-                    <div class="hd-qtyquick">
+                    <div class="hd-qtyquick" ${isReading(h) ? 'style="display:none"' : ''}>
                         <button onclick="hdQtyAdd(5)">+5</button><button onclick="hdQtyAdd(10)">+10</button><button onclick="hdQtySet(${g})">Meta (${fmtNum(g)})</button>
                     </div>
                     <div class="hd-qtystate">
@@ -3353,8 +3368,9 @@
                 </div><div class="hd-notes">${hdNotesHTML(h)}</div><div class="hd-setwrap">
                 <div class="hd-label">Ajustes</div>
                 <div class="hd-set">
-                    <div class="hd-seg"><button class="${qty ? '' : 'on'}" onclick="hdSetType('check')">✓ Sí / No</button><button class="${qty ? 'on' : ''}" onclick="hdSetType('qty')">🔢 Por cantidad</button></div>
-                    ${qty ? `<div class="hd-row2">
+                    <div class="hd-seg hd-seg-t"><button class="${qty ? '' : 'on'}" onclick="hdSetType('check')">✓ Sí / No</button><button class="${qty && !isReading(h) ? 'on' : ''}" onclick="hdSetType('qty')">🔢 Cantidad</button><button class="${isReading(h) ? 'on' : ''}" onclick="hdSetType('reading')">📖 Lectura</button></div>
+                    ${isReading(h) ? readCfgHTML(h) : ''}
+                    ${qty && !isReading(h) ? `<div class="hd-row2">
                         <label class="hd-field"><span>Meta diaria</span><input type="number" min="1" value="${+h.goal || 1}" onchange="hdSetField('goal', Math.max(1, Math.round(+this.value || 1)))"></label>
                         <label class="hd-field"><span>Unidad</span><input value="${unit}" placeholder="Ej: flexiones" onchange="hdSetField('unit', this.value.trim())"></label>
                     </div>` : ''}
@@ -3451,6 +3467,12 @@
         function hdSelectDay(iso) { hdSel = iso; renderHabitDetail(); }
         function hdSetType(t) {
             const h = hdHabit(); if (!h) return;
+            if (t === 'reading') {
+                h.type = 'qty'; h.autoOn = false; if (!h.amounts) h.amounts = {};
+                h.reading = h.reading || { unit: 'capítulos', period: 'day', target: 1 }; readApplyGoal(h);
+                saveData(); renderCalendar(); renderHabitDetail(); return;
+            }
+            delete h.reading;
             if (t === 'qty') {
                 h.type = 'qty';
                 if (!h.goal) h.goal = 10;
@@ -3579,7 +3601,8 @@
             }
             const L = [];
             if (qty && v > 0) L.push(`💪 Te faltan ${fmtNum(g - v)}${u} para la meta de hoy`);
-            else if (qty) L.push(`🎯 Hoy tocan ${fmtNum(g)}${u}. ¡Arrancá!`);
+            else if (qty && isReading(h) && h.reading.period !== 'day') L.push(`📖 Esta ${h.reading.period === 'week' ? 'semana' : 'mes'} tu meta es ${fmtNum(h.reading.target)} ${h.reading.unit}. ¡Un capítulo a la vez!`.replace('Esta mes', 'Este mes'));
+            else if (qty) L.push(`🎯 Hoy ${g === 1 ? 'toca' : 'tocan'} ${fmtNum(g)}${g === 1 ? u.replace(/s$/, '') : u}. ¡Arrancá!`);
             L.push(streak > 0 ? `🔥 Si cumplís hoy, llegás a ${next} ${plural(next)} seguidos` : '🚀 Cada racha empieza con un día. ¡Empezá hoy!');
             if (mile && streak > 0) L.push(mile === next ? `🏆 ¡Si cumplís hoy, llegás a los ${mile} días!` : `🏁 Si cumplís hoy, quedás a ${mile - next} ${plural(mile - next)} de los ${mile}`);
             if (!qty && pr < 100) L.push(`📈 Si cumplís hoy, el mes sube a ${prNext}%`);
@@ -3762,7 +3785,8 @@
         function mondayOf(iso) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return localISO(d); }
         function effHist(h) {
             const base = h.history || {};
-            const weekly = h.freq === 'weekly', monthly = h.freq === 'monthly', pz = (h.pauses || []).length;
+            const rd = isReading(h) && h.reading.period !== 'day' ? h.reading.period : null;
+            const weekly = rd ? rd === 'week' : h.freq === 'weekly', monthly = rd ? rd === 'month' : h.freq === 'monthly', pz = (h.pauses || []).length;
             if (!pz && !habitDaysMode(h) && !weekly && !monthly) return base;
             const t = localISO(new Date()), key = String(h.id);
             if (effCache[key] && effCache[key].t === t) return effCache[key].v;
@@ -3771,12 +3795,12 @@
             const d = new Date(((starts[0] && starts[0] < t) ? starts[0] : t) + 'T12:00:00'), lim = new Date(); lim.setDate(lim.getDate() - 3660); if (d < lim) d.setTime(lim.getTime());
             const curMon = mondayOf(t);
             let wk = null, wkDays = [], wkDone = 0;
-            const curMonth = t.slice(0, 7), N = weekly ? weeklyN(h) : monthlyN(h);
+            const curMonth = t.slice(0, 7), N = rd ? Math.max(1, +h.reading.target || 1) : weekly ? weeklyN(h) : monthlyN(h);
             // En "por semana" / "por mes": si cumpliste la cantidad (o el período sigue en curso), los demás días no cortan la racha
             const flush = () => { if ((weekly || monthly) && wk && (wkDone >= N || wk === curMon || wk === curMonth)) wkDays.forEach(x => { if (!out[x]) out[x] = 'skip'; }); };
             while (localISO(d) <= t) {
                 const iso = localISO(d);
-                if (weekly || monthly) { const m = weekly ? mondayOf(iso) : iso.slice(0, 7); if (m !== wk) { flush(); wk = m; wkDays = []; wkDone = 0; } wkDays.push(iso); if (base[iso] === 'done') wkDone++; }
+                if (weekly || monthly) { const m = weekly ? mondayOf(iso) : iso.slice(0, 7); if (m !== wk) { flush(); wk = m; wkDays = []; wkDone = 0; } wkDays.push(iso); wkDone += rd ? Math.max(qtyGet(h, iso), base[iso] === 'done' ? 1 : 0) : (base[iso] === 'done' ? 1 : 0); }
                 if (!out[iso] && (habitPausedOn(h, iso) || !dayScheduled(h, iso))) out[iso] = 'skip';
                 d.setDate(d.getDate() + 1);
             }
@@ -3788,6 +3812,7 @@
         function habitDueToday(h) {
             const t = localISO(new Date());
             if (habitIsPaused(h) || !dayScheduled(h, t)) return false;
+            if (isReading(h) && h.reading.period !== 'day') { const r = readPeriodRange(h); return qtySum(h, r[0], t) - qtyGet(h, t) < Math.max(1, +h.reading.target || 1) || qtyGet(h, t) > 0; }
             if (h.freq === 'weekly') { const m = mondayOf(t); let c = 0; Object.keys(h.history || {}).forEach(k => { if (k >= m && k < t && h.history[k] === 'done') c++; }); return c < weeklyN(h) || (h.history || {})[t] === 'done'; }
             if (h.freq === 'monthly') { const m = t.slice(0, 7) + '-01'; let c = 0; Object.keys(h.history || {}).forEach(k => { if (k >= m && k < t && h.history[k] === 'done') c++; }); return c < monthlyN(h) || (h.history || {})[t] === 'done'; }
             return true;
@@ -3801,14 +3826,14 @@
         function hdFreqHTML(h) {
             const mode = h.freq === 'weekly' ? 'weekly' : h.freq === 'monthly' ? 'monthly' : habitDaysMode(h) || h.freq === 'days' ? 'days' : 'daily', days = Array.isArray(h.days) && h.days.length ? h.days : [1, 2, 3, 4, 5];
             const paused = habitIsPaused(h), cur = (h.pauses || []).find(p => p && !p.to);
-            return `<div class="hd-freq"><div class="hd-flabel">📅 Frecuencia</div>
+            return `${isReading(h) ? '' : `<div class="hd-freq"><div class="hd-flabel">📅 Frecuencia</div>`}${isReading(h) ? '<!--' : ''}
                 <div class="hd-seg hd-seg3"><button class="${mode === 'daily' ? 'on' : ''}" onclick="hdSetFreq('daily')">Todos los días</button><button class="${mode === 'days' ? 'on' : ''}" onclick="hdSetFreq('days')">Días elegidos</button><button class="${mode === 'weekly' ? 'on' : ''}" onclick="hdSetFreq('weekly')">Por semana</button><button class="${mode === 'monthly' ? 'on' : ''}" onclick="hdSetFreq('monthly')">Por mes</button></div>
                 ${mode === 'days' ? `<div class="hd-wdays">${[1, 2, 3, 4, 5, 6, 0].map(x => `<button class="${days.includes(x) ? 'on' : ''}" onclick="hdToggleWd(${x})">${WD_NAMES[x]}</button>`).join('')}</div>` : ''}
                 ${mode === 'weekly' ? `<div class="hd-wkn"><button onclick="hdSetWeeklyN(${weeklyN(h) - 1})" aria-label="Menos">−</button><span><b>${weeklyN(h)}</b> ${weeklyN(h) === 1 ? 'vez' : 'veces'} por semana</span><button onclick="hdSetWeeklyN(${weeklyN(h) + 1})" aria-label="Más">+</button></div><div class="hd-fhelp">La racha sigue mientras cumplas ${weeklyN(h)} ${weeklyN(h) === 1 ? 'vez' : 'veces'} cada semana (de lunes a domingo).</div>` : ''}
                 ${mode === 'monthly' ? `<div class="hd-wkn"><button onclick="hdSetMonthlyN(${monthlyN(h) - 1})" aria-label="Menos">−</button><span><b>${monthlyN(h)}</b> ${monthlyN(h) === 1 ? 'vez' : 'veces'} por mes</span><button onclick="hdSetMonthlyN(${monthlyN(h) + 1})" aria-label="Más">+</button></div><div class="hd-fhelp">La racha sigue mientras cumplas ${monthlyN(h)} ${monthlyN(h) === 1 ? 'vez' : 'veces'} cada mes. Este mes llevás <b>${Object.keys(h.history || {}).filter(k => k.startsWith(localISO(new Date()).slice(0, 7)) && h.history[k] === 'done').length}</b>.</div>` : ''}
                 ${mode === 'weekly' ? `<div class="hd-fhelp">Esta semana llevás <b>${Object.keys(h.history || {}).filter(k => k >= mondayOf(localISO(new Date())) && h.history[k] === 'done').length}</b>.</div>` : ''}
                 ${mode === 'days' ? `<div class="hd-fhelp">Los días que no tocan no cortan la racha ni bajan el porcentaje.</div>` : ''}
-                </div>
+                </div>${isReading(h) ? '-->' : ''}
                 <div class="hd-row2">
                     <div class="hd-toggle" title="Pausar el hábito (viaje, enfermedad): no corta la racha"><span>⏸️ Pausado</span><div class="switch-toggle ${paused ? 'active' : ''}" onclick="hdSetPause(${!paused})"></div></div>
                     <div class="hd-toggle" title="Aviso diario a esta hora"><span>⏰ Aviso</span><div class="switch-toggle ${h.remind ? 'active' : ''}" onclick="hdSetRemind(${h.remind ? 'null' : "'09:00'"})"></div></div>
@@ -4069,7 +4094,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25g';
+        var APP_VERSION = '2026-12-25h';
         (function () {
             let busy = false;
             const check = () => {
@@ -4194,7 +4219,7 @@
             const now = new Date(), t = localISO(now), hr = now.getHours();
             const dismissed = (state.settings.alertOff || '') === t;
             const doneToday = h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) : (h.history || {})[t] === 'done';
-            const risk = hr >= 19 && !dismissed ? (state.habits || []).filter(h => !h.archived && !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]) && habitDueToday(h) && h.freq !== 'weekly' && h.freq !== 'monthly').map(h => [h, habitStreak(h)]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]) : [];
+            const risk = hr >= 19 && !dismissed ? (state.habits || []).filter(h => !h.archived && !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]) && habitDueToday(h) && h.freq !== 'weekly' && h.freq !== 'monthly' && !(isReading(h) && h.reading.period !== 'day')).map(h => [h, habitStreak(h)]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]) : [];
             if (!risk.length) { bar.style.display = 'none'; return; }
             const [h, st] = risk[0], left = 24 - hr - (now.getMinutes() > 0 ? 1 : 0), more = risk.length - 1;
             bar.style.display = '';
@@ -8280,6 +8305,78 @@
             clearTimeout(window._pfT); window._pfT = setTimeout(() => { const y = document.getElementById('customSectionBody'); const st = y ? y.scrollTop : 0; renderPerfil(); if (y) y.scrollTop = st; }, 250);
         }
 
+
+        // ======== 📖 Hábito de Lectura: meta por día/semana/mes, libro actual y "Terminé un capítulo" ========
+        function isReading(h) { return !!h && h.type === 'qty' && !!h.reading; }
+        function readApplyGoal(h) { const r = h.reading; r.unit = r.unit === 'páginas' ? 'páginas' : 'capítulos'; r.target = Math.max(1, Math.min(2000, Math.round(+r.target || 1))); h.unit = r.unit; h.goal = r.period === 'day' ? r.target : 1; }
+        function readPeriodRange(h) { const t = localISO(new Date()), p = h.reading.period; return p === 'week' ? [mondayOf(t), t] : p === 'month' ? [t.slice(0, 8) + '01', t] : [t, t]; }
+        function readCfgHTML(h) {
+            const r = h.reading;
+            return `<div class="rd-cfg"><div class="hd-flabel">📖 Meta de lectura</div>
+                <div class="hd-seg rd-two"><button class="${r.unit === 'capítulos' ? 'on' : ''}" onclick="readSet('unit','capítulos')">Capítulos</button><button class="${r.unit === 'páginas' ? 'on' : ''}" onclick="readSet('unit','páginas')">Páginas</button></div>
+                <div class="hd-wkn"><button onclick="readSet('target', ${r.target - (r.unit === 'páginas' && r.target > 10 ? 5 : 1)})" aria-label="Menos">−</button><span><b>${fmtNum(r.target)}</b> ${r.target === 1 ? r.unit.slice(0, -1) : r.unit}</span><button onclick="readSet('target', ${r.target + (r.unit === 'páginas' && r.target >= 10 ? 5 : 1)})" aria-label="Más">+</button></div>
+                <div class="hd-seg hd-seg3 rd-three"><button class="${r.period === 'day' ? 'on' : ''}" onclick="readSet('period','day')">Por día</button><button class="${r.period === 'week' ? 'on' : ''}" onclick="readSet('period','week')">Por semana</button><button class="${r.period === 'month' ? 'on' : ''}" onclick="readSet('period','month')">Por mes</button></div>
+                <div class="hd-fhelp">Ejemplo: ${fmtNum(r.target)} ${r.target === 1 ? r.unit.slice(0, -1) : r.unit} ${{ day: 'por día', week: 'por semana', month: 'por mes' }[r.period]}. ${r.period !== 'day' ? 'La racha sigue mientras llegues a la meta en cada período.' : ''}</div></div>`;
+        }
+        function readSet(k, v) { const h = hdHabit(); if (!h || !h.reading) return; h.reading[k] = v; readApplyGoal(h); saveData(); renderCalendar(); renderHabitDetail(); }
+        function readCardHTML(h) {
+            const r = h.reading, t = localISO(new Date()), rg = readPeriodRange(h), sum = qtySum(h, rg[0], rg[1]), pct = Math.min(100, Math.round(sum / r.target * 100));
+            const pl = { day: 'Hoy', week: 'Esta semana', month: 'Este mes' }[r.period], b = r.book, u1 = r.unit.slice(0, -1);
+            return `<div class="rd-card">
+                <div class="rd-goal"><div class="rd-gt"><span>${pl}</span><b>${fmtNum(sum)} / ${fmtNum(r.target)} ${r.unit}</b></div><div class="hd-qtybar"><div style="width:${pct}%; background:${sum >= r.target ? 'var(--success)' : 'var(--primary)'}"></div></div>${sum >= r.target ? '<small class="rd-ok">✓ ¡Meta cumplida!</small>' : ''}</div>
+                ${b ? `<div class="rd-book"><div class="rd-spine" style="--bc:${escapeHTML(b.color || '#6366f1')}"><span>${escapeHTML(b.title)}</span></div>
+                    <div class="rd-binfo"><small>Estoy leyendo</small><b>${escapeHTML(b.title)}</b>${b.author ? `<i>${escapeHTML(b.author)}</i>` : ''}
+                        <div class="rd-bprog"><div class="hd-qtybar"><div style="width:${Math.min(100, Math.round((b.done || 0) / Math.max(1, b.total) * 100))}%; background:${escapeHTML(b.color || 'var(--primary)')}"></div></div><span>${r.unit === 'capítulos' ? 'Capítulo' : 'Página'} ${fmtNum(b.done || 0)} de ${fmtNum(b.total)}</span></div>
+                        <button class="rd-change" onclick="openReadBook()">Cambiar libro o progreso</button></div></div>`
+                : `<button class="rd-pick" onclick="openReadBook()">📖 Elegir qué libro estás leyendo</button>`}
+                <div class="rd-acts">${r.unit === 'capítulos' ? `<button class="rd-main" onclick="readAdd(1)">✓ Terminé un capítulo</button>`
+                    : `<button onclick="readAdd(5)">+5 págs</button><button onclick="readAdd(10)">+10 págs</button><button onclick="readAdd(20)">+20 págs</button><button class="rd-main" onclick="readAdd(1)">+1</button>`}</div>
+            </div>`;
+        }
+        function readAdd(n) {
+            const h = hdHabit(); if (!h || !h.reading) return; const t = localISO(new Date()), r = h.reading;
+            qtySet(h, t, qtyGet(h, t) + n);
+            if (r.book) { r.book.done = Math.min(r.book.total, (r.book.done || 0) + n); }
+            saveData(); renderCalendar(); renderHabitDetail();
+            showToast(r.unit === 'capítulos' ? `📖 ¡Capítulo terminado!${r.book ? ` Vas por el ${r.book.done} de ${r.book.total}` : ''}` : `📖 +${n} páginas`);
+            if (r.book && r.book.done >= r.book.total) setTimeout(() => readFinished(), 500);
+        }
+        // Libro actual: elegir, cambiar o corregir el progreso
+        var rbEdit = null;
+        function openReadBook() {
+            const h = hdHabit(); if (!h || !h.reading) return; const r = h.reading;
+            if (!rbEdit) rbEdit = r.book ? Object.assign({}, r.book) : { title: '', author: '', total: r.unit === 'páginas' ? 250 : 20, done: 0, color: BOOK_COLORS[pfBooks().length % BOOK_COLORS.length] };
+            const e = rbEdit, U = r.unit === 'páginas' ? 'Páginas' : 'Capítulos', st = r.unit === 'páginas' ? 10 : 1;
+            openGenericModal('📖 Libro que estoy leyendo', `<div class="bk"><div class="bk-prev" style="--bc:${e.color}"><span>${escapeHTML(e.title || 'Título')}</span></div><div class="bk-fields">
+                <label class="pfe-f"><span>Título</span><input maxlength="60" value="${escapeHTML(e.title)}" oninput="rbEdit.title=this.value; document.querySelector('.bk-prev span').textContent=this.value||'Título'" placeholder="Ej: Hábitos atómicos"></label>
+                <label class="pfe-f"><span>Autor (opcional)</span><input maxlength="40" value="${escapeHTML(e.author || '')}" oninput="rbEdit.author=this.value" placeholder="Ej: James Clear"></label>
+                <div class="rb-two"><div><div class="pfe-l">${U} en total</div><div class="hd-wkn"><button onclick="rbEdit.total=Math.max(1,rbEdit.total-${st}); openReadBook()">−</button><span><b>${fmtNum(e.total)}</b></span><button onclick="rbEdit.total=rbEdit.total+${st}; openReadBook()">+</button></div></div>
+                <div><div class="pfe-l">Voy por</div><div class="hd-wkn"><button onclick="rbEdit.done=Math.max(0,rbEdit.done-${st === 10 ? 1 : 1}); openReadBook()">−</button><span><b>${fmtNum(e.done)}</b></span><button onclick="rbEdit.done=Math.min(rbEdit.total,rbEdit.done+1); openReadBook()">+</button></div></div></div>
+                <div class="pfe-l">Color del lomo</div>
+                <div class="bk-colors">${BOOK_COLORS.map(c => `<button class="${e.color === c ? 'on' : ''}" style="background:${c}" onclick="rbEdit.color='${c}'; openReadBook()" aria-label="Color"></button>`).join('')}</div>
+                <div class="bk-btns">${r.book ? `<button class="bk-del" onclick="readDropBook()">Dejar este libro</button>` : ''}<button class="bk-save" onclick="readSaveBook()">Guardar</button></div>
+            </div></div>`, 'rbEdit=null; openHabitDetail(hdId)');
+            document.getElementById('gModalContent').classList.add('modal-wide');
+        }
+        function readSaveBook() { const h = hdHabit(); if (!h || !rbEdit) return; rbEdit.title = String(rbEdit.title || '').trim(); if (!rbEdit.title) return showToast('Escribí el título del libro'); h.reading.book = Object.assign({}, rbEdit, { done: Math.min(rbEdit.done || 0, rbEdit.total) }); rbEdit = null; saveData(); openHabitDetail(h.id); if (h.reading.book.done >= h.reading.book.total) setTimeout(readFinished, 400); }
+        function readDropBook() { const h = hdHabit(); if (!h) return; delete h.reading.book; rbEdit = null; saveData(); openHabitDetail(h.id); showToast('Libro quitado (no se agregó al estante)'); }
+        // Al terminar el libro: se festeja y se agrega al estante del perfil
+        var rfStars = 0;
+        function readFinished() {
+            const h = hdHabit(); if (!h || !h.reading || !h.reading.book) return; const b = h.reading.book;
+            triggerConfetti(); if (typeof playSound === 'function') try { playSound('win'); } catch (e) { }
+            openGenericModal('🎉 ¡Terminaste el libro!', `<div class="rf"><div class="bk-prev" style="--bc:${escapeHTML(b.color)}"><span>${escapeHTML(b.title)}</span></div>
+                <h3>${escapeHTML(b.title)}</h3>${b.author ? `<p>${escapeHTML(b.author)}</p>` : ''}
+                <div class="pfe-l">¿Qué te pareció?</div>
+                <div class="bk-stars rf-stars">${[1, 2, 3, 4, 5].map(n => `<button class="${rfStars >= n ? 'on' : ''}" onclick="rfStars=${n}; readFinished()">★</button>`).join('')}</div>
+                <button class="bk-save rf-btn" onclick="readToShelf()">📚 Agregar a mi estante</button></div>`, 'openHabitDetail(hdId)');
+        }
+        function readToShelf() {
+            const h = hdHabit(); if (!h || !h.reading || !h.reading.book) return; const b = h.reading.book;
+            pfBooks().push({ id: 'bk' + Date.now().toString(36), title: b.title, author: b.author || '', date: localISO(new Date()), stars: rfStars, color: b.color });
+            delete h.reading.book; rfStars = 0; saveData(); rbEdit = null; openReadBook();
+            showToast('📚 ¡Agregado a tu estante del perfil! ¿Qué vas a leer ahora?');
+        }
         // ======== 📚 Libros completados (en el perfil) ========
         var BOOK_COLORS = ['#6366f1', '#ef4444', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6', '#14b8a6', '#84cc16', '#a16207', '#334155', '#f97316'];
         function pfBooks() { const pr = state.settings.profile = state.settings.profile || { xp: 0, coins: 0 }; if (!Array.isArray(pr.books)) pr.books = []; return pr.books; }
