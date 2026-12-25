@@ -3865,7 +3865,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25b';
+        var APP_VERSION = '2026-12-25c';
         (function () {
             let busy = false;
             const check = () => {
@@ -9460,28 +9460,37 @@
         // Cosas en el piso según la estación (flores, hojas secas, escarcha)
         function seasonGround(W, H, gt, zone, night) {
             if (!seasonOn()) return ''; const S = seasonInfo(), r = rng(400 + zone), Y = fy => gt + 20 + fy * (H - gt - 40); let o = '';
-            if (S.k === 'primavera') for (let i = 0; i < 26; i++) { const x = r() * W, y = Y(0.05 + r() * 0.95), c = ['#ff8fc8', '#ffd43b', '#ffffff', '#b197fc', '#ff922b'][i % 5], sc = 1.1 + r() * 0.7;
+            // En el desierto no hay flores; en el jardín zen solo crecen en la franja de pasto del fondo (no sobre la arena)
+            const bio = ZONE_BIOME[zone], zen = bio === 'zen';
+            if (bio === 'desierto' && S.k !== 'invierno') return '';
+            if (S.k === 'primavera') for (let i = 0; i < (zen ? 16 : 26); i++) { const x = r() * W, y = zen ? gt - 4 + r() * 12 : Y(0.05 + r() * 0.95), c = ['#ff8fc8', '#ffd43b', '#ffffff', '#b197fc', '#ff922b'][i % 5], sc = 1.1 + r() * 0.7;
                 o += `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${sc.toFixed(2)})"><path d="M0,0 v-9" stroke="#4e8a42" stroke-width="1.6"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-13" rx="2.6" ry="4" fill="${c}" transform="rotate(${a} 0 -9)"/>`).join('')}<circle cx="0" cy="-9" r="2" fill="${c === '#ffd43b' ? '#e67700' : '#ffd43b'}"/></g>`; }
-            if (S.k === 'otono') for (let i = 0; i < 14; i++) { const x = r() * W, y = Y(0.05 + r() * 0.95); let lv = '';
+            if (S.k === 'otono' && !zen) for (let i = 0; i < 14; i++) { const x = r() * W, y = Y(0.05 + r() * 0.95); let lv = '';
                 for (let j = 0; j < 9; j++) lv += `<ellipse cx="${((r() - 0.5) * 30).toFixed(1)}" cy="${(-(r() * 7)).toFixed(1)}" rx="5" ry="2.6" fill="${['#e8590c', '#f08c00', '#c92a2a', '#fab005', '#a0522d'][Math.floor(r() * 5)]}" transform="rotate(${(r() * 180).toFixed(0)} 0 0)"/>`;
                 o += `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})" opacity="${night ? .7 : .95}">${lv}</g>`; }
             if (S.k === 'invierno') { o += `<path d="M0,${gt - 6} Q${W * 0.3},${gt - 14} ${W * 0.6},${gt - 6} T${W},${gt - 8} L${W},${gt + 6} L0,${gt + 6} Z" fill="#ffffff" opacity=".75"/>`;
                 for (let i = 0; i < 16; i++) o += `<ellipse cx="${(r() * W).toFixed(0)}" cy="${Y(r()).toFixed(0)}" rx="${(20 + r() * 40).toFixed(0)}" ry="${(4 + r() * 6).toFixed(0)}" fill="#ffffff" opacity="${(0.35 + r() * 0.3).toFixed(2)}"/>`; }
-            if (S.k === 'verano') [0.03, 0.08, 0.92, 0.97].forEach((fx, i) => { const x = W * fx, y = Y(0.02 + (i % 2) * 0.04), h = 50 + (i % 2) * 14;
+            if (S.k === 'verano') [0.03, 0.08, 0.92, 0.97].forEach((fx, i) => { const x = W * fx, y = zen ? gt + 2 + (i % 2) * 5 : Y(0.02 + (i % 2) * 0.04), h = 50 + (i % 2) * 14;
                 o += `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})"><path d="M0,0 q-2,${-h / 2} 0,${-h}" stroke="#4e8a42" stroke-width="3" fill="none"/><ellipse cx="-6" cy="${-h * 0.45}" rx="7" ry="3.5" fill="#5c9a3e" transform="rotate(-30 -6 ${-h * 0.45})"/>${Array.from({ length: 12 }, (_, k) => `<ellipse cx="0" cy="${-h - 10}" rx="3.2" ry="7" fill="#ffd43b" transform="rotate(${k * 30} 0 ${-h})"/>`).join('')}<circle cx="0" cy="${-h}" r="6.5" fill="#7a4a1e"/></g>`; });
             return o;
         }
         // Objetos de fechas especiales (se ordenan con el resto por profundidad)
-        function seasonObjs(W, H, gt, night) {
+        function seasonFreeSpot(W, Y, cands, rx, ry) {
+            const obs = window._gObs || [];
+            const ok = ([fx, fy]) => { const x = W * fx, y = Y(fy); return obs.every(o => { const dx = (x - o.x) / (o.rx + rx + 16), dy = (y - o.y) / (o.ry + ry + 45); return dx * dx + dy * dy > 1; }); };
+            return cands.find(ok) || null;
+        }
+        function seasonObjs(W, H, gt, night, zone) {
             if (!seasonOn()) return []; const S = seasonInfo(), Y = fy => gt + 20 + fy * (H - gt - 40), out = [];
-            if (S.ev === 'navidad') { const fy = 0.26, x = W * 0.8, y = Y(fy), cols = ['#ff6b6b', '#ffd43b', '#4dabf7', '#ffffff', '#ff922b']; (window._gObs || []).push({ x, y, rx: 44, ry: 12 });
+            const spot = S.ev === 'navidad' ? seasonFreeSpot(W, Y, [[0.8, 0.26], [0.64, 0.2], [0.88, 0.5], [0.36, 0.22], [0.12, 0.5], [0.55, 0.62], [0.9, 0.75], [0.3, 0.8]], 44, 12) : null;
+            if (S.ev === 'navidad' && spot) { const fy = spot[1], x = W * spot[0], y = Y(fy), cols = ['#ff6b6b', '#ffd43b', '#4dabf7', '#ffffff', '#ff922b']; (window._gObs || []).push({ x, y, rx: 44, ry: 12 });
                 let lights = ''; [[-26, -40], [18, -52], [-14, -72], [12, -88], [-6, -104], [22, -32], [-30, -26], [6, -64]].forEach(([lx, ly], i) => lights += `<circle class="xmas-l" cx="${lx}" cy="${ly}" r="3.4" fill="${cols[i % 5]}" style="animation-delay:${(i * 0.3).toFixed(1)}s"/>`);
                 out.push({ y: fy, html: `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(1.15)"><ellipse cx="0" cy="2" rx="38" ry="7" fill="rgba(0,0,0,.2)"/><rect x="-6" y="-14" width="12" height="16" fill="#7a4a1e"/>
                     <path d="M-40,-14 L0,-56 L40,-14 Z" fill="#2f8f46"/><path d="M-32,-46 L0,-84 L32,-46 Z" fill="#37a24f"/><path d="M-24,-76 L0,-110 L24,-76 Z" fill="#40b45a"/>
                     <path d="M-34,-24 Q0,-12 30,-36 M-26,-58 Q0,-48 24,-66 M-16,-88 Q0,-82 14,-94" stroke="#ffd43b" stroke-width="2" fill="none"/>${lights}
                     <path d="M0,-124 l4,9 l10,1 l-8,6 l3,10 l-9,-6 l-9,6 l3,-10 l-8,-6 l10,-1 Z" fill="#ffd43b"/>
                     <rect x="22" y="-10" width="16" height="12" rx="2" fill="#e03131"/><rect x="28" y="-10" width="4" height="12" fill="#ffd43b"/><rect x="-40" y="-8" width="14" height="10" rx="2" fill="#4dabf7"/><rect x="-35" y="-8" width="4" height="10" fill="#fff"/></g>` }); }
-            if (S.ev === 'halloween') [[0.1, 0.35, 1.1], [0.88, 0.55, 1.3], [0.16, 0.42, 0.8]].forEach(([fx, fy, sc]) => (window._gObs || []).push({ x: W * fx, y: Y(fy), rx: 22 * sc, ry: 7 * sc }) && out.push({ y: fy, html: `<g transform="translate(${(W * fx).toFixed(0)},${Y(fy).toFixed(0)}) scale(${sc})"><ellipse cx="0" cy="2" rx="22" ry="5" fill="rgba(0,0,0,.2)"/>
+            if (S.ev === 'halloween') [[0.1, 0.35, 1.1], [0.88, 0.55, 1.3], [0.16, 0.42, 0.8], [0.6, 0.3, 1], [0.4, 0.7, 1.2], [0.92, 0.25, 0.9]].map(([fx, fy, sc]) => { const sp = seasonFreeSpot(W, Y, [[fx, fy]], 22 * sc, 7 * sc); return sp ? [fx, fy, sc] : null; }).filter(Boolean).slice(0, 3).forEach(([fx, fy, sc]) => (window._gObs || []).push({ x: W * fx, y: Y(fy), rx: 22 * sc, ry: 7 * sc }) && out.push({ y: fy, html: `<g transform="translate(${(W * fx).toFixed(0)},${Y(fy).toFixed(0)}) scale(${sc})"><ellipse cx="0" cy="2" rx="22" ry="5" fill="rgba(0,0,0,.2)"/>
                 <ellipse cx="-10" cy="-14" rx="11" ry="15" fill="#e8590c"/><ellipse cx="10" cy="-14" rx="11" ry="15" fill="#e8590c"/><ellipse cx="0" cy="-14" rx="12" ry="16" fill="#fd7e14"/><path d="M0,-29 q2,-7 6,-9" stroke="#2b8a3e" stroke-width="3" fill="none"/>
                 <path d="M-9,-19 l4,-5 l4,5 Z M1,-19 l4,-5 l4,5 Z M-10,-9 q10,8 20,0 l-3,3 l-3,-3 l-4,3 l-4,-3 l-3,3 Z" fill="${night ? '#ffe066' : '#5c2b00'}"/>${night ? '<circle cx="0" cy="-14" r="18" fill="rgba(255,200,60,.18)"/>' : ''}</g>` }));
             return out;
@@ -9489,9 +9498,10 @@
         // Cosas que caen o vuelan (hojas, pétalos, nieve, murciélagos)
         function seasonSky(W, H, gt, night, wx) {
             if (!seasonOn()) return ''; const S = seasonInfo(), r = rng(77); let o = '';
+            const desert = ZONE_BIOME[typeof gardenZone === 'function' ? gardenZone() : 0] === 'desierto';
             const fall = (n, mk) => { for (let i = 0; i < n; i++) o += `<g class="ssn-fall" style="--rd:${(6 + r() * 6).toFixed(1)}s; --rdl:${(-r() * 10).toFixed(1)}s; --rh:${H + 30}px; --sw:${(20 + r() * 40).toFixed(0)}px"><g transform="translate(${(r() * W).toFixed(0)},-15)">${mk(i)}</g></g>`; };
             if (S.k === 'otono' && !wx.rain) fall(16, i => `<ellipse class="ssn-spin" rx="6" ry="3" fill="${['#e8590c', '#f08c00', '#c92a2a', '#fab005'][i % 4]}"/>`);
-            if (S.k === 'primavera' && !wx.rain) fall(18, i => `<ellipse class="ssn-spin" rx="3.4" ry="2.2" fill="${i % 3 ? '#ffc9de' : '#ffffff'}"/>`);
+            if (S.k === 'primavera' && !wx.rain && !desert) fall(18, i => `<ellipse class="ssn-spin" rx="3.4" ry="2.2" fill="${i % 3 ? '#ffc9de' : '#ffffff'}"/>`);
             if (S.k === 'invierno' && !wx.rain && !wx.snow) fall(40, () => `<circle r="${(1.5 + r() * 2).toFixed(1)}" fill="#fff" opacity=".9"/>`);
             if (S.ev === 'halloween' && night) for (let i = 0; i < 4; i++) o += `<g class="bird" style="--by:${60 + i * 30}px; --bd:${14 + i * 5}s; --bdl:${-i * 4}s"><path d="M-12,0 q4,-8 8,-2 q2,-4 4,0 q2,-4 4,0 q4,-6 8,2 q-6,-2 -8,2 q-2,-2 -4,0 q-2,-2 -4,0 q-2,-4 -8,-2 Z" fill="#1a1a1a"/></g>`;
             return o ? `<g pointer-events="none">${o}</g>` : '';
@@ -9736,7 +9746,6 @@
                 const sc = decoScale(d.fy, d.id);
                 objs.push({ y: d.fy, html: `<g class="deco-obj" data-deco="${d.id}" onpointerdown="decoDown(event,'${d.id}')" oncontextmenu="return false" transform="translate(${W * d.fx},${groundTop + 20 + d.fy * (H - groundTop - 40)}) scale(${sc.toFixed(2)})">${decoSVG(d.id, sky.night)}</g>` });
             });
-            seasonObjs(W, H, groundTop, sky.night).forEach(o => objs.push(o));
             g.fruits = []; // (se quitaron los frutos que daban monedas)
             (g.fruits || []).filter(f => f.zone === zone).forEach(f => {
                 const fxp = W * f.fx, fyp = groundTop + 20 + f.fy * (H - groundTop - 40), sc = 0.62 + f.fy * 0.55;
@@ -9759,6 +9768,7 @@
                     ${thirsty ? `<g transform="translate(0,${getTreeStageIndex(t.growth) >= 2 ? -30 - 250 * (0.42 + 0.58 * (t.growth || 0) / 100) : -70}) scale(1.6)"><g class="thirst"><path d="M0,-14 C6,-5 8,0 8,3 A8,8 0 0 1 -8,3 C-8,0 -6,-5 0,-14Z" fill="#4fb3ff" stroke="#fff" stroke-width="2"/></g></g>` : ''}
                 </g>` });
             });
+            seasonObjs(W, H, groundTop, sky.night, zone).forEach(o => objs.push(o));
             objs.sort((a, b) => a.y - b.y).forEach(o => s += `<g class="zobj" data-f="${o.y}">${o.html}</g>`);
             if (zone === 0 && (g.ownedDecos || []).includes('pelota')) {
                 const bp = window._ballPos || (window._ballPos = { fx: 0.5, fy: 0.92 });
