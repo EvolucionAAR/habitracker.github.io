@@ -1459,6 +1459,52 @@
         .pcs-big { width: 100%; max-width: 380px; align-self: center; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
         .pcs-l, .pcs-r { display: flex; flex-direction: column; gap: 10px; }
         @media (min-width: 900px) { .pcs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: start; } .pcs-big { width: auto; max-width: none; height: min(58vh, 520px); } .pcs-r { align-items: center; } .pcs-r .sh-btns { width: 100%; } }
+        .pf-wrap { padding: 20px 18px 40px; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+        .pf-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 22px; color: #fff; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center;
+            background: radial-gradient(120% 90% at 0% 0%, #3b2a8c 0%, transparent 60%), radial-gradient(120% 90% at 100% 100%, #0e7a5f 0%, transparent 55%), #0d0f1a; border: 1px solid rgba(255,255,255,.08); }
+        .pf-who h2 { margin: 0; font-size: 1.6rem; font-weight: 900; line-height: 1.1; } .pf-who p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.9rem; font-style: italic; }
+        .pf-lv { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 10px; font-size: 0.8rem; color: #cbd5e1; } .pf-lv b { color: #fff; font-size: 1rem; } .pf-lv small { font-size: 0.72rem; }
+        .pf-bar { height: 8px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; } .pf-bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #a78bfa, #34d399); }
+        .pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .pf-chips span { font-size: 0.78rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); }
+        .pf-live { display: inline-flex; align-items: center; gap: 6px; } .pf-live i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pfPulse 1.8s infinite; } @keyframes pfPulse { 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+        .pf-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pf-actions button { padding: 11px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); color: #fff; font-weight: 800; font-size: 0.88rem; }
+        .pf-avw { position: relative; width: 104px; height: 104px; border-radius: 50%; padding: 5px; flex-shrink: 0; } .pf-avw.sm { width: 52px; height: 52px; padding: 3px; }
+        .pf-av { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #0d0f1a; border: 2px solid #0d0f1a; } .pf-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pf-ini { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #7c6cf0; color: #fff; font-weight: 900; font-size: 2.4rem; } .pf-avw.sm .pf-ini { font-size: 1.1rem; }
+        .pf-cam { position: absolute; right: 0; bottom: 2px; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #111; font-size: 0.95rem; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
+        .fr-none { background: rgba(255,255,255,.18); } .fr-oro { background: conic-gradient(#fde68a, #b45309, #fcd34d, #92400e, #fde68a); box-shadow: 0 0 18px rgba(251,191,36,.45); }
+        .fr-neon { background: conic-gradient(from var(--fa, 0deg), #22d3ee, #a855f7, #ec4899, #22d3ee); box-shadow: 0 0 20px rgba(168,85,247,.55); animation: frSpin 4s linear infinite; }
+        .fr-fuego { background: conic-gradient(#fbbf24, #f97316, #dc2626, #f97316, #fbbf24); box-shadow: 0 0 22px rgba(249,115,22,.6); animation: frGlow 1.6s ease-in-out infinite; }
+        .fr-arcoiris { background: conic-gradient(#f43f5e, #f59e0b, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e); animation: frSpin 6s linear infinite; }
+        .fr-hielo { background: conic-gradient(#e0f2fe, #7dd3fc, #f0f9ff, #38bdf8, #e0f2fe); box-shadow: 0 0 18px rgba(125,211,252,.5); } .fr-bosque { background: conic-gradient(#86efac, #166534, #4ade80, #14532d, #86efac); box-shadow: 0 0 16px rgba(74,222,128,.4); }
+        @property --fa { syntax: '<angle>'; initial-value: 0deg; inherits: false; } @keyframes frSpin { to { --fa: 360deg; filter: hue-rotate(0deg); } } @keyframes frGlow { 50% { box-shadow: 0 0 32px rgba(249,115,22,.9); } }
+        .pf-grid { display: grid; grid-template-columns: 1fr; gap: 14px; } @media (min-width: 900px) { .pf-grid { grid-template-columns: 1fr 1fr; } .pf-wide { grid-column: 1 / -1; } .pf-hero { grid-template-columns: auto 1fr 240px; } .pf-actions { grid-column: auto; grid-template-columns: 1fr; } }
+        .pf-card { border-radius: 22px; padding: 16px; background: var(--bg-surface); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px; color: var(--text-main); }
+        .pf-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .pf-h span { font-weight: 900; font-size: 0.95rem; } .pf-h small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+        .pf-empty { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 10px; }
+        .pf-streaks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+        .pf-st { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--bg-body); border: 1px solid var(--border-color); } .pf-st.ok { border-color: color-mix(in srgb, var(--success) 60%, transparent); }
+        .pf-sti { font-size: 1.5rem; text-align: center; } .pf-stt { min-width: 0; } .pf-stt b { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pf-stt small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; } .pf-st.ok .pf-stt small { color: var(--success); }
+        .pf-stn { display: flex; align-items: center; gap: 2px; font-size: 1rem; opacity: .45; } .pf-stn b { font-size: 1.3rem; font-weight: 900; } .pf-stn.on { opacity: 1; color: #f59e0b; } .pf-stn.on { animation: pfFlame 2.2s ease-in-out infinite; } @keyframes pfFlame { 50% { transform: scale(1.06); } }
+        .pf-medals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .pf-medal { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; background: var(--bg-body); opacity: .5; } .pf-medal.ok { opacity: 1; background: color-mix(in srgb, #f59e0b 14%, var(--bg-body)); }
+        .pf-medal i { font-style: normal; font-size: 1.5rem; } .pf-medal small { font-size: 0.66rem; font-weight: 800; color: var(--text-muted); }
+        .pf-achs { display: flex; flex-direction: column; gap: 6px; } .pf-ach { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--bg-body); border-left: 4px solid var(--ac); } .pf-ach i { font-style: normal; font-size: 1.3rem; } .pf-ach b { display: block; font-size: 0.86rem; } .pf-ach small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+        .pf-meta { display: flex; flex-direction: column; gap: 5px; } .pf-mt { display: flex; justify-content: space-between; font-size: 0.86rem; } .pf-mt span { color: var(--text-muted); font-weight: 800; }
+        .pf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pf-stats div { padding: 12px; border-radius: 16px; background: var(--bg-body); } .pf-stats b { display: block; font-size: 1.4rem; font-weight: 900; } .pf-stats small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+        .pf-cal { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 4px; width: 100%; max-width: 400px; margin: 0 auto; } .pf-cal i, .pf-leg i { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--bg-body); border: 1px solid var(--border-color); }
+        .pf-cal i.l1, .pf-leg i.l1 { background: color-mix(in srgb, var(--success) 30%, var(--bg-body)); } .pf-cal i.l2, .pf-leg i.l2 { background: color-mix(in srgb, var(--success) 55%, var(--bg-body)); } .pf-cal i.l3, .pf-leg i.l3 { background: color-mix(in srgb, var(--success) 78%, var(--bg-body)); } .pf-cal i.l4, .pf-leg i.l4 { background: var(--success); }
+        .pf-cal i.lf { opacity: .3; } .pf-cal i.td { outline: 2px solid var(--primary); outline-offset: 1px; } .pf-leg { display: inline-flex; align-items: center; gap: 3px; } .pf-leg i { width: 10px; }
+        .pf-chuli { align-items: stretch; } .pf-pet { display: flex; justify-content: center; cursor: pointer; } .pf-pet.jump { animation: pfJump .6s ease; } @keyframes pfJump { 40% { transform: translateY(-18px); } }
+        .pfe { display: flex; flex-direction: column; gap: 10px; } .pfe-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } @media (max-width: 600px) { .pfe-two { grid-template-columns: 1fr; } }
+        .pfe-f { display: flex; flex-direction: column; gap: 4px; } .pfe-f span, .pfe-l { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); } .pfe-l small { text-transform: none; font-weight: 600; }
+        .pfe-f input { padding: 10px 12px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: 0.92rem; }
+        .pfe-frames { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; } .pfe-frames button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 14px; background: var(--bg-body); border: 2px solid transparent; color: var(--text-muted); font-size: 0.7rem; font-weight: 800; } .pfe-frames button.on { border-color: var(--primary); color: var(--text-main); }
+        @media (max-width: 600px) { .pfe-frames { grid-template-columns: repeat(4, 1fr); } }
+        .pfe-secs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } @media (max-width: 600px) { .pfe-secs { grid-template-columns: 1fr; } }
+        .pfe-sec { display: grid; grid-template-columns: 1fr 32px 32px auto; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: 0.86rem; } .pfe-sec.off span { opacity: .5; }
+        .pfe-sec button { height: 30px; border-radius: 9px; background: var(--bg-surface-hover); color: var(--text-main); font-size: 0.75rem; } .pfe-sec button:disabled { opacity: .3; }
+        .pfe-chips { display: flex; flex-wrap: wrap; gap: 6px; } .pfe-chips button { padding: 7px 11px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.82rem; font-weight: 700; } .pfe-chips button.on { border-color: var(--primary); color: var(--text-main); background: color-mix(in srgb, var(--primary) 18%, transparent); }
+        .pfe-save { margin-top: 4px; padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -2825,6 +2871,7 @@
             try { markFeedbackCheck(); } catch (e) {}
             localStorage.setItem(getStorageKey(), JSON.stringify(state));
             try { widgetPushSoon(); } catch (e) { }
+            try { pfLiveRefresh(); } catch (e) { }
             if (currentUser && cloudReady && !isInitializing) {
                 clearTimeout(syncTimeout);
                 setSyncStatus('pending');
@@ -4004,7 +4051,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25e';
+        var APP_VERSION = '2026-12-25f';
         (function () {
             let busy = false;
             const check = () => {
@@ -7027,7 +7074,7 @@
         
         /* --- LÓGICA DE SECCIONES NUEVAS --- */
         function openSection(type) {
-            window.toggleMenu(false);
+            window.toggleMenu(false); window._section = type;
             const overlay = document.getElementById('customSectionOverlay');
             const title = document.getElementById('customSectionTitle');
             
@@ -8127,57 +8174,140 @@
             return { level, current, required: 100 };
         }
 
+        // ======== 👤 Perfil personalizable (estilo tarjetas de vidrio): cabecera, rachas en vivo, logros, metas, números, calendario, Chuli ========
+        var PF_SECTIONS = [['streaks', '🔥', 'Rachas en vivo'], ['ach', '🏆', 'Logros destacados'], ['metas', '🎯', 'Metas en curso'], ['stats', '📊', 'Números del año'], ['cal', '🗓️', 'Mini calendario'], ['chuli', '🐣', 'Mi Chuli']];
+        var PF_FRAMES = [['none', 'Sin marco'], ['oro', 'Oro'], ['neon', 'Neón'], ['fuego', 'Fuego'], ['arcoiris', 'Arcoíris'], ['hielo', 'Hielo'], ['bosque', 'Bosque']];
+        function pfCfg() {
+            const pr = state.settings.profile = state.settings.profile || { xp: 0, coins: 0 };
+            const c = pr.pf = pr.pf || {};
+            if (!Array.isArray(c.order)) c.order = PF_SECTIONS.map(x => x[0]);
+            PF_SECTIONS.forEach(x => { if (!c.order.includes(x[0])) c.order.push(x[0]); });
+            if (!Array.isArray(c.off)) c.off = [];
+            if (!Array.isArray(c.habits)) c.habits = (state.habits || []).filter(h => !h.archived && !h.private).slice(0, 4).map(h => String(h.id));
+            if (!Array.isArray(c.ach)) c.ach = achList().slice(0, 4).map(a => a.id);
+            if (!c.frame) c.frame = 'neon';
+            return c;
+        }
+        function pfMedals() {
+            const best = Math.max(0, ...(state.habits || []).map(h => habitBestStreak(h)));
+            return [[7, '🥉', '7 días'], [14, '🥈', '14 días'], [30, '🥇', '30 días'], [100, '💎', '100 días'], [365, '👑', '1 año']].map(m => ({ ok: best >= m[0], ico: m[1], txt: m[2] }));
+        }
+        function pfSection(k) {
+            const c = pfCfg(), t = localISO(new Date());
+            if (k === 'streaks') {
+                const hs = c.habits.map(id => state.habits.find(h => String(h.id) === id && !h.archived)).filter(Boolean);
+                return `<div class="pf-card pf-wide"><div class="pf-h"><span>🔥 Rachas en vivo</span><small>se actualizan al marcar</small></div>
+                    ${hs.length ? `<div class="pf-streaks">${hs.map(h => { const st = habitStreak(h), v = (h.history || {})[t], ok = v === 'done' || (isQty(h) && qtyGet(h, t) >= Math.max(1, +h.goal || 1));
+                        return `<div class="pf-st ${ok ? 'ok' : ''}"><span class="pf-sti">${escapeHTML(habitIcon(h))}</span><div class="pf-stt"><b>${escapeHTML(habitLabel(h))}</b><small>${ok ? '✓ Hecho hoy' : v === 'fail' ? '✗ Hoy no' : 'Pendiente hoy'}</small></div><div class="pf-stn ${st ? 'on' : ''}">🔥<b>${fmtNum(st)}</b></div></div>`; }).join('')}</div>` : `<div class="pf-empty">Elegí qué hábitos mostrar en ✏️ Personalizar.</div>`}</div>`;
+            }
+            if (k === 'ach') {
+                const L = achList(), sel = c.ach.map(id => L.find(a => a.id === id)).filter(Boolean);
+                return `<div class="pf-card"><div class="pf-h"><span>🏆 Logros</span></div>
+                    <div class="pf-medals">${pfMedals().map(m => `<div class="pf-medal ${m.ok ? 'ok' : ''}" title="Racha de ${m.txt}"><i>${m.ok ? m.ico : '🔒'}</i><small>${m.txt}</small></div>`).join('')}</div>
+                    ${sel.length ? `<div class="pf-achs">${sel.map(a => { const hl = achHeadline(a); return `<div class="pf-ach" style="--ac:${escapeHTML(a.color || '#a78bfa')}"><i>${escapeHTML(a.icon || '🏆')}</i><div><b>${escapeHTML(a.name)}</b><small>${escapeHTML(hl[0] + ' ' + hl[1])}</small></div></div>`; }).join('')}</div>` : ''}</div>`;
+            }
+            if (k === 'metas') {
+                const y = new Date().getFullYear(), ms = (state.metas || []).filter(m => m.year === y).map(m => { const it = m.items && m.items.length, tg = it ? m.items.length : (m.target || 1), pg = it ? m.items.filter(i => i.done).length : (m.progress || 0); return { m, tg, pg, pct: tg ? Math.min(100, Math.round(pg / tg * 100)) : 0 }; }).filter(x => x.pct < 100).slice(0, 4);
+                return `<div class="pf-card"><div class="pf-h"><span>🎯 Metas en curso</span></div>${ms.length ? ms.map(x => `<div class="pf-meta"><div class="pf-mt"><b>${escapeHTML(x.m.name || x.m.title || 'Meta')}</b><span>${fmtNum(x.pg)}/${fmtNum(x.tg)}</span></div><div class="pf-bar"><i style="width:${x.pct}%"></i></div></div>`).join('') : '<div class="pf-empty">No tenés metas en curso este año.</div>'}</div>`;
+            }
+            if (k === 'stats') {
+                const y = new Date().getFullYear(), Y = typeof yearWrapData === 'function' ? yearWrapData(y) : null;
+                const best = Math.max(0, ...(state.habits || []).filter(h => !h.archived).map(h => habitStreak(h)));
+                const items = [[Y ? Y.avg + '%' : '—', 'constancia ' + y], [Y ? fmtNum(Y.perfect) : '—', 'días perfectos'], ['🔥 ' + fmtNum(best), 'mejor racha actual'], [Y ? fmtNum(Y.done) : '—', 'veces cumplidos']];
+                return `<div class="pf-card"><div class="pf-h"><span>📊 Números del año</span></div><div class="pf-stats">${items.map(i => `<div><b>${i[0]}</b><small>${i[1]}</small></div>`).join('')}</div></div>`;
+            }
+            if (k === 'cal') {
+                const hs = (state.habits || []).filter(h => !h.archived), d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * 11);
+                let cells = '';
+                for (let i = 0; i < 84; i++) { const iso = localISO(d); let ok = 0, tot = 0; if (iso <= t) hs.forEach(h => { const E = effHist(h), v = E[iso], r = (h.history || {})[iso]; if (v === 'skip' && !r) return; tot++; if (v === 'done' || v === 'skip') ok++; }); const p = tot ? ok / tot : 0; const lv = iso > t ? 'f' : !tot ? 0 : p >= 1 ? 4 : p >= .66 ? 3 : p >= .33 ? 2 : p > 0 ? 1 : 0; cells += `<i class="l${lv}${iso === t ? ' td' : ''}" title="${iso}"></i>`; d.setDate(d.getDate() + 1); }
+                return `<div class="pf-card pf-wide"><div class="pf-h"><span>🗓️ Últimas 12 semanas</span><small class="pf-leg">menos <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> más</small></div><div class="pf-cal">${cells}</div></div>`;
+            }
+            if (k === 'chuli') {
+                const P = petState();
+                return `<div class="pf-card pf-chuli"><div class="pf-h"><span>🐣 ${escapeHTML(state.settings.petName || 'Chuli')}</span><small>Nivel ${P.lvl}</small></div><div class="pf-pet" onclick="this.classList.remove('jump'); void this.offsetWidth; this.classList.add('jump')">${petSVG(P, 120, 'happy')}</div></div>`;
+            }
+            return '';
+        }
         function renderPerfil() {
-            const container = document.getElementById('customSectionBody');
-            const profile = state.settings.profile || { name: '', photoDataUrl: '', xp: 0, coins: 0 };
-            const { level, current, required } = getLevelInfo(profile.xp || 0);
-            const pct = Math.round((current / required) * 100);
+            const container = document.getElementById('customSectionBody'); if (!container) return;
+            const profile = state.settings.profile || { name: '', photoDataUrl: '', xp: 0, coins: 0 }, c = pfCfg();
+            const { level, current, required } = getLevelInfo(profile.xp || 0), pct = Math.round((current / required) * 100);
             const displayName = profile.name || (currentUser && currentUser.displayName) || 'Usuario';
             const photoSrc = profile.photoDataUrl || (currentUser && currentUser.photoURL) || '';
-
-            const avatarHTML = photoSrc
-                ? `<img src="${photoSrc}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
-                : `<div style="width:100%; height:100%; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:2.5rem; font-weight:800; color:#fff;">${displayName.charAt(0).toUpperCase()}</div>`;
-
-            container.innerHTML = `
-                <div class="sec-wrap sec-perfil" style="padding:32px 24px; max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:20px;">
-                    <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
-                        <div style="position:relative; width:100px; height:100px;">
-                            ${avatarHTML}
-                            <button onclick="document.getElementById('photoInput').click()" style="position:absolute; bottom:0; right:0; background:var(--primary); color:#fff; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size:1rem; box-shadow:0 2px 8px rgba(0,0,0,0.3); border:none; cursor:pointer;">📷</button>
-                            <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
-                        </div>
-                        <div style="display:flex; gap:8px; align-items:center;">
-                            <input id="profileNameInput" value="${displayName.replace(/"/g,'&quot;')}" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:10px; padding:8px 14px; color:var(--text-main); font-size:1.1rem; font-weight:700; text-align:center; outline:none; width:200px;" placeholder="Tu nombre...">
-                            <button onclick="saveProfileName()" style="background:var(--primary); color:#fff; border-radius:10px; padding:8px 14px; font-weight:700; font-size:0.9rem; border:none; cursor:pointer;">OK</button>
-                        </div>
-                    </div>
-
-                    <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:20px; padding:24px; text-align:center;">
-                        <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); margin-bottom:8px;">Nivel</div>
-                        <div style="font-size:3.5rem; font-weight:900; color:var(--primary); line-height:1;">${level}</div>
-                        <div style="font-size:0.85rem; color:var(--text-muted); margin:8px 0 16px;">${current} / ${required} XP para el nivel ${level + 1}</div>
-                        <div style="background:var(--bg-body); border-radius:99px; height:10px; overflow:hidden;">
-                            <div style="background:var(--primary); height:100%; width:${pct}%; border-radius:99px; transition:width 0.6s ease; box-shadow:0 0 8px var(--primary);"></div>
-                        </div>
-                    </div>
-
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                        <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:16px; padding:20px; text-align:center;">
-                            <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:8px;">Monedas</div>
-                            <div style="font-size:1.8rem; font-weight:900; color:#f59e0b;">🪙 ${profile.coins || 0}</div>
-                        </div>
-                        <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:16px; padding:20px; text-align:center;">
-                            <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:8px;">XP Total</div>
-                            <div style="font-size:1.8rem; font-weight:900; color:var(--success);">⚡ ${profile.xp || 0}</div>
-                        </div>
-                    </div>
-
-                    <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:16px; padding:16px 20px; font-size:0.8rem; color:var(--text-muted); line-height:1.8; text-align:center;">
-                        Completá hábitos para ganar <strong style="color:var(--primary);">+10 XP</strong> y <strong style="color:#f59e0b;">+5 🪙</strong> por hábito.
-                    </div>
+            const t = localISO(new Date()), act = (state.habits || []).filter(h => !h.archived), done = act.filter(h => (h.history || {})[t] === 'done' || (isQty(h) && qtyGet(h, t) >= Math.max(1, +h.goal || 1))).length;
+            const av = photoSrc ? `<img src="${photoSrc}" alt="">` : `<div class="pf-ini">${escapeHTML(displayName.charAt(0).toUpperCase())}</div>`;
+            container.innerHTML = `<div class="sec-wrap pf-wrap">
+                <div class="pf-hero">
+                    <div class="pf-avw fr-${c.frame}"><div class="pf-av">${av}</div><button class="pf-cam" onclick="document.getElementById('photoInput').click()" title="Cambiar foto">📷</button><input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)"></div>
+                    <div class="pf-who"><h2>${escapeHTML(displayName)}</h2>${c.motto ? `<p>“${escapeHTML(c.motto)}”</p>` : ''}
+                        <div class="pf-lv"><span>Nivel <b>${level}</b></span><div class="pf-bar"><i style="width:${pct}%"></i></div><small>${fmtNum(current)}/${fmtNum(required)} XP</small></div>
+                        <div class="pf-chips"><span>🪙 ${fmtNum(profile.coins || 0)}</span><span>⚡ ${fmtNum(profile.xp || 0)} XP</span><span class="pf-live"><i></i>Hoy ${done}/${act.length}</span></div></div>
+                    <div class="pf-actions"><button onclick="openProfileEdit()">✏️ Personalizar</button><button onclick="shareProfile()">📸 Compartir perfil</button></div>
                 </div>
-            `;
+                <div class="pf-grid">${c.order.filter(k => !c.off.includes(k)).map(pfSection).join('')}</div>
+            </div>`;
+        }
+        // Se actualiza solo cuando cambian tus datos (por ejemplo, al marcar un hábito en otro dispositivo)
+        function pfLiveRefresh() {
+            const ov = document.getElementById('customSectionOverlay');
+            if (window._section !== 'perfil' || !ov || ov.classList.contains('hidden')) return;
+            clearTimeout(window._pfT); window._pfT = setTimeout(() => { const y = document.getElementById('customSectionBody'); const st = y ? y.scrollTop : 0; renderPerfil(); if (y) y.scrollTop = st; }, 250);
+        }
+        // ---- Personalizar ----
+        var pfEdit = null;
+        function openProfileEdit() {
+            const c = pfCfg(), pr = state.settings.profile; if (!pfEdit) pfEdit = { name: pr.name || '', motto: c.motto || '' };
+            const hs = (state.habits || []).filter(h => !h.archived), L = achList();
+            openGenericModal('✏️ Personalizar perfil', `<div class="pfe">
+                <div class="pfe-two"><label class="pfe-f"><span>Nombre</span><input maxlength="30" value="${escapeHTML(pfEdit.name)}" oninput="pfEdit.name=this.value" placeholder="Tu nombre"></label>
+                <label class="pfe-f"><span>Tu frase</span><input maxlength="60" value="${escapeHTML(pfEdit.motto)}" oninput="pfEdit.motto=this.value" placeholder="Ej: Un día a la vez"></label></div>
+                <div class="pfe-l">Marco de la foto</div>
+                <div class="pfe-frames">${PF_FRAMES.map(f => `<button class="${c.frame === f[0] ? 'on' : ''}" onclick="pfSet('frame','${f[0]}')"><div class="pf-avw sm fr-${f[0]}"><div class="pf-av"><div class="pf-ini">A</div></div></div><span>${f[1]}</span></button>`).join('')}</div>
+                <div class="pfe-l">Secciones <small>(prendé, apagá y ordená)</small></div>
+                <div class="pfe-secs">${c.order.map((k, i) => { const d = PF_SECTIONS.find(x => x[0] === k), on = !c.off.includes(k); return `<div class="pfe-sec ${on ? '' : 'off'}"><span>${d[1]} ${d[2]}</span><button ${i ? '' : 'disabled'} onclick="pfMove(${i},-1)" aria-label="Subir">▲</button><button ${i < c.order.length - 1 ? '' : 'disabled'} onclick="pfMove(${i},1)" aria-label="Bajar">▼</button><div class="switch-toggle ${on ? 'active' : ''}" onclick="pfToggleSec('${k}')"></div></div>`; }).join('')}</div>
+                <div class="pfe-l">Hábitos en "Rachas en vivo" <small>(hasta 6)</small></div>
+                <div class="pfe-chips">${hs.map(h => `<button class="${c.habits.includes(String(h.id)) ? 'on' : ''}" onclick="pfToggleList('habits','${h.id}',6)">${c.habits.includes(String(h.id)) ? '✓ ' : ''}${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}${h.private ? ' 🙈' : ''}</button>`).join('')}</div>
+                ${L.length ? `<div class="pfe-l">Logros destacados <small>(hasta 4)</small></div><div class="pfe-chips">${L.map(a => `<button class="${c.ach.includes(a.id) ? 'on' : ''}" onclick="pfToggleList('ach','${a.id}',4)">${c.ach.includes(a.id) ? '✓ ' : ''}${escapeHTML(a.icon || '🏆')} ${escapeHTML(a.name)}</button>`).join('')}</div>` : ''}
+                <button class="pfe-save" onclick="pfSave()">Guardar</button></div>`);
+            document.getElementById('gModalContent').classList.add('modal-wide');
+        }
+        function pfSet(k, v) { pfCfg()[k] = v; saveData(); openProfileEdit(); renderPerfil(); }
+        function pfMove(i, d) { const o = pfCfg().order; [o[i], o[i + d]] = [o[i + d], o[i]]; saveData(); openProfileEdit(); renderPerfil(); }
+        function pfToggleSec(k) { const c = pfCfg(); c.off = c.off.includes(k) ? c.off.filter(x => x !== k) : c.off.concat(k); saveData(); openProfileEdit(); renderPerfil(); }
+        function pfToggleList(f, id, max) { const c = pfCfg(), L = c[f]; id = String(id); if (L.includes(id)) c[f] = L.filter(x => x !== id); else { if (L.length >= max) return showToast(`Podés elegir hasta ${max}`); L.push(id); } saveData(); openProfileEdit(); renderPerfil(); }
+        function pfSave() { const c = pfCfg(), pr = state.settings.profile; pr.name = String(pfEdit.name || '').trim(); c.motto = String(pfEdit.motto || '').trim(); pfEdit = null; saveData(); closeGenericModal(); renderPerfil(); updateMenuProfile(); showToast('Perfil guardado'); }
+        // ---- Compartir perfil como imagen (respeta lo oculto) ----
+        function shareProfile() {
+            const c = pfCfg(), pr = state.settings.profile || {}, name = pr.name || (currentUser && currentUser.displayName) || 'Usuario', { level } = getLevelInfo(pr.xp || 0);
+            const W = 540, H = 675, cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const x = cv.getContext('2d'); x.scale(2, 2);
+            x.fillStyle = '#0d0f1a'; x.fillRect(0, 0, W, H);
+            let g = x.createRadialGradient(0, 0, 10, 0, 0, 420); g.addColorStop(0, 'rgba(59,42,140,1)'); g.addColorStop(1, 'rgba(59,42,140,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+            g = x.createRadialGradient(W, H, 10, W, H, 420); g.addColorStop(0, 'rgba(14,122,95,1)'); g.addColorStop(1, 'rgba(14,122,95,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+            const draw = img => {
+                const fc = { none: ['#475569', '#475569'], oro: ['#fde68a', '#b45309'], neon: ['#22d3ee', '#a855f7'], fuego: ['#fbbf24', '#dc2626'], arcoiris: ['#f43f5e', '#22c55e'], hielo: ['#e0f2fe', '#38bdf8'], bosque: ['#86efac', '#166534'] }[c.frame] || ['#475569', '#475569'];
+                const fg = x.createLinearGradient(220, 40, 320, 140); fg.addColorStop(0, fc[0]); fg.addColorStop(1, fc[1]); x.fillStyle = fg; x.beginPath(); x.arc(270, 96, 56, 0, Math.PI * 2); x.fill();
+                x.save(); x.beginPath(); x.arc(270, 96, 49, 0, Math.PI * 2); x.clip();
+                if (img) x.drawImage(img, 221, 47, 98, 98); else { x.fillStyle = '#7c6cf0'; x.fillRect(221, 47, 98, 98); x.fillStyle = '#fff'; x.font = pcFont(900, 40); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name.charAt(0).toUpperCase(), 270, 98); x.textBaseline = 'alphabetic'; }
+                x.restore(); x.textAlign = 'center';
+                x.fillStyle = '#fff'; x.font = pcFont(900, 30); x.fillText(pcFit(x, name, 440), 270, 196);
+                if (c.motto) { x.font = pcFont(600, 14); x.fillStyle = '#cbd5e1'; x.fillText(pcFit(x, '“' + c.motto + '”', 440), 270, 220); }
+                x.font = pcFont(800, 13); x.fillStyle = '#a5b4fc'; x.fillText(`NIVEL ${level}  ·  🪙 ${fmtNum(pr.coins || 0)}`, 270, c.motto ? 246 : 226); x.textAlign = 'left';
+                const hs = c.habits.map(id => state.habits.find(h => String(h.id) === id && !h.archived && !h.private)).filter(Boolean).slice(0, 4);
+                let Y = 276; x.font = pcFont(800, 12); x.fillStyle = '#94a3b8'; x.fillText('🔥 RACHAS', 32, Y); Y += 12;
+                hs.forEach((h, i) => { const X = 32 + (i % 2) * 245, YY = Y + Math.floor(i / 2) * 66; x.fillStyle = 'rgba(255,255,255,.08)'; pcRR(x, X, YY, 231, 56, 14); x.fill();
+                    x.font = pcFont(400, 22); x.fillStyle = '#fff'; x.fillText(habitIcon(h), X + 12, YY + 36); x.font = pcFont(800, 13); x.fillText(pcFit(x, habitLabel(h), 120), X + 46, YY + 24); x.font = pcFont(600, 11); x.fillStyle = '#cbd5e1'; x.fillText('racha actual', X + 46, YY + 41);
+                    x.textAlign = 'right'; x.font = pcFont(900, 22); x.fillStyle = '#fbbf24'; x.fillText('🔥' + fmtNum(habitStreak(h)), X + 220, YY + 36); x.textAlign = 'left'; });
+                Y += Math.ceil(hs.length / 2) * 66 + 18;
+                x.font = pcFont(800, 12); x.fillStyle = '#94a3b8'; x.fillText('🏆 MEDALLAS', 32, Y); Y += 12;
+                pfMedals().forEach((m, i) => { const X = 32 + i * 96; x.fillStyle = m.ok ? 'rgba(251,191,36,.16)' : 'rgba(255,255,255,.06)'; pcRR(x, X, Y, 86, 70, 14); x.fill(); x.textAlign = 'center'; x.font = pcFont(400, 26); x.fillStyle = '#fff'; x.globalAlpha = m.ok ? 1 : .35; x.fillText(m.ok ? m.ico : '🔒', X + 43, Y + 36); x.font = pcFont(700, 11); x.fillStyle = '#e2e8f0'; x.fillText(m.txt, X + 43, Y + 58); x.globalAlpha = 1; x.textAlign = 'left'; });
+                Y += 92;
+                const YD = typeof yearWrapData === 'function' ? yearWrapData(new Date().getFullYear()) : null;
+                if (YD) [[YD.avg + '%', 'constancia del año'], [fmtNum(YD.perfect), 'días perfectos'], [fmtNum(YD.done), 'veces cumplidos']].forEach((b, i) => { const X = 32 + i * 163; x.fillStyle = 'rgba(255,255,255,.07)'; pcRR(x, X, Y, 151, 66, 14); x.fill(); x.fillStyle = '#fff'; x.font = pcFont(900, 24); x.fillText(b[0], X + 14, Y + 32); x.font = pcFont(700, 11); x.fillStyle = '#cbd5e1'; x.fillText(b[1], X + 14, Y + 52); });
+                pcFooter(x, { name: '' }, '#94a3b8', '🌱 Un día a la vez');
+                const url = cv.toDataURL('image/png'); window._shareURL = url;
+                openGenericModal('📸 Compartir perfil', `<div class="sh-wrap"><img src="${url}" class="sh-img" alt="Perfil para compartir"><div class="sh-btns"><button class="primary-btn" onclick="shareImageNow()">📤 Compartir</button><a class="sh-dl" href="${url}" download="mi-perfil.png">⬇️ Descargar</a></div></div>`);
+            };
+            const src = pr.photoDataUrl; if (src) { const im = new Image(); im.onload = () => draw(im); im.onerror = () => draw(null); im.src = src; } else draw(null);
         }
 
         function forceSync() {
