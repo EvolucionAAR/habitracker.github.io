@@ -1442,6 +1442,13 @@
         .tpl-item.on { opacity: 1; border-color: var(--primary); } .tpl-ck { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; color: #fff; } .tpl-item.on .tpl-ck { background: var(--primary); border-color: var(--primary); }
         .tpl-ic { font-size: 1.2rem; text-align: center; } .tpl-nm { font-weight: 700; font-size: 0.88rem; } .tpl-nm small { color: #f59e0b; font-weight: 700; } .tpl-fq { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
         .tpl-add { width: 100%; margin-top: 12px; padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; }
+        .wr-eye { position: absolute; top: 22px; left: 14px; z-index: 6; font-size: 0.72rem; font-weight: 800; color: #fff; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.3); padding: 5px 10px; border-radius: 999px; }
+        .wr-priv { position: absolute; inset: 0; z-index: 8; background: rgba(8,10,24,.88); display: flex; align-items: center; justify-content: center; padding: 18px; border-radius: inherit; }
+        .wp-box { width: 100%; max-height: 100%; display: flex; flex-direction: column; gap: 8px; color: #fff; text-align: left; } .wp-box b { font-size: 1.05rem; } .wp-box small { font-size: 0.78rem; color: #cbd5e1; line-height: 1.35; }
+        .wp-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding-right: 2px; } .wp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; font-weight: 700; font-size: 0.88rem; opacity: .6; } .wp-row.on { opacity: 1; }
+        .wp-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wp-row i { flex-shrink: 0; pointer-events: none; }
+        .wp-ok { margin-top: 4px; padding: 12px; border-radius: 14px; background: #30d158; color: #fff; font-weight: 800; }
+        .hd-privrow small { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -3730,6 +3737,7 @@
                     <div class="hd-toggle" title="Pausar el hábito (viaje, enfermedad): no corta la racha"><span>⏸️ Pausado</span><div class="switch-toggle ${paused ? 'active' : ''}" onclick="hdSetPause(${!paused})"></div></div>
                     <div class="hd-toggle" title="Aviso diario a esta hora"><span>⏰ Aviso</span><div class="switch-toggle ${h.remind ? 'active' : ''}" onclick="hdSetRemind(${h.remind ? 'null' : "'09:00'"})"></div></div>
                 </div>
+                <div class="hd-toggle hd-privrow" title="No mostrar este hábito con su nombre en los resúmenes ni en el cartel LED"><span>🙈 Privado <small>(oculto en resúmenes)</small></span><div class="switch-toggle ${h.private ? 'active' : ''}" onclick="hdSetField('private', ${!h.private})"></div></div>
                 ${paused && cur ? `<div class="hd-fhelp hd-paused">⏸️ En pausa desde el ${new Date(cur.from + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}. Los días en pausa no cortan la racha.</div>` : ''}
                 ${h.remind ? `<label class="hd-field hd-since"><span>⏰ Avisarme a las</span><input type="time" value="${h.remind}" onchange="hdSetRemind(this.value || '09:00')"></label><div class="hd-fhelp">${remindHelp()}</div>` : ''}`;
         }
@@ -3781,7 +3789,7 @@
         function lastWeekMonday() { const now = new Date(), t = localISO(now), m = mondayOf(t); if (now.getDay() === 0 && now.getHours() >= 18) return m; const d = new Date(m + 'T12:00:00'); d.setDate(d.getDate() - 7); return localISO(d); }
         function openWeeklySummary(mon) {
             mon = mon || lastWeekMonday(); const W = weekStats(mon), pd = new Date(mon + 'T12:00:00'); pd.setDate(pd.getDate() - 7); const P = weekStats(localISO(pd)), diff = W.pct - P.pct;
-            const valid = W.per.filter(x => x.pct !== null).sort((a, b) => b.pct - a.pct || b.done - a.done), best = valid[0], worst = valid.length > 1 ? valid[valid.length - 1] : null;
+            const valid = W.per.filter(x => x.pct !== null && !x.h.private).sort((a, b) => b.pct - a.pct || b.done - a.done), best = valid[0], worst = valid.length > 1 ? valid[valid.length - 1] : null;
             const end = new Date(mon + 'T12:00:00'); end.setDate(end.getDate() + 6); const f = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
             const on = state.settings.weeklySummary !== false;
             state.settings.wsShown = mon; saveData();
@@ -3865,7 +3873,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25c';
+        var APP_VERSION = '2026-12-25d';
         (function () {
             let busy = false;
             const check = () => {
@@ -5232,10 +5240,11 @@
             });
             let perfect = 0; for (let d = 1; d <= dim; d++) if (dayPerfect(`${y}-${p2(m + 1)}-${p2(d)}`)) perfect++;
             const avg = Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length);
-            const best = rows.slice().sort((a, b) => b.pct - a.pct)[0];
-            const imp = rows.slice().sort((a, b) => b.delta - a.delta)[0];
-            const rec = rows.slice().sort((a, b) => b.best - a.best)[0];
-            return { y, m, dim, name: new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long' }), rows, perfect, avg, best, imp, rec, qty: rows.filter(r => isQty(r.h) && r.total) };
+            const pub = rows.filter(r => !r.h.private); // los hábitos privados no se nombran en el resumen
+            const best = pub.slice().sort((a, b) => b.pct - a.pct)[0];
+            const imp = pub.slice().sort((a, b) => b.delta - a.delta)[0];
+            const rec = pub.slice().sort((a, b) => b.best - a.best)[0];
+            return { y, m, dim, name: new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long' }), rows: pub, hidden: rows.length - pub.length, perfect, avg, best, imp, rec, qty: pub.filter(r => isQty(r.h) && r.total) };
         }
         // Datos del resumen del año: cada hábito se cuenta desde que existe (no desde el 1 de enero)
         function yearWrapData(y) {
@@ -5257,9 +5266,10 @@
             for (let m = 0; m < 12; m++) { const mEnd = `${y}-${p2(m + 1)}-${p2(new Date(y, m + 1, 0).getDate())}`; if (`${y}-${p2(m + 1)}-01` > yEnd) break; const hs = act.filter(h => keys(h).some(k => k <= mEnd)); if (!hs.length) continue; const v = Math.round(hs.reduce((a, h) => a + monthProgress(h, y, m), 0) / hs.length); if (v > bestMPct) { bestMPct = v; bestM = m; } }
             const dim = Math.max(1, Math.round((new Date(yEnd + 'T12:00:00') - new Date(yStart + 'T12:00:00')) / 864e5) + 1);
             const avg = Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length);
-            return { y, m: null, year: true, dim, name: String(y), rows, perfect, avg, done: rows.reduce((a, r) => a + r.done, 0),
-                best: rows.slice().sort((a, b) => b.pct - a.pct)[0], imp: rows.slice().sort((a, b) => b.delta - a.delta)[0], rec: rows.slice().sort((a, b) => b.best - a.best)[0],
-                bestMonth: bestM >= 0 ? new Date(y, bestM, 1).toLocaleDateString('es-ES', { month: 'long' }) : '', bestMonthPct: bestMPct, qty: rows.filter(r => isQty(r.h) && r.total) };
+            const pub = rows.filter(r => !r.h.private); // los hábitos privados no se nombran en el resumen
+            return { y, m: null, year: true, dim, name: String(y), rows: pub, hidden: rows.length - pub.length, perfect, avg, done: rows.reduce((a, r) => a + r.done, 0),
+                best: pub.slice().sort((a, b) => b.pct - a.pct)[0], imp: pub.slice().sort((a, b) => b.delta - a.delta)[0], rec: pub.slice().sort((a, b) => b.best - a.best)[0],
+                bestMonth: bestM >= 0 ? new Date(y, bestM, 1).toLocaleDateString('es-ES', { month: 'long' }) : '', bestMonthPct: bestMPct, qty: pub.filter(r => isQty(r.h) && r.total) };
         }
         var wrapSlides = [], wrapIdx = 0, wrapTimer = null, wrapKey = '', wrapNext = null;
         // m === null: resumen del año completo
@@ -5278,18 +5288,19 @@
             S.push({ bg: 'linear-gradient(160deg,#0f5257,#1fa37a)', html: `<small>Progreso general</small><div class="wr-big">${W.avg}%</div><p>${W.avg >= 80 ? (YR ? '¡Un año enorme! 🔥' : '¡Un mes enorme! 🔥') : W.avg >= 50 ? (YR ? 'Buen año, seguí así 💪' : 'Buen mes, seguí así 💪') : (YR ? 'Cada año es una nueva oportunidad 🌱' : 'Cada mes es una nueva oportunidad 🌱')}</p><div class="wr-pill">✨ ${W.perfect} ${W.perfect === 1 ? 'día perfecto' : 'días perfectos'}</div>` });
             if (YR && W.done) S.push({ bg: 'linear-gradient(160deg,#134e5e,#71b280)', html: `<small>En ${W.y} cumpliste</small><div class="wr-big">${fmtNum(W.done)}</div><h2>${W.done === 1 ? 'vez un hábito' : 'veces tus hábitos'}</h2><p>Cada una suma 🌱</p>` });
             if (YR && W.bestMonth) S.push({ bg: 'linear-gradient(160deg,#3a1c71,#ffaf7b)', html: `<small>Tu mejor mes</small><div class="wr-ico">🌟</div><h2>${cap(W.bestMonth)}</h2><div class="wr-big sm">${W.bestMonthPct}%</div><p>de progreso general</p>` });
-            S.push({ bg: 'linear-gradient(160deg,#5b2a86,#d1495b)', html: `<small>Tu mejor hábito</small><div class="wr-ico">${escapeHTML(habitIcon(W.best.h) || '⭐')}</div><h2>${L(W.best.h)}</h2><div class="wr-big sm">${W.best.pct}%</div><p>del ${P} cumplido</p>` });
-            if (W.imp.delta > 0) S.push({ bg: 'linear-gradient(160deg,#7a3e00,#f2a541)', html: `<small>El que más mejoró</small><div class="wr-ico">${escapeHTML(habitIcon(W.imp.h) || '📈')}</div><h2>${L(W.imp.h)}</h2><div class="wr-big sm">▲ ${W.imp.delta}%</div><p>más que el ${P} anterior</p>` });
-            if (W.rec.best > 1) S.push({ bg: 'linear-gradient(160deg,#8e1b2e,#ff6a1f)', html: `<small>Tu récord del ${P}</small><div class="wr-ico">🔥</div><h2>${L(W.rec.h)}</h2><div class="wr-big sm">${W.rec.best} días</div><p>seguidos sin cortar</p>` });
+            if (W.best) S.push({ bg: 'linear-gradient(160deg,#5b2a86,#d1495b)', html: `<small>Tu mejor hábito</small><div class="wr-ico">${escapeHTML(habitIcon(W.best.h) || '⭐')}</div><h2>${L(W.best.h)}</h2><div class="wr-big sm">${W.best.pct}%</div><p>del ${P} cumplido</p>` });
+            if (W.imp && W.imp.delta > 0) S.push({ bg: 'linear-gradient(160deg,#7a3e00,#f2a541)', html: `<small>El que más mejoró</small><div class="wr-ico">${escapeHTML(habitIcon(W.imp.h) || '📈')}</div><h2>${L(W.imp.h)}</h2><div class="wr-big sm">▲ ${W.imp.delta}%</div><p>más que el ${P} anterior</p>` });
+            if (W.rec && W.rec.best > 1) S.push({ bg: 'linear-gradient(160deg,#8e1b2e,#ff6a1f)', html: `<small>Tu récord del ${P}</small><div class="wr-ico">🔥</div><h2>${L(W.rec.h)}</h2><div class="wr-big sm">${W.rec.best} días</div><p>seguidos sin cortar</p>` });
             W.qty.forEach(r => S.push({ bg: 'linear-gradient(160deg,#22577a,#38a3a5)', html: `<small>En ${W.name} hiciste</small><div class="wr-big">${fmtNum(r.total)}</div><h2>${escapeHTML(r.h.unit || habitLabel(r.h))}</h2><p>${L(r.h)} · ${fmtNum(Math.round(r.total / W.dim))} por día en promedio</p>` }));
-            S.push({ bg: 'linear-gradient(160deg,#141e46,#3a4a8c)', html: `<small>Todos tus hábitos</small><div class="wr-list">${W.rows.sort((a, b) => b.pct - a.pct).map(r => `<div><span>${escapeHTML(habitIcon(r.h) || '•')} ${L(r.h)}</span><i><b style="width:${r.pct}%"></b></i><em>${r.pct}%</em></div>`).join('')}</div>` });
+            if (W.rows.length) S.push({ bg: 'linear-gradient(160deg,#141e46,#3a4a8c)', html: `<small>Todos tus hábitos</small><div class="wr-list">${W.rows.sort((a, b) => b.pct - a.pct).map(r => `<div><span>${escapeHTML(habitIcon(r.h) || '•')} ${L(r.h)}</span><i><b style="width:${r.pct}%"></b></i><em>${r.pct}%</em></div>`).join('')}</div>` });
             const seen = ((state.settings.wrapSeen || {})[wrapKey]);
             S.push({ bg: 'linear-gradient(160deg,#1d2b64,#30d158)', html: `<div class="wr-ico">🏆</div><h2>¡A por el próximo ${P}!</h2>${seen ? '<p>Seguí sumando días 💪</p>' : `<div class="wr-pill">+🪙 ${reward} monedas por tu resumen</div>`}<button class="wr-close-btn" onclick="closeWrapped()">Cerrar</button>` });
             if (!seen) { state.settings.wrapSeen = state.settings.wrapSeen || {}; state.settings.wrapSeen[wrapKey] = true; awardCoins(reward); }
             wrapSlides = S; wrapIdx = 0;
             let ov = document.getElementById('wrapOv');
             if (!ov) { ov = document.createElement('div'); ov.id = 'wrapOv'; document.body.appendChild(ov); }
-            ov.innerHTML = `<div class="wr-card"><div class="wr-bars">${S.map(() => '<i><b></b></i>').join('')}</div><button class="wr-x" onclick="closeWrapped()" aria-label="Cerrar">✕</button><div class="wr-body"></div>
+            window._wrapArgs = [y, m];
+            ov.innerHTML = `<div class="wr-card"><div class="wr-bars">${S.map(() => '<i><b></b></i>').join('')}</div><button class="wr-x" onclick="closeWrapped()" aria-label="Cerrar">✕</button><button class="wr-eye" onclick="event.stopPropagation(); wrapPrivacy()" title="Elegir qué hábitos se muestran">👁️ Elegir qué mostrar${W.hidden ? ` · ${W.hidden} oculto${W.hidden > 1 ? 's' : ''}` : ''}</button><div class="wr-body"></div>
                 <div class="wr-tap l" onclick="wrapGo(-1)"></div><div class="wr-tap r" onclick="wrapGo(1)"></div></div>`;
             ov.classList.add('on'); wrapShow();
             return true;
@@ -5303,6 +5314,17 @@
             clearTimeout(wrapTimer);
             if (wrapIdx < wrapSlides.length - 1) wrapTimer = setTimeout(() => wrapGo(1), 5500);
         }
+        // Elegir qué hábitos aparecen en el resumen (para poder compartirlo sin mostrar los privados)
+        function wrapPrivacy() {
+            clearTimeout(wrapTimer); const card = document.querySelector('#wrapOv .wr-card'); if (!card) return;
+            let pn = card.querySelector('.wr-priv'); if (!pn) { pn = document.createElement('div'); pn.className = 'wr-priv'; card.appendChild(pn); }
+            const hs = (state.habits || []).filter(h => !h.archived);
+            pn.innerHTML = `<div class="wp-box"><b>¿Qué hábitos se muestran?</b><small>Los que apagues no aparecen con su nombre en los resúmenes (se siguen contando en el % general).</small>
+                <div class="wp-list">${hs.map(h => `<button class="wp-row ${h.private ? '' : 'on'}" onclick="wrapTogglePriv('${h.id}')"><span>${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}</span><i class="switch-toggle ${h.private ? '' : 'active'}"></i></button>`).join('')}</div>
+                <button class="wp-ok" onclick="wrapPrivacyDone()">Listo</button></div>`;
+        }
+        function wrapTogglePriv(id) { const h = state.habits.find(x => String(x.id) === String(id)); if (!h) return; h.private = !h.private; saveData(); wrapPrivacy(); }
+        function wrapPrivacyDone() { const a = window._wrapArgs || []; const keep = wrapNext; openWrapped(a[0], a[1], true); wrapNext = keep; }
         function wrapGo(d) { const n = wrapIdx + d; if (n < 0 || n >= wrapSlides.length) return; wrapIdx = n; wrapShow(); }
         function closeWrapped() { clearTimeout(wrapTimer); const ov = document.getElementById('wrapOv'); if (ov) ov.classList.remove('on'); const f = wrapNext; wrapNext = null; if (f) setTimeout(f, 400); }
         // Al entrar en un mes nuevo, se muestra el resumen del mes anterior (una sola vez).
@@ -5358,24 +5380,24 @@
             box.style.display = ''; applySkins();
             const now = new Date(), t = localISO(now), y = now.getFullYear(), m = now.getMonth(), p2 = n => String(n).padStart(2, '0');
             const doneToday = h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) : (h.history || {})[t] === 'done';
-            const ok = act.filter(doneToday), miss = act.filter(h => !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]));
+            const ok = act.filter(doneToday), miss = act.filter(h => !doneToday(h) && !['fail', 'skip'].includes((h.history || {})[t]) && !h.private);
             const msgs = [];
             msgs.push(ok.length === act.length ? '🎉 ¡Hoy cumpliste todos tus hábitos!' : `✅ Hoy vas ${ok.length} de ${act.length} hábitos` + (miss.length ? ` · Te faltan: ${miss.slice(0, 4).map(h => habitLabel(h)).join(', ')}` : ''));
-            act.filter(isQty).forEach(h => {
+            act.filter(h => isQty(h) && !h.private).forEach(h => {
                 const u = h.unit || '', mo = qtySum(h, `${y}-${p2(m + 1)}-01`, `${y}-${p2(m + 1)}-31`), yr = qtySum(h, `${y}-01-01`, `${y}-12-31`);
                 if (mo || yr) msgs.push(`💪 Este mes hiciste ${fmtNum(mo)} ${u} · En el año ${fmtNum(yr)} ${u}`.replace(/\s+·/, ' ·').trim());
             });
-            const best = act.filter(h => !isQty(h)).map(h => [h, habitStreak(h)]).sort((a, b) => b[1] - a[1])[0];
+            const best = act.filter(h => !isQty(h) && !h.private).map(h => [h, habitStreak(h)]).sort((a, b) => b[1] - a[1])[0];
             if (best && best[1] > 1) msgs.push(`🔥 Tu mejor racha: ${habitLabel(best[0])} con ${fmtNum(best[1])} días seguidos`);
             const goals = [7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, 500, 730, 1000];
-            act.forEach(h => { const st = habitStreak(h), g = goals.find(x => x > st); if (st && g && g - st <= 3) msgs.push(`🏁 En ${g - st} ${g - st === 1 ? 'día' : 'días'} llegás a ${g} días de ${habitLabel(h)}`); });
+            act.filter(h => !h.private).forEach(h => { const st = habitStreak(h), g = goals.find(x => x > st); if (st && g && g - st <= 3) msgs.push(`🏁 En ${g - st} ${g - st === 1 ? 'día' : 'días'} llegás a ${g} días de ${habitLabel(h)}`); });
             const wk = weekSoFarPerfect();
             if (wk > 0) msgs.push(`🌳 Vas ${wk} ${wk === 1 ? 'día perfecto' : 'días perfectos'} esta semana: si completás la semana, tus árboles crecen +10`);
             const avg = Math.round(act.reduce((a, h) => a + monthProgress(h, y, m), 0) / act.length);
             msgs.push(`📈 Progreso general de ${now.toLocaleDateString('es-ES', { month: 'long' })}: ${avg}%`);
             const frases = ['No te rindas, seguí avanzando', 'Un día más es un día ganado', 'Lo que hacés hoy es lo que sos mañana', 'La constancia le gana al talento', 'Pequeños pasos, grandes cambios', 'Hacelo aunque no tengas ganas'];
             msgs.push('💡 ' + frases[(now.getDate() + now.getMonth()) % frases.length]);
-            try { const fh = act[Math.floor(now / 86400000) % act.length], ff = habitFact(fh); msgs.push(`🧠 ${habitLabel(fh)}: ${ff.main}`); } catch (e) { }
+            try { const pa = act.filter(h => !h.private), fh = pa[Math.floor(now / 86400000) % pa.length], ff = habitFact(fh); msgs.push(`🧠 ${habitLabel(fh)}: ${ff.main}`); } catch (e) { }
             const txt = msgs.map(escapeHTML).join('<b class="led-sep">✦</b>');
             if (txt === ledLast) return; ledLast = txt;
             const track = box.querySelector('.led-track');
