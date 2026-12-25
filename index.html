@@ -1505,6 +1505,21 @@
         .pfe-sec button { height: 30px; border-radius: 9px; background: var(--bg-surface-hover); color: var(--text-main); font-size: 0.75rem; } .pfe-sec button:disabled { opacity: .3; }
         .pfe-chips { display: flex; flex-wrap: wrap; gap: 6px; } .pfe-chips button { padding: 7px 11px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.82rem; font-weight: 700; } .pfe-chips button.on { border-color: var(--primary); color: var(--text-main); background: color-mix(in srgb, var(--primary) 18%, transparent); }
         .pfe-save { margin-top: 4px; padding: 13px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 800; }
+        .pf-add { font-size: 0.78rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: var(--primary); color: #fff; }
+        .pf-bstats { display: flex; gap: 8px; } .pf-bstats span { padding: 6px 12px; border-radius: 12px; background: var(--bg-body); font-size: 0.8rem; color: var(--text-muted); font-weight: 700; } .pf-bstats b { color: var(--text-main); font-size: 1rem; }
+        .pf-shelf { position: relative; padding: 0 6px; } .pf-books { display: flex; align-items: flex-end; gap: 3px; flex-wrap: wrap; row-gap: 14px; padding: 0 6px; min-height: 90px; }
+        .pf-book { position: relative; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.12) 18%, rgba(0,0,0,0) 30%, rgba(0,0,0,.15) 85%, rgba(0,0,0,.3)), var(--bc); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 0 2px 4px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; overflow: hidden; transition: transform .15s; }
+        .pf-book:hover { transform: translateY(-6px); } .pf-book::before, .pf-book::after { content: ''; position: absolute; left: 3px; right: 3px; height: 2px; background: rgba(255,255,255,.35); } .pf-book::before { top: 8px; } .pf-book::after { bottom: 8px; }
+        .pf-book span { writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; font-size: 0.68rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: calc(100% - 40px); margin-bottom: 14px; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+        .pf-book i { position: absolute; bottom: 11px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 0.42rem; color: #fde68a; letter-spacing: -1px; }
+        .pf-wood { height: 12px; margin-top: -2px; border-radius: 4px; background: linear-gradient(#a16207, #713f12); box-shadow: 0 6px 10px rgba(0,0,0,.35); }
+        .bk { display: flex; flex-direction: column; gap: 10px; } .bk-fields { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        @media (min-width: 900px) { .bk { display: grid; grid-template-columns: 90px 1fr; gap: 22px; align-items: start; } .bk-prev { width: 56px !important; height: 180px !important; margin-top: 18px; } #gModalContent.modal-wide:has(.bk) { max-width: 620px; } } .bk-prev { align-self: center; width: 46px; height: 120px; border-radius: 5px 5px 3px 3px; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.14) 18%, rgba(0,0,0,0) 30%, rgba(0,0,0,.3)), var(--bc); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+        .bk-prev span { writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; font-weight: 800; font-size: 0.8rem; max-height: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bk-stars { display: flex; gap: 6px; } .bk-stars button { font-size: 1.8rem; color: var(--border-color); line-height: 1; } .bk-stars button.on { color: #f59e0b; }
+        .bk-colors { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; } .bk-colors button { aspect-ratio: 1; border-radius: 8px; border: 2px solid transparent; } .bk-colors button.on { border-color: var(--text-main); box-shadow: 0 0 0 2px var(--bg-surface) inset; }
+        @media (max-width: 600px) { .bk-colors { grid-template-columns: repeat(6, 1fr); } }
+        .bk-btns { display: flex; gap: 8px; } .bk-btns button { flex: 1; padding: 13px; border-radius: 14px; font-weight: 800; } .bk-save { background: var(--primary); color: #fff; } .bk-del { background: var(--bg-body); color: var(--danger); border: 1px solid var(--border-color); flex: 0 0 auto !important; padding: 13px 16px !important; }
         .w-note.wide { width: 332px; font-size: 0.85rem; line-height: 1.35; }
         /* PC: el panel de widgets abierto más chico */
         @media (min-width: 900px) { #bottomDashboard { zoom: 0.72; } }
@@ -2426,6 +2441,9 @@
             });
             merged.settings = Object.assign({}, older.settings || {}, newer.settings || {});
             if ((local.settings && local.settings.garden) || (cloud.settings && cloud.settings.garden)) merged.settings.garden = mergeGarden((local.settings || {}).garden, (cloud.settings || {}).garden, localIsNewer);
+            // Libros del perfil: se juntan los de los dos lados (nunca se pierde uno)
+            { const lb = ((local.settings || {}).profile || {}).books, cb = ((cloud.settings || {}).profile || {}).books;
+              if (Array.isArray(lb) || Array.isArray(cb)) { merged.settings.profile = Object.assign({}, merged.settings.profile || {}); merged.settings.profile.books = mergeList(lb || [], cb || [], localIsNewer, deleted); } }
             if ((local.settings && local.settings.house) || (cloud.settings && cloud.settings.house)) merged.settings.house = mergeHouse((local.settings || {}).house, (cloud.settings || {}).house, localIsNewer);
             merged.deletedIds = [...deleted];
             merged._ts = Math.max(localTs, cloudTs);
@@ -4051,7 +4069,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-25f';
+        var APP_VERSION = '2026-12-25g';
         (function () {
             let busy = false;
             const check = () => {
@@ -8175,7 +8193,7 @@
         }
 
         // ======== 👤 Perfil personalizable (estilo tarjetas de vidrio): cabecera, rachas en vivo, logros, metas, números, calendario, Chuli ========
-        var PF_SECTIONS = [['streaks', '🔥', 'Rachas en vivo'], ['ach', '🏆', 'Logros destacados'], ['metas', '🎯', 'Metas en curso'], ['stats', '📊', 'Números del año'], ['cal', '🗓️', 'Mini calendario'], ['chuli', '🐣', 'Mi Chuli']];
+        var PF_SECTIONS = [['streaks', '🔥', 'Rachas en vivo'], ['ach', '🏆', 'Logros destacados'], ['metas', '🎯', 'Metas en curso'], ['stats', '📊', 'Números del año'], ['cal', '🗓️', 'Mini calendario'], ['books', '📚', 'Libros completados'], ['chuli', '🐣', 'Mi Chuli']];
         var PF_FRAMES = [['none', 'Sin marco'], ['oro', 'Oro'], ['neon', 'Neón'], ['fuego', 'Fuego'], ['arcoiris', 'Arcoíris'], ['hielo', 'Hielo'], ['bosque', 'Bosque']];
         function pfCfg() {
             const pr = state.settings.profile = state.settings.profile || { xp: 0, coins: 0 };
@@ -8222,6 +8240,14 @@
                 for (let i = 0; i < 84; i++) { const iso = localISO(d); let ok = 0, tot = 0; if (iso <= t) hs.forEach(h => { const E = effHist(h), v = E[iso], r = (h.history || {})[iso]; if (v === 'skip' && !r) return; tot++; if (v === 'done' || v === 'skip') ok++; }); const p = tot ? ok / tot : 0; const lv = iso > t ? 'f' : !tot ? 0 : p >= 1 ? 4 : p >= .66 ? 3 : p >= .33 ? 2 : p > 0 ? 1 : 0; cells += `<i class="l${lv}${iso === t ? ' td' : ''}" title="${iso}"></i>`; d.setDate(d.getDate() + 1); }
                 return `<div class="pf-card pf-wide"><div class="pf-h"><span>🗓️ Últimas 12 semanas</span><small class="pf-leg">menos <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> más</small></div><div class="pf-cal">${cells}</div></div>`;
             }
+            if (k === 'books') {
+                const B = pfBooks().slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))), y = String(new Date().getFullYear()), ny = B.filter(b => String(b.date || '').startsWith(y)).length;
+                return `<div class="pf-card pf-wide"><div class="pf-h"><span>📚 Libros completados</span><button class="pf-add" onclick="openBookForm()">+ Agregar libro</button></div>
+                    <div class="pf-bstats"><span><b>${fmtNum(ny)}</b> en ${y}</span><span><b>${fmtNum(B.length)}</b> en total</span></div>
+                    ${B.length ? `<div class="pf-shelf"><div class="pf-books">${B.map((b, i) => { const hgt = 78 + ((b.title || '').length * 7 + i * 13) % 34, w = 30 + ((b.title || '').length * 5) % 14;
+                        return `<button class="pf-book" style="--bc:${escapeHTML(b.color || '#6366f1')}; height:${hgt}px; width:${w}px" onclick="openBookForm('${b.id}')" title="${escapeHTML(b.title)}"><span>${escapeHTML(b.title)}</span>${b.stars ? `<i>${'★'.repeat(b.stars)}</i>` : ''}</button>`; }).join('')}</div><div class="pf-wood"></div></div>`
+                    : `<div class="pf-empty">Todavía no agregaste libros. Tocá <b>+ Agregar libro</b> cuando termines uno 📖</div>`}</div>`;
+            }
             if (k === 'chuli') {
                 const P = petState();
                 return `<div class="pf-card pf-chuli"><div class="pf-h"><span>🐣 ${escapeHTML(state.settings.petName || 'Chuli')}</span><small>Nivel ${P.lvl}</small></div><div class="pf-pet" onclick="this.classList.remove('jump'); void this.offsetWidth; this.classList.add('jump')">${petSVG(P, 120, 'happy')}</div></div>`;
@@ -8252,6 +8278,38 @@
             const ov = document.getElementById('customSectionOverlay');
             if (window._section !== 'perfil' || !ov || ov.classList.contains('hidden')) return;
             clearTimeout(window._pfT); window._pfT = setTimeout(() => { const y = document.getElementById('customSectionBody'); const st = y ? y.scrollTop : 0; renderPerfil(); if (y) y.scrollTop = st; }, 250);
+        }
+
+        // ======== 📚 Libros completados (en el perfil) ========
+        var BOOK_COLORS = ['#6366f1', '#ef4444', '#f59e0b', '#10b981', '#0ea5e9', '#ec4899', '#8b5cf6', '#14b8a6', '#84cc16', '#a16207', '#334155', '#f97316'];
+        function pfBooks() { const pr = state.settings.profile = state.settings.profile || { xp: 0, coins: 0 }; if (!Array.isArray(pr.books)) pr.books = []; return pr.books; }
+        var bookEdit = null;
+        function openBookForm(id) {
+            const B = pfBooks(), b = id ? B.find(x => x.id === id) : null;
+            if (!bookEdit || bookEdit.id !== (id || null)) bookEdit = b ? Object.assign({}, b) : { id: null, title: '', author: '', date: localISO(new Date()), stars: 0, color: BOOK_COLORS[B.length % BOOK_COLORS.length] };
+            const e = bookEdit;
+            openGenericModal(b ? '📖 Libro' : '📚 Agregar libro', `<div class="bk">
+                <div class="bk-prev" style="--bc:${e.color}"><span>${escapeHTML(e.title || 'Título')}</span></div><div class="bk-fields">
+                <label class="pfe-f"><span>Título</span><input maxlength="60" value="${escapeHTML(e.title)}" oninput="bookEdit.title=this.value; document.querySelector('.bk-prev span').textContent=this.value||'Título'" placeholder="Ej: Padre rico, padre pobre"></label>
+                <label class="pfe-f"><span>Autor (opcional)</span><input maxlength="40" value="${escapeHTML(e.author || '')}" oninput="bookEdit.author=this.value" placeholder="Ej: Robert Kiyosaki"></label>
+                <label class="pfe-f"><span>Lo terminé el</span><input type="date" value="${e.date || ''}" max="${localISO(new Date())}" onchange="bookEdit.date=this.value"></label>
+                <div class="pfe-l">¿Qué te pareció?</div>
+                <div class="bk-stars">${[1, 2, 3, 4, 5].map(n => `<button class="${e.stars >= n ? 'on' : ''}" onclick="bookEdit.stars = bookEdit.stars === ${n} ? 0 : ${n}; openBookForm(bookEdit.id || undefined)">★</button>`).join('')}</div>
+                <div class="pfe-l">Color del lomo</div>
+                <div class="bk-colors">${BOOK_COLORS.map(c => `<button class="${e.color === c ? 'on' : ''}" style="background:${c}" onclick="bookEdit.color='${c}'; openBookForm(bookEdit.id || undefined)" aria-label="Color"></button>`).join('')}</div>
+                <div class="bk-btns">${b ? `<button class="bk-del" onclick="bookDelete('${b.id}')">🗑️ Borrar</button>` : ''}<button class="bk-save" onclick="bookSave()">${b ? 'Guardar' : 'Agregar a mi estante'}</button></div>
+            </div></div>`);
+            document.getElementById('gModalContent').classList.add('modal-wide');
+        }
+        function bookSave() {
+            const e = bookEdit; if (!e) return; e.title = String(e.title || '').trim(); if (!e.title) return showToast('Escribí el título del libro');
+            const B = pfBooks();
+            if (e.id) { const i = B.findIndex(x => x.id === e.id); if (i >= 0) B[i] = Object.assign({}, e); }
+            else { e.id = 'bk' + Date.now().toString(36); B.push(Object.assign({}, e)); triggerConfetti(); showToast('📚 ¡Libro agregado a tu estante!'); }
+            bookEdit = null; saveData(); closeGenericModal(); renderPerfil();
+        }
+        function bookDelete(id) {
+            showConfirm('¿Borrar este libro de tu estante?', () => { const pr = state.settings.profile; pr.books = pfBooks().filter(x => x.id !== id); state.deletedIds = (state.deletedIds || []).concat(id); bookEdit = null; saveData(); closeGenericModal(); renderPerfil(); });
         }
         // ---- Personalizar ----
         var pfEdit = null;
@@ -8291,7 +8349,8 @@
                 x.restore(); x.textAlign = 'center';
                 x.fillStyle = '#fff'; x.font = pcFont(900, 30); x.fillText(pcFit(x, name, 440), 270, 196);
                 if (c.motto) { x.font = pcFont(600, 14); x.fillStyle = '#cbd5e1'; x.fillText(pcFit(x, '“' + c.motto + '”', 440), 270, 220); }
-                x.font = pcFont(800, 13); x.fillStyle = '#a5b4fc'; x.fillText(`NIVEL ${level}  ·  🪙 ${fmtNum(pr.coins || 0)}`, 270, c.motto ? 246 : 226); x.textAlign = 'left';
+                const nb = pfBooks().filter(b => String(b.date || '').startsWith(String(new Date().getFullYear()))).length;
+                x.font = pcFont(800, 13); x.fillStyle = '#a5b4fc'; x.fillText(`NIVEL ${level}  ·  🪙 ${fmtNum(pr.coins || 0)}${nb && !c.off.includes('books') ? `  ·  📚 ${nb} ${nb === 1 ? 'LIBRO' : 'LIBROS'} EN ${new Date().getFullYear()}` : ''}`, 270, c.motto ? 246 : 226); x.textAlign = 'left';
                 const hs = c.habits.map(id => state.habits.find(h => String(h.id) === id && !h.archived && !h.private)).filter(Boolean).slice(0, 4);
                 let Y = 276; x.font = pcFont(800, 12); x.fillStyle = '#94a3b8'; x.fillText('🔥 RACHAS', 32, Y); Y += 12;
                 hs.forEach((h, i) => { const X = 32 + (i % 2) * 245, YY = Y + Math.floor(i / 2) * 66; x.fillStyle = 'rgba(255,255,255,.08)'; pcRR(x, X, YY, 231, 56, 14); x.fill();
