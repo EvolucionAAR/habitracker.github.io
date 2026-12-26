@@ -1217,6 +1217,8 @@
         @media (min-width: 900px) { #gModalContent.modal-wide { max-width: 1120px; width: 96vw; } .hd-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.05fr) !important; grid-template-areas: "a r n"; grid-template-rows: auto; column-gap: 18px; } .hd-notes { grid-area: n; margin-top: 0; } .hd-desc { min-height: 260px; } }
         @media (min-width: 900px) { .hd-head { margin-bottom: 10px; } }
         @media (max-width: 899px) { .hd-right { margin-top: 14px; } }
+        .hd-freq .hd-seg3 { grid-template-columns: .8fr 1.25fr 1.1fr 1fr; height: 42px; align-items: stretch; }
+        .hd-freq .hd-seg3 button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; }
         /* Pantallas de PC bajitas: todo más compacto para que entre sin barra */
         @media (min-width: 900px) and (max-height: 760px) {
             #gModalContent.modal-wide:has(.hd-wrap) { max-height: 94vh; padding: 16px 20px; }
@@ -3883,7 +3885,7 @@
             const mode = h.freq === 'weekly' ? 'weekly' : h.freq === 'monthly' ? 'monthly' : habitDaysMode(h) || h.freq === 'days' ? 'days' : 'daily', days = Array.isArray(h.days) && h.days.length ? h.days : [1, 2, 3, 4, 5];
             const paused = habitIsPaused(h), cur = (h.pauses || []).find(p => p && !p.to);
             return `${isReading(h) ? '' : `<div class="hd-freq"><div class="hd-flabel">📅 Frecuencia</div>`}${isReading(h) ? '<!--' : ''}
-                <div class="hd-seg hd-seg3"><button class="${mode === 'daily' ? 'on' : ''}" onclick="hdSetFreq('daily')">Todos los días</button><button class="${mode === 'days' ? 'on' : ''}" onclick="hdSetFreq('days')">Días elegidos</button><button class="${mode === 'weekly' ? 'on' : ''}" onclick="hdSetFreq('weekly')">Por semana</button><button class="${mode === 'monthly' ? 'on' : ''}" onclick="hdSetFreq('monthly')">Por mes</button></div>
+                <div class="hd-seg hd-seg3"><button class="${mode === 'daily' ? 'on' : ''}" onclick="hdSetFreq('daily')" title="Todos los días">Diario</button><button class="${mode === 'days' ? 'on' : ''}" onclick="hdSetFreq('days')">Días elegidos</button><button class="${mode === 'weekly' ? 'on' : ''}" onclick="hdSetFreq('weekly')">Por semana</button><button class="${mode === 'monthly' ? 'on' : ''}" onclick="hdSetFreq('monthly')">Por mes</button></div>
                 ${mode === 'days' ? `<div class="hd-wdays">${[1, 2, 3, 4, 5, 6, 0].map(x => `<button class="${days.includes(x) ? 'on' : ''}" onclick="hdToggleWd(${x})">${WD_NAMES[x]}</button>`).join('')}</div>` : ''}
                 ${mode === 'weekly' ? `<div class="hd-wkn"><button onclick="hdSetWeeklyN(${weeklyN(h) - 1})" aria-label="Menos">−</button><span><b>${weeklyN(h)}</b> ${weeklyN(h) === 1 ? 'vez' : 'veces'} por semana</span><button onclick="hdSetWeeklyN(${weeklyN(h) + 1})" aria-label="Más">+</button></div><div class="hd-fhelp">La racha sigue mientras cumplas ${weeklyN(h)} ${weeklyN(h) === 1 ? 'vez' : 'veces'} cada semana (de lunes a domingo).</div>` : ''}
                 ${mode === 'monthly' ? `<div class="hd-wkn"><button onclick="hdSetMonthlyN(${monthlyN(h) - 1})" aria-label="Menos">−</button><span><b>${monthlyN(h)}</b> ${monthlyN(h) === 1 ? 'vez' : 'veces'} por mes</span><button onclick="hdSetMonthlyN(${monthlyN(h) + 1})" aria-label="Más">+</button></div><div class="hd-fhelp">La racha sigue mientras cumplas ${monthlyN(h)} ${monthlyN(h) === 1 ? 'vez' : 'veces'} cada mes. Este mes llevás <b>${Object.keys(h.history || {}).filter(k => k.startsWith(localISO(new Date()).slice(0, 7)) && h.history[k] === 'done').length}</b>.</div>` : ''}
@@ -4150,7 +4152,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-26a';
+        var APP_VERSION = '2026-12-26b';
         (function () {
             let busy = false;
             const check = () => {
