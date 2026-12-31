@@ -1431,6 +1431,27 @@
         }
 
 
+        /* Vidrio también en la vista Tabla: fondo con manchas de color, filas de vidrio y días que brillan */
+        body.cs-vidrio #mainContent { background: radial-gradient(40% 55% at 10% 18%, rgba(124,58,237,.26), transparent 70%), radial-gradient(35% 45% at 90% 22%, rgba(14,165,233,.2), transparent 70%), radial-gradient(45% 55% at 72% 100%, rgba(225,29,72,.17), transparent 70%), radial-gradient(35% 40% at 25% 100%, rgba(22,163,74,.14), transparent 70%), var(--bg-body); }
+        body.cs-vidrio:not(.cards-mode) #habitsContainer { background: transparent !important; padding: 4px 10px 12px; }
+        body.cs-vidrio:not(.cards-mode) #calendarHeader { background: rgba(255,255,255,.05) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.1); margin: 0 10px; border-radius: 0 0 16px 16px; }
+        body.cs-vidrio:not(.cards-mode) #calendarHeader .sticky-col-left, body.cs-vidrio:not(.cards-mode) #calendarHeader .sticky-col-right { background: transparent !important; border-color: rgba(255,255,255,.08) !important; }
+        body.cs-vidrio:not(.cards-mode) .habit-row { background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,.035)) !important; border: 1px solid rgba(255,255,255,.11) !important; border-radius: 16px; margin: 6px 0; overflow: clip; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 8px 22px rgba(0,0,0,.28); }
+        body.cs-vidrio:not(.cards-mode) .habit-row:hover { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04)) !important; }
+        body.cs-vidrio:not(.cards-mode) .habit-row .sticky-col-left, body.cs-vidrio:not(.cards-mode) .habit-row .sticky-col-right { background: rgba(22,22,40,.86) !important; border-color: rgba(255,255,255,.08) !important; }
+        body.cs-vidrio:not(.cards-mode) .category-group-header, body.cs-vidrio:not(.cards-mode) .cat-header-fill, body.cs-vidrio:not(.cards-mode) .subcategory-row { background: transparent !important; border: 0 !important; }
+        body.cs-vidrio:not(.cards-mode) .cat-header-sticky { background: transparent !important; border-right: 0 !important; padding-top: 12px; color: var(--text-main); }
+        body.cs-vidrio:not(.cards-mode) .cell-btn { background: transparent !important; border-right: 1px solid rgba(255,255,255,.05) !important; }
+        body.cs-vidrio:not(.cards-mode) .day-header { border-right-color: rgba(255,255,255,.05) !important; }
+        body.cs-vidrio:not(.cards-mode) .day-header.today { background: linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 55%, transparent)); box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 70%, transparent); border-radius: 0 0 12px 12px; }
+        body.cs-vidrio:not(.cards-mode) .cell-btn > div[style*="background-color:var(--"] { width: calc(100% - 8px) !important; height: calc(100% - 12px) !important; border-radius: 10px !important; display: flex; align-items: center; justify-content: center; }
+        body.cs-vidrio:not(.cards-mode) .cell-btn > div[style*="background-color:var(--success)"] { background: linear-gradient(160deg, color-mix(in srgb, var(--success) 85%, #fff), var(--success)) !important; }
+        body.cs-vidrio:not(.cards-mode) .cell-btn::after { content: ''; position: absolute; inset: 6px 4px; border-radius: 10px; background: rgba(255,255,255,.035); pointer-events: none; z-index: -0; }
+        body.cs-vidrio:not(.cards-mode) .cell-btn > div[style*="background-color:var(--success)"] { box-shadow: 0 0 10px color-mix(in srgb, var(--success) 65%, transparent), inset 0 1px 0 rgba(255,255,255,.35); }
+        body.cs-vidrio:not(.cards-mode) .cell-btn > div[style*="background-color:var(--danger)"] { box-shadow: 0 0 9px color-mix(in srgb, var(--danger) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
+        body.cs-vidrio:not(.cards-mode) .cell-btn > div[style*="color:var(--success)"]:not([style*="background"]) { text-shadow: 0 0 8px var(--success); }
+        body.cs-vidrio:not(.cards-mode) .week-separator { border-right: 2px solid color-mix(in srgb, var(--divider-strong) 60%, transparent) !important; }
+        body.cs-vidrio:not(.cards-mode) .tb-bar i { box-shadow: 0 0 8px currentColor; }
         /* Panel de estilo en vivo: no tapa la pantalla, así ves cada cambio al instante */
         .qc-btn { right: 96px !important; } @media (max-width: 520px) { .qc-btn { right: 52px !important; } .qc-btn span { display: none; } }
         #qcPanel { position: fixed; z-index: 900; right: 12px; top: 118px; bottom: 12px; width: 340px; background: color-mix(in srgb, var(--bg-surface) 94%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--border-color); border-radius: var(--r-xl); box-shadow: 0 20px 50px rgba(0,0,0,.45); display: flex; flex-direction: column; overflow: hidden; animation: qcIn .22s ease; }
@@ -4253,7 +4274,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31e';
+        var APP_VERSION = '2026-12-31f';
         (function () {
             let busy = false;
             const check = () => {
