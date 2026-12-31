@@ -1013,6 +1013,18 @@
         .ins-gold { filter: drop-shadow(0 0 3px #ffe680); }
         .firefly { animation: fireflyGlow var(--fd, 4s) ease-in-out infinite alternate; animation-delay: var(--fdl, 0s); }
         @keyframes fireflyGlow { 0% { opacity: .1; transform: translate(0,0); } 50% { opacity: 1; } 100% { opacity: .2; transform: translate(14px,-12px); } }
+        .wx-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: .78rem; }
+        .wx-opt span { font-size: 1.5rem; } .wx-opt.on { border-color: var(--primary, #1e88e5); background: color-mix(in srgb, var(--primary, #1e88e5) 18%, var(--bg-body)); }
+        .gfx-cv, .gfx-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .gfx-flash { background: #dfe8ff; opacity: 0; animation: gfxFlash 7s infinite; }
+        @keyframes gfxFlash { 0%, 88% { opacity: 0; } 89% { opacity: .35; } 90% { opacity: .03; } 91.5% { opacity: .25; } 94%, 100% { opacity: 0; } }
+        .gfx-vig { background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 58%, rgba(0,0,0,.42) 100%); }
+        @keyframes gfxDrift { from { transform: translateX(0); } to { transform: translateX(-1024px); } }
+        .gfx-c1 { animation: gfxDrift 80s linear infinite; } .gfx-c2 { animation: gfxDrift 44s linear infinite; }
+        @keyframes gfxFog { from { transform: translateX(-50px); } to { transform: translateX(50px); } } .gfx-fog { animation: gfxFog 16s ease-in-out infinite alternate; }
+        @keyframes gfxWave { from { transform: translateX(0); } to { transform: translateX(-40px); } } .gfx-w1 { animation: gfxWave 3.4s linear infinite; } .gfx-w2 { animation: gfxWave 4.8s linear infinite reverse; }
+        @keyframes gfxFlick { 0%, 100% { opacity: .95; } 30% { opacity: .78; } 55% { opacity: 1; } 80% { opacity: .85; } } .gfx-flick { animation: gfxFlick 1.4s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .gfx-flash, .gfx-c1, .gfx-c2, .gfx-fog, .gfx-w1, .gfx-w2, .gfx-flick { animation: none !important; } }
         .raindrop { animation: rainFall var(--rd, .7s) linear infinite; animation-delay: var(--rdl, 0s); }
         @keyframes rainFall { from { transform: translateY(0); } to { transform: translate(-20px, var(--rh, 650px)); } }
         .snowflake { animation: snowFall var(--rd, 7s) linear infinite; animation-delay: var(--rdl, 0s); }
@@ -4152,7 +4164,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-26b';
+        var APP_VERSION = '2026-12-31a';
         (function () {
             let busy = false;
             const check = () => {
@@ -5361,20 +5373,34 @@
             if (P.stage === 0) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="88" rx="22" ry="5" fill="rgba(0,0,0,.25)"/><g class="pet-bob"><path d="M50 14 C72 14 80 48 80 62 C80 80 67 88 50 88 C33 88 20 80 20 62 C20 48 28 14 50 14Z" fill="${col}" stroke="#d8c6a0" stroke-width="2"/><circle cx="38" cy="40" r="5" fill="#e8d3a8"/><circle cx="62" cy="58" r="7" fill="#e8d3a8"/><circle cx="44" cy="70" r="4" fill="#e8d3a8"/>${P.total ? '<path d="M30 50 L38 46 L44 52 L52 45 L58 51" fill="none" stroke="#a88f62" stroke-width="2"/>' : ''}</g></svg>`;
             let eyesX = null, mouthX = null;
             const eyes = P.mood === 'feliz' ? '<path d="M34 48 q5 -6 10 0 M56 48 q5 -6 10 0" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
-                : '<g class="pet-blink"><circle cx="39" cy="47" r="4.5" fill="#222"/><circle cx="61" cy="47" r="4.5" fill="#222"/><circle cx="40.5" cy="45.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="45.5" r="1.4" fill="#fff"/></g>';
+                : '<g class="pet-blink"><ellipse cx="39" cy="47" rx="4.8" ry="5.8" fill="#2a1d1a"/><ellipse cx="61" cy="47" rx="4.8" ry="5.8" fill="#2a1d1a"/><circle cx="40.8" cy="44.8" r="1.9" fill="#fff"/><circle cx="62.8" cy="44.8" r="1.9" fill="#fff"/><circle cx="37.6" cy="49.6" r=".9" fill="#fff" opacity=".8"/><circle cx="59.6" cy="49.6" r=".9" fill="#fff" opacity=".8"/></g>';
             const mouth = { feliz: '<path d="M38 58 q12 14 24 0 Z" fill="#a33" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>', contento: '<path d="M40 59 q10 8 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', tranqui: '<path d="M43 61 h14" stroke="#222" stroke-width="3" stroke-linecap="round"/>', preocupado: '<path d="M41 63 q9 -6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>', triste: '<path d="M40 64 q10 -9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 52 q3 6 0 9 q-3 -3 0 -9Z" fill="#5ac8fa"/>' }[P.mood];
             const s = [0, 0.78, 0.88, 0.96, 1][P.stage];
             const LK = petLook(P), hasHat = LK.hat && P.stage > 0;
-            const crown = hasHat ? '' : P.stage === 4 ? '<path d="M34 22 L40 10 L50 20 L60 10 L66 22 Z" fill="#ffd700" stroke="#c99a00" stroke-width="2"/>' : P.stage >= 2 ? '<path d="M50 20 q-4 -10 4 -14" stroke="' + col + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="55" cy="6" r="4" fill="#ff6b9a"/>' : '';
+            const pu = 'pv' + (++window._petUid || (window._petUid = 1)), cL = hexMix(col, '#ffffff', 0.5), cD = hexMix(col, '#1a0f2e', 0.34), cO = hexMix(col, '#1a0f2e', 0.6);
+            const crown = hasHat ? '' : P.stage === 4 ? `<path d="M33 23 L36 8 L44 17 L50 3 L56 17 L64 8 L67 23 Z" fill="url(#${pu}g)" stroke="#a87400" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.6" fill="#e03131"/>` : P.stage >= 2 ? `<path d="M50 20 Q46 10 55 6" stroke="${cO}" stroke-width="5.4" fill="none" stroke-linecap="round"/><path d="M50 20 Q46 10 55 6" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="56" cy="5.5" r="5" fill="url(#${pu}a)" stroke="#9c1c4a" stroke-width="1"/><circle cx="54.4" cy="3.9" r="1.4" fill="#fff" opacity=".85"/>` : '';
             const X = expr && PET_EXPR[expr];
             if (X) { eyesX = X[0]; mouthX = X[1]; }
             const extra = X ? X[2] : '';
             const hearts = (P.mood === 'feliz' && !X) || expr === 'amor' ? '<g class="pet-hearts"><path d="M86 26 c-4-7-14-3-10 4l10 10 10-10c4-7-6-11-10-4z" fill="#ff3b6b" stroke="#fff" stroke-width="1.5"/><path d="M14 36 c-3-5-10-2-8 3l8 8 8-8c2-5-5-8-8-3z" fill="#ff3b6b" stroke="#fff" stroke-width="1.5"/></g>' : '';
-            return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><ellipse cx="50" cy="90" rx="${24 * s}" ry="5" fill="rgba(0,0,0,.25)"/><g class="pet-bob ${P.mood}"><g transform="translate(50 90) scale(${s}) translate(-50 -90)">${crown}
-                <path d="M50 18 C76 18 86 42 86 62 C86 82 70 90 50 90 C30 90 14 82 14 62 C14 42 24 18 50 18Z" fill="${col}"/>
-                <ellipse cx="50" cy="72" rx="20" ry="13" fill="rgba(255,255,255,.35)"/>
-                <ellipse cx="18" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? -40 : 15} 18 66)"/><ellipse cx="82" cy="66" rx="6" ry="9" fill="${col}" transform="rotate(${P.mood === 'feliz' ? 40 : -15} 82 66)"/>
-                <circle cx="30" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/><circle cx="70" cy="56" r="5" fill="#ff8fab" opacity="${expr === 'amor' || expr === 'risa' ? '.95' : '.55'}"/>${eyesX || eyes}${mouthX || mouth}${P.stage > 0 ? wearSVG(LK) : ''}${extra}</g></g>${hearts}</svg>`;
+            // Estilo con volumen: luz arriba a la izquierda, sombra abajo a la derecha, contorno del mismo color más oscuro
+            const BODY = 'M50 18 C76 18 86 42 86 62 C86 82 70 90 50 90 C30 90 14 82 14 62 C14 42 24 18 50 18Z', ck = expr === 'amor' || expr === 'risa' ? 1 : 0.75;
+            return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="pet-svg"><defs>
+                <radialGradient id="${pu}b" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="${cL}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${cD}"/></radialGradient>
+                <radialGradient id="${pu}r" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${hexMix(col, '#ffffff', 0.3)}"/><stop offset="1" stop-color="${hexMix(col, '#1a0f2e', 0.28)}"/></radialGradient>
+                <radialGradient id="${pu}e" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="${hexMix(col, '#ffffff', 0.7)}" stop-opacity=".9"/><stop offset="1" stop-color="${hexMix(col, '#ffffff', 0.7)}" stop-opacity="0"/></radialGradient>
+                <radialGradient id="${pu}c"><stop offset="0" stop-color="#ff6f91" stop-opacity=".8"/><stop offset="1" stop-color="#ff6f91" stop-opacity="0"/></radialGradient>
+                <radialGradient id="${pu}s"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+                <linearGradient id="${pu}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                <radialGradient id="${pu}a" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffd0e0"/><stop offset=".5" stop-color="#ff6b9a"/><stop offset="1" stop-color="#c2255c"/></radialGradient>
+                <linearGradient id="${pu}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffd43b"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+                <clipPath id="${pu}k"><path d="${BODY}"/></clipPath></defs>
+                <ellipse cx="50" cy="91" rx="${26 * s}" ry="5.5" fill="url(#${pu}s)"/><g class="pet-bob ${P.mood}"><g transform="translate(50 90) scale(${s}) translate(-50 -90)">${crown}
+                <path d="${BODY}" fill="url(#${pu}b)" stroke="${cO}" stroke-width="1.8"/>
+                <g clip-path="url(#${pu}k)"><ellipse cx="50" cy="74" rx="23" ry="15" fill="url(#${pu}e)"/></g>
+                <ellipse cx="35" cy="30" rx="10" ry="5.5" fill="url(#${pu}h)" transform="rotate(-28 35 30)" opacity=".75"/>
+                <ellipse cx="18" cy="66" rx="6.5" ry="9.5" fill="url(#${pu}r)" stroke="${cO}" stroke-width="1.6" transform="rotate(${P.mood === 'feliz' ? -40 : 15} 18 66)"/><ellipse cx="82" cy="66" rx="6.5" ry="9.5" fill="url(#${pu}r)" stroke="${cO}" stroke-width="1.6" transform="rotate(${P.mood === 'feliz' ? 40 : -15} 82 66)"/>
+                <ellipse cx="28" cy="57" rx="7" ry="4.4" fill="url(#${pu}c)" opacity="${ck}"/><ellipse cx="72" cy="57" rx="7" ry="4.4" fill="url(#${pu}c)" opacity="${ck}"/>${eyesX || eyes}${mouthX || mouth}${P.stage > 0 ? wearSVG(LK) : ''}${extra}</g></g>${hearts}</svg>`;
         }
         function petHTML() {
             const P = petState(), pct = Math.round((P.total - P.cur) / Math.max(1, P.next - P.cur) * 100);
@@ -5406,7 +5432,7 @@
             { id: 'auriculares', name: 'Auriculares', slot: 'hat', price: 100, svg: '<path d="M18 50 Q18 12 50 12 Q82 12 82 50" stroke="#343a40" stroke-width="5" fill="none"/><rect x="11" y="42" width="12" height="20" rx="5" fill="#e03131"/><rect x="77" y="42" width="12" height="20" rx="5" fill="#e03131"/>' },
             { id: 'flor', name: 'Flor en la cabeza', slot: 'hat', price: 35, svg: '<g transform="translate(66 22)">' + [0, 72, 144, 216, 288].map(r => '<ellipse cx="0" cy="-6" rx="4" ry="6" fill="#ff8fc8" transform="rotate(' + r + ')"/>').join('') + '<circle r="3.5" fill="#ffd43b"/></g>' },
             { id: 'redondos', name: 'Anteojos redondos', slot: 'glasses', price: 50, svg: '<circle cx="39" cy="47" r="8.5" fill="rgba(255,255,255,.25)" stroke="#343a40" stroke-width="2.5"/><circle cx="61" cy="47" r="8.5" fill="rgba(255,255,255,.25)" stroke="#343a40" stroke-width="2.5"/><path d="M47.5 46 q2.5 -2 5 0 M30.5 46 l-8 -3 M69.5 46 l8 -3" stroke="#343a40" stroke-width="2.5" fill="none"/>' },
-            { id: 'de_sol', name: 'Anteojos de sol', slot: 'glasses', price: 70, svg: '<path d="M28 41 h20 q0 13 -10 13 q-10 0 -10 -13 Z M52 41 h20 q0 13 -10 13 q-10 0 -10 -13 Z" fill="#111"/><path d="M48 43 h4 M28 41 l-6 -2 M72 41 l6 -2" stroke="#111" stroke-width="2.5"/><path d="M32 44 l5 0" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round"/>' },
+            { id: 'de_sol', name: 'Anteojos de sol', slot: 'glasses', price: 70, svg: '<path d="M27 40 H49 L46 53 L31 53Z M51 40 H73 L69 53 L54 53Z" fill="rgba(30,20,40,.3)" transform="translate(1.4 2)"/><path d="M27 40 H49 L46 53 L31 53Z M51 40 H73 L69 53 L54 53Z" fill="#18151f"/><path d="M48 41 h4" stroke="#18151f" stroke-width="2.6"/><path d="M27 41 l-5 -2 M73 41 l5 -2" stroke="#18151f" stroke-width="2.2" stroke-linecap="round"/><path d="M31 43 h5 l-1 2 h-5Z M55 43 h5 l-1 2 h-5Z" fill="#fff" opacity=".6"/>' },
             { id: 'corazones', name: 'Anteojos de corazón', slot: 'glasses', price: 60, svg: '<path d="M39 54 c-12 -8 -12 -16 -5 -17 c3 0 5 2 5 4 c0 -2 2 -4 5 -4 c7 1 7 9 -5 17Z M61 54 c-12 -8 -12 -16 -5 -17 c3 0 5 2 5 4 c0 -2 2 -4 5 -4 c7 1 7 9 -5 17Z" fill="#ff6b9a" stroke="#c2255c" stroke-width="1.5"/><path d="M45 43 h10" stroke="#c2255c" stroke-width="2"/>' },
             { id: 'bufanda', name: 'Bufanda', slot: 'neck', price: 55, svg: '<path d="M22 66 Q50 76 78 66 L79 74 Q50 84 21 74 Z" fill="#4c6ef5"/><path d="M62 74 l3 16 h8 l-3 -18 Z" fill="#4c6ef5"/><path d="M30 69 v6 M40 71 v6 M50 72 v6 M60 71 v6 M70 69 v6" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M64 88 v4 M68 88 v4 M72 88 v4" stroke="#364fc7" stroke-width="1.5"/>' },
             { id: 'corbata', name: 'Moño de gala', slot: 'neck', price: 45, svg: '<path d="M50 70 l-11 -7 v14 Z M50 70 l11 -7 v14 Z" fill="#212529"/><circle cx="50" cy="70" r="3.5" fill="#000"/>' },
@@ -10236,13 +10262,15 @@
                 const nC = wx.clouds, cr = rng(31 + zone);
                 const cCol = wx.dark > 0.3 ? hexMix('#ffffff', '#6f7782', wx.dark) : (sky.night ? '#3a4466' : '#ffffff');
                 for (let i = 0; i < nC; i++) s += cloudSVG(cr() * W, 55 + cr() * (horizon * 0.35), 0.7 + cr() * 0.7, cCol, 50 + cr() * 60, i);
+                if (gfxOn() && (wx.rain || wx.dark >= 0.3)) s += gfxStorm(W, horizon, sky.night, wx);
             }
 
             // Montañas al fondo (más grandes en el fondo "Montañas")
             const mtn = (yBase, amp, col, seed) => {
-                const rr = rng(seed); let d = `M0,${yBase}`;
-                for (let x = 0; x <= W + 80; x += 80) d += ` L${x},${yBase - amp * (0.35 + rr() * 0.65)}`;
-                return `<path d="${d} L${W},${H} L0,${H}Z" fill="${col}"/>`;
+                // Colinas redondeadas con un borde de luz arriba
+                const rr = rng(seed), pts = []; for (let x = -120; x <= W + 240; x += 170) pts.push([x, yBase - amp * (0.3 + rr() * 0.7)]);
+                let d = `M${pts[0][0]},${pts[0][1]}`; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dx = (x1 - x0) / 2; d += ` C${x0 + dx},${y0} ${x1 - dx},${y1} ${x1},${y1}`; }
+                return `<path d="${d} L${W + 240},${H} L-120,${H}Z" fill="${col}"/><path d="${d}" fill="none" stroke="${hexMix(col, '#ffffff', 0.16)}" stroke-width="3" opacity=".8"/>`;
             };
             const big = bg === 'mountains' ? 1.9 : 1;
             const biome = ZONE_BIOME[zone];
@@ -10279,7 +10307,7 @@
                 const N2 = sky.night, back = N2 ? ['#22382a', '#1a2c20'] : ['#7fa88a', '#6a9478'], front = N2 ? ['#24402c', '#152a1c'] : ['#3f7d4a', '#2c5e36'];
                 for (let x = -10; x < W + 30; x += 18 + fr() * 16) s += pine(x, horizon + 8, 40 + fr() * 30, back[0], back[1]);
                 for (let x = -20; x < W + 40; x += 28 + fr() * 24) s += pine(x, horizon + 16, 55 + fr() * 50, front[0], front[1]);
-            } else s += mtn(horizon, 90 * big, sky.mount[0], 11 + zone * 7) + mtn(horizon + 10, 55 * big, sky.mount[1], 23 + zone * 5);
+            } else { s += mtn(horizon, 90 * big, sky.mount[0], 11 + zone * 7) + mtn(horizon + 10, 55 * big, sky.mount[1], 23 + zone * 5); if (gfxOn() && bg !== 'beach') s += gfxPines(W, horizon, sky.night, wx, 41 + zone); }
             if (bg === 'mountains' && !sky.night) s += `<rect x="0" y="${horizon - 40}" width="${W}" height="60" fill="rgba(255,255,255,.25)"/>`;
             if (bg === 'beach' && biome === 'zen') s += `<rect x="0" y="${horizon - 6}" width="${W}" height="${groundTop - horizon + 26}" fill="url(#gSea)"/>` +
                 Array.from({ length: 8 }, (_, i) => `<path d="M${(i * W / 8) + 20},${horizon + 8 + (i % 3) * 7} h40" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round" class="sea-glint"/>`).join('');
@@ -10311,6 +10339,7 @@
             // Camino de piedras
             if (biome === 'zen') for (let i = 0; i < 6; i++) s += `<ellipse cx="${W * 0.5 + (i % 2 ? 18 : -18)}" cy="${H - 18 - i * 42}" rx="${26 - i * 2.5}" ry="${8 - i * 0.6}" fill="${sky.night ? '#5d6166' : '#a9adb1'}" opacity=".9"/>`;
 
+            if (gfxOn()) s += gfxGround(W, H, groundTop, horizon, wx, sky.night);
             s += seasonGround(W, H, groundTop, zone, sky.night);
             // Objetos (árboles + decos) ordenados por profundidad
             const objs = [];
@@ -10406,12 +10435,13 @@
             const pcol = petColor(petState()), pfoot = hexMix(pcol, '#000000', 0.18);
             s += `<g id="gPet" class="pet-tap" onclick="event.stopPropagation(); petTap()"><rect x="-38" y="-70" width="76" height="74" fill="transparent"/><g id="gPetFeet" ${petState().stage === 0 ? 'style="display:none"' : ''}><ellipse class="pf a" cx="-11" cy="-2" rx="7" ry="4" fill="${pfoot}"/><ellipse class="pf b" cx="11" cy="-2" rx="7" ry="4" fill="${pfoot}"/></g><g id="gPetBody">${petSVG(petState(), 70).replace('<svg ', '<svg x="-35" y="-64" ')}</g><g id="gPetAcc"></g><g id="gPetUmb"></g><g id="gPetBub"></g></g>`;
             if (sky.night) s += `<rect width="${W}" height="${H}" fill="rgba(10,20,60,.18)" pointer-events="none"/>`;
+            if (gfxOn() && lit) s += gfxLamps(W, H, groundTop, zone);
             // Pájaros de día / luciérnagas de noche
             if (!sky.night && wx.dark < 0.5) s += `<g pointer-events="none">${[0, 1, 2].map(i => `<g class="bird" style="--by:${70 + i * 28}px; --bd:${22 + i * 7}s; --bdl:${-i * 6}s"><path d="M-9,0 Q-4,-6 0,0 Q4,-6 9,0" stroke="#2b3340" stroke-width="2" fill="none" class="wing"/></g>`).join('')}</g>`;
             if (!sky.night && !wx.rain && !wx.snow) s += gardenInsects(W, H, groundTop, zone);
             if (sky.night && !wx.rain) { const fr = rng(99 + zone); s += `<g pointer-events="none">${Array.from({ length: 14 }, () => `<circle class="firefly" cx="${fr() * W}" cy="${groundTop + 10 + fr() * (H - groundTop - 30)}" r="2.6" fill="#f6ff9a" style="--fd:${(3 + fr() * 4).toFixed(1)}s; --fdl:${(-fr() * 5).toFixed(1)}s"/>`).join('')}</g>`; }
             // Lluvia o nieve según el clima real del lugar
-            if (wx.rain || wx.snow) {
+            if (wx.snow || (wx.rain && !gfxOn())) {
                 const rr = rng(5), n = wx.snow ? 70 : 110;
                 s += `<g pointer-events="none">${Array.from({ length: n }, () => {
                     const x = rr() * W, d = (wx.snow ? 5 + rr() * 5 : 0.5 + rr() * 0.4).toFixed(2), dl = (-rr() * 5).toFixed(2);
@@ -10429,7 +10459,7 @@
                     <div class="zen-hud">
                         <span class="zen-chip">🪙 ${coins}</span>
                         <span class="zen-chip">${ZONE_NAMES[zone]} · ${zoneCount(zone)} / ${MAX_TREES}</span>
-                        <span class="zen-chip">${sky.label}</span>
+                        <button class="zen-chip zen-pin" onclick="openWxPicker()" title="Ver el jardín con otro clima">${window._wxPrev != null ? '👁️ ' : ''}${sky.label}</button>
                         ${(() => { const S = seasonInfo(); return `<button class="zen-chip zen-pin ${seasonOn() ? '' : 'off'}" onclick="toggleSeason()" title="${seasonOn() ? 'Tocá para quitar la decoración de temporada' : 'Tocá para activar la decoración de temporada'}">${S.evName || S.name}</button>`; })()}
                         ${(g.ownedDecos || []).includes('casita') ? `<button class="zen-chip zen-pin" onclick="enterHouse()">🏠 Casa</button>` : ''}
                         ${zoneOwned(zone) ? (+(gardenData().defaultZone || 0) === zone ? `<span class="zen-chip zen-pin on" title="Se abre esta pantalla al entrar">📌 Inicio</span>` : `<button class="zen-chip zen-pin" onclick="setDefaultZone()" title="Abrir esta pantalla al entrar al jardín">📌 Fijar como inicio</button>`) : ''}
@@ -10448,6 +10478,7 @@
                 </div>`;
             if (zone === 1) startKoiLoop();
             startPetWalk(W, H, groundTop, zone);
+            gfxAttach(W, H, groundTop, zone, wx, sky.night, skyInfo.label);
         }
 
         var ZONE_NAMES = ['Patio', 'Estanque', 'Templo', 'Bosque', 'Desierto'];
@@ -10510,8 +10541,16 @@
         }
         // Escenografía de cada parte del jardín
         function zonePond(night) {
-            return `<g><ellipse cx="0" cy="0" rx="150" ry="40" fill="#8b8f86"/><ellipse cx="0" cy="-2" rx="140" ry="34" fill="${night ? '#1d3550' : '#3f86a8'}"/>
-                <ellipse cx="-30" cy="-10" rx="70" ry="10" fill="rgba(255,255,255,${night ? .08 : .22})"/>
+            const wv = (y, a, l) => { let d = `M-200 ${y}`; for (let x = -200, i = 0; x < 260; x += l / 2, i++) d += ` q${l / 4} ${i % 2 ? a : -a} ${l / 2} 0`; return d; };
+            const D = night ? ['#081a2e', '#15365a', '#3a6c90'] : ['#0f4a6a', '#2a7aa6', '#7cc3e0'];
+            const water = gfxOn() ? `<defs><radialGradient id="pDeep" cx="50%" cy="45%" r="62%"><stop offset="0" stop-color="${D[0]}"/><stop offset=".6" stop-color="${D[1]}"/><stop offset="1" stop-color="${D[2]}"/></radialGradient>
+                <linearGradient id="pRefl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${night ? .12 : .35}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="pClip"><ellipse cx="0" cy="-2" rx="140" ry="34"/></clipPath></defs>
+                <ellipse cx="0" cy="-2" rx="140" ry="34" fill="url(#pDeep)"/><g clip-path="url(#pClip)"><rect x="-150" y="-36" width="300" height="22" fill="url(#pRefl)"/><path d="M-60 -36 L-20 -36 L10 34 L-100 34Z" fill="#fff" opacity="${night ? .03 : .07}"/>
+                <g class="gfx-w1"><path d="${wv(-18, 1.6, 26)}" stroke="#bfe3ef" stroke-width="1.2" fill="none" opacity=".45"/><path d="${wv(10, 2.2, 32)}" stroke="#e2f5fa" stroke-width="1.6" fill="none" opacity=".55"/><path d="${wv(10, 2.2, 32)}" stroke="#fff" stroke-width="2.2" fill="none" stroke-dasharray="4 28" opacity=".8"/></g>
+                <g class="gfx-w2"><path d="${wv(-4, 1.8, 36)}" stroke="#d3eef6" stroke-width="1.3" fill="none" opacity=".45"/><path d="${wv(22, 2.4, 30)}" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="5 25" opacity=".7"/></g></g>
+                <ellipse cx="0" cy="-2" rx="140" ry="34" fill="none" stroke="#f2fbff" stroke-width="2.2" stroke-dasharray="14 5 6 7" opacity="${night ? .2 : .45}"/>`
+                : `<ellipse cx="0" cy="-2" rx="140" ry="34" fill="${night ? '#1d3550' : '#3f86a8'}"/><ellipse cx="-30" cy="-10" rx="70" ry="10" fill="rgba(255,255,255,${night ? .08 : .22})"/>`;
+            return `<g><ellipse cx="0" cy="0" rx="150" ry="40" fill="#8b8f86"/>${water}
                 ${(() => { const own = gardenData().ownedDecos || [], n = [0, 1, 2].concat(own.includes('koi2') ? [3, 4] : [], own.includes('koi3') ? [5, 6] : []); return n.map(i => `<g class="koi-fish" data-k="${i}"></g>`).join(''); })()}
                 <g transform="translate(60,8)"><ellipse rx="16" ry="5" fill="#4d9a49"/><path d="M0,0 L16,-2 L14,3Z" fill="${night ? '#1d3550' : '#3f86a8'}"/><circle cx="-4" cy="-3" r="3.5" fill="#ffc0d8"/></g>
                 <g transform="translate(-75,12)"><ellipse rx="13" ry="4" fill="#4d9a49"/></g>
@@ -10528,7 +10567,7 @@
         function gardenWeather() {
             const fresh = _gardenWx && (Date.now() - _gardenWx.ts < 15 * 60 * 1000);
             if (!fresh && !_gardenWxLoading) fetchGardenWeather();
-            const c = _gardenWx ? _gardenWx.code : 1;
+            const c = window._wxPrev != null ? window._wxPrev : _gardenWx ? _gardenWx.code : 1;
             const rain = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
             const snow = (c >= 71 && c <= 77) || c === 85 || c === 86;
             const overcast = c === 3 || c === 45 || c === 48;
@@ -10536,7 +10575,8 @@
                 code: c, rain, snow,
                 dark: rain ? (c >= 95 ? 0.65 : 0.5) : snow ? 0.4 : overcast ? 0.3 : c === 2 ? 0.08 : 0,
                 clouds: rain || snow || overcast ? 7 : c === 2 ? 4 : 2,
-                label: rain ? (c >= 95 ? 'Tormenta' : 'Lluvia') : snow ? 'Nieve' : overcast ? 'Nublado' : ''
+                fog: c === 45 || c === 48,
+                label: rain ? (c >= 95 ? 'Tormenta' : 'Lluvia') : snow ? 'Nieve' : (c === 45 || c === 48) ? 'Niebla' : overcast ? 'Nublado' : ''
             };
         }
         async function fetchGardenWeather() {
@@ -10562,8 +10602,8 @@
         }
         function cloudSVG(x, y, sc, col, dur, i) {
             return `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${sc.toFixed(2)})"><g class="garden-cloud" style="--cd:${dur.toFixed(0)}s; --cdl:${(-i * 9)}s" opacity=".92">
-                <rect x="-62" y="-14" width="124" height="22" rx="11" fill="${col}"/><circle cx="-30" cy="-14" r="20" fill="${col}"/><circle cx="2" cy="-24" r="27" fill="${col}"/><circle cx="34" cy="-12" r="18" fill="${col}"/>
-                <rect x="-62" y="2" width="124" height="6" rx="3" fill="rgba(0,0,0,.05)"/></g></g>`;
+                <ellipse cx="2" cy="4" rx="58" ry="12" fill="${hexMix(col, '#5a6b8c', 0.25)}"/><circle cx="-34" cy="-8" r="21" fill="${col}"/><circle cx="-4" cy="-20" r="29" fill="${col}"/><circle cx="30" cy="-10" r="23" fill="${col}"/><circle cx="50" cy="-1" r="14" fill="${col}"/>
+                <ellipse cx="2" cy="1" rx="54" ry="9" fill="${col}"/><ellipse cx="2" cy="6" rx="48" ry="5" fill="${hexMix(col, '#5a6b8c', 0.18)}" opacity=".7"/><ellipse cx="-14" cy="-33" rx="12" ry="5.5" fill="${hexMix(col, '#ffffff', 0.6)}" opacity=".75"/></g></g>`;
         }
         function zoneIncense() {
             return `<g>
@@ -10731,6 +10771,115 @@
             `);
             renderJardinIfOpen();
         }
+
+        // ======== Efectos del jardín: tormenta, lluvia con salpicaduras, niebla, luz de faroles, agua y color ========
+        function gfxOn() { return state.settings.gardenFx !== false; }
+        var _gfxTex = {};
+        // Texturas hechas una sola vez (ruido suave que se repite sin cortes)
+        function gfxNoise(w, h, seed, oct, wrapY) {
+            let S = seed; const r = () => (S = (S * 16807) % 2147483647, (S - 1) / 2147483646), L = [];
+            for (let o = 0; o < oct; o++) { const n = 4 << o, m = wrapY ? n : Math.max(2, Math.round(n * h / w)) + 1; L.push({ n, m, g: Array.from({ length: n * m }, r) }); }
+            const sm = t => t * t * (3 - 2 * t);
+            return (u, v) => { let s = 0, a = 0.55; for (const l of L) { const X = u * l.n, Y = v * (wrapY ? l.m : l.m - 1), x0 = Math.floor(X), y0 = Math.floor(Y), fx = sm(X - x0), fy = sm(Y - y0), g = (i, j) => l.g[((j % l.m + l.m) % l.m) * l.n + ((i % l.n + l.n) % l.n)];
+                const p = g(x0, y0), q = g(x0 + 1, y0), c = g(x0, y0 + 1), d = g(x0 + 1, y0 + 1); s += ((p + (q - p) * fx) + ((c + (d - c) * fx) - (p + (q - p) * fx)) * fy) * a; a *= 0.5; } return s; };
+        }
+        function gfxCloudTex(night) {
+            const k = 'c' + (night ? 1 : 0); if (_gfxTex[k]) return _gfxTex[k];
+            const W = 512, H = 150, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), im = x.createImageData(W, H), f = gfxNoise(W, H, 11, 5, false);
+            const top = night ? [92, 100, 128] : [168, 176, 194], bot = night ? [22, 26, 40] : [62, 68, 86];
+            for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = j / H, s = f(i / W, v), den = Math.max(0, Math.min(1, (s - 0.42 - v * 0.1) * 3.2)) * (1 - Math.pow(v, 3)) * Math.min(1, v * 5), sh = Math.max(0, Math.min(1, (s - 0.5) * 2.2)), k2 = (j * W + i) * 4;
+                for (let q = 0; q < 3; q++) im.data[k2 + q] = top[q] * (1 - v * 0.55) + bot[q] * v * 0.55 - sh * 30; im.data[k2 + 3] = den * 255; }
+            x.putImageData(im, 0, 0); return (_gfxTex[k] = cv.toDataURL());
+        }
+        function gfxGroundTex() {
+            if (_gfxTex.g) return _gfxTex.g;
+            const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), im = x.createImageData(N, N), f = gfxNoise(N, N, 5, 5, true);
+            const hgt = (i, j) => f(((i % N) + N) % N / N, ((j % N) + N) % N / N);
+            for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const sl = (hgt(i - 1, j - 1) - hgt(i + 1, j + 1)) * 5, k = (j * N + i) * 4, c = sl > 0 ? 255 : 0;
+                im.data[k] = im.data[k + 1] = im.data[k + 2] = c; im.data[k + 3] = Math.min(150, Math.abs(sl) * 255); }
+            x.putImageData(im, 0, 0); return (_gfxTex.g = cv.toDataURL());
+        }
+        function gfxPines(W, horizon, night, wx, seed) {
+            const r = rng(seed), a = night ? '#2c4a37' : hexMix('#62b56a', '#7d8794', wx.dark || 0), b = night ? '#1e3528' : hexMix('#43925a', '#6a7480', wx.dark || 0);
+            const pine = (x, y, sc) => { const t = (yy, w, h) => `<path d="M0 ${yy - h} C${w * .18} ${yy - h * .55} ${w * .5} ${yy - h * .12} ${w * .5} ${yy} Q0 ${yy + 6} ${-w * .5} ${yy} C${-w * .5} ${yy - h * .12} ${-w * .18} ${yy - h * .55} 0 ${yy - h}Z" fill="${a}"/><path d="M0 ${yy - h} C${w * .18} ${yy - h * .55} ${w * .5} ${yy - h * .12} ${w * .5} ${yy} Q${w * .2} ${yy + 4} 0 ${yy + 4}Z" fill="${b}"/>`;
+                return `<g transform="translate(${x.toFixed(0)} ${y}) scale(${sc.toFixed(2)})"><rect x="-4" y="-6" width="8" height="14" rx="2" fill="${night ? '#2a1d14' : '#7a4a2e'}"/>${t(-4, 56, 30)}${t(-24, 44, 28)}${t(-42, 32, 26)}</g>`; };
+            let o = ''; for (let x = 20; x < W; x += 90 + r() * 140) if (Math.abs(x - W / 2) > 90) o += pine(x, horizon + 8, 0.45 + r() * 0.45);
+            return o;
+        }
+        function gfxStorm(W, horizon, night, wx) {
+            const t = gfxCloudTex(night), h = horizon * 0.85, n = Math.ceil(W / 1024) + 1;
+            const row = (cls, y, hh, op) => `<g class="${cls}" opacity="${op}">${Array.from({ length: n + 1 }, (_, i) => `<image href="${t}" x="${i * 1024}" y="${y}" width="1024" height="${hh}" preserveAspectRatio="none"/>`).join('')}</g>`;
+            return `<g pointer-events="none">${row('gfx-c1', -20, h, Math.min(1, 0.55 + (wx.dark || 0)))}${row('gfx-c2', 10, h * 0.8, Math.min(0.9, 0.35 + (wx.dark || 0)))}</g>`;
+        }
+        function gfxGround(W, H, groundTop, horizon, wx, night) {
+            let o = `<defs><pattern id="gfxTex" width="256" height="256" patternUnits="userSpaceOnUse"><image href="${gfxGroundTex()}" width="256" height="256"/></pattern>
+                <linearGradient id="gfxFogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3dbe6" stop-opacity="0"/><stop offset=".5" stop-color="#d3dbe6" stop-opacity="1"/><stop offset="1" stop-color="#d3dbe6" stop-opacity="0"/></linearGradient>
+                <radialGradient id="gfxFogB"><stop offset="0" stop-color="#dfe5ee" stop-opacity=".7"/><stop offset="1" stop-color="#dfe5ee" stop-opacity="0"/></radialGradient></defs>
+                <rect x="0" y="${groundTop - 12}" width="${W}" height="${H - groundTop + 12}" fill="url(#gfxTex)" opacity="${night ? 0.14 : 0.22}" pointer-events="none"/>`;
+            // Niebla a lo lejos: fuerte si hay niebla, suave si llueve o está nublado
+            const fog = wx.fog ? 0.85 : wx.rain ? 0.55 : wx.dark >= 0.3 ? 0.35 : 0;
+            if (fog) { const fc = night ? 0.5 : 1; o += `<g pointer-events="none" opacity="${(fog * fc).toFixed(2)}"><rect x="-60" y="${horizon - 70}" width="${W + 120}" height="${(groundTop - horizon) + 130}" fill="url(#gfxFogG)"/><g class="gfx-fog">${[0.15, 0.5, 0.85].map((f, i) => `<ellipse cx="${W * f}" cy="${horizon + 8 + i * 9}" rx="${W * 0.2}" ry="22" fill="url(#gfxFogB)"/>`).join('')}</g></g>`; }
+            return o;
+        }
+        function gfxLampSpots(W, H, groundTop, zone) {
+            const at = (fx, fy, sc) => ({ x: W * fx, y: groundTop + 20 + fy * (H - groundTop - 40), sc });
+            return zone === 0 ? [{ x: W * 0.9, y: groundTop + 0.12 * (H - groundTop - 30) + 20, sc: 0.85 }] : zone === 1 ? [at(0.08, 0.15, 0.85)] : zone === 2 ? [at(0.22, 0.2, 0.85), at(0.78, 0.2, 0.85)] : [];
+        }
+        function gfxLamps(W, H, groundTop, zone) {
+            const L = gfxLampSpots(W, H, groundTop, zone); if (!L.length) return '';
+            return `<defs><radialGradient id="gfxWarm"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset=".35" stop-color="#ff9a3c" stop-opacity=".3"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+                <radialGradient id="gfxCore"><stop offset="0" stop-color="#fff2c8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffc46b" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+                <g pointer-events="none" class="gfx-flick">${L.map(p => { const hy = p.y - 64 * p.sc; return `<ellipse cx="${p.x}" cy="${p.y}" rx="${230 * p.sc}" ry="${50 * p.sc}" fill="url(#gfxWarm)"/><ellipse cx="${p.x}" cy="${hy + 30}" rx="${200 * p.sc}" ry="${140 * p.sc}" fill="url(#gfxWarm)" opacity=".55"/><circle cx="${p.x}" cy="${hy}" r="${48 * p.sc}" fill="url(#gfxCore)"/>`; }).join('')}</g>`;
+        }
+        // Lienzo de lluvia: gotas en diagonal, salpicaduras en el piso y ondas en el agua
+        var _gfxRAF = null;
+        function gfxAttach(W, H, groundTop, zone, wx, night, label) {
+            cancelAnimationFrame(_gfxRAF);
+            const wrap = document.querySelector('#customSectionBody .zen-wrap'), svg = wrap && wrap.querySelector('.zen-svg'); if (!wrap || !svg) return;
+            wrap.querySelectorAll('.gfx-cv,.gfx-ov').forEach(e => e.remove());
+            if (!gfxOn()) return;
+            const add = (cls, style) => { const d = document.createElement('div'); d.className = 'gfx-ov ' + cls; if (style) d.style.cssText = style; svg.insertAdjacentElement('afterend', d); return d; };
+            // Ajuste de color final según la hora y el clima
+            const warm = /Amanecer|Atardecer/.test(label);
+            add('gfx-vig');
+            add('gfx-grade', `background:${wx.rain || wx.dark >= 0.5 ? 'linear-gradient(180deg,rgba(20,90,120,.2),rgba(40,60,110,.06) 50%,rgba(255,150,60,.08))' : night ? 'linear-gradient(180deg,rgba(30,40,110,.18),rgba(20,30,70,.08))' : warm ? 'linear-gradient(180deg,rgba(255,140,80,.12),rgba(255,180,90,.1))' : 'linear-gradient(180deg,rgba(120,190,255,.05),rgba(255,190,110,.07))'}`);
+            if (wx.code >= 95) add('gfx-flash');
+            if (!wx.rain) return;
+            const cv = document.createElement('canvas'); cv.className = 'gfx-cv'; svg.insertAdjacentElement('afterend', cv);
+            const ctx = cv.getContext('2d'), gy = fy => groundTop + 20 + fy * (H - groundTop - 40);
+            const pond = zone === 1 ? { x: W * 0.3, y: gy(0.45) - 2, rx: 140 * 1.25, ry: 34 * 1.25 } : null;
+            const heavy = wx.code >= 63 || wx.code >= 81, N = Math.round(W * (heavy ? 0.32 : 0.2));
+            const nd = () => ({ x: Math.random() * (W + 200) - 40, y: -20 - Math.random() * H, v: 13 + Math.random() * 7, gy: groundTop + 4 + Math.random() * (H - groundTop), l: 12 + Math.random() * 12 });
+            let drops = Array.from({ length: N }, nd), spl = [], rip = [], M = null, last = performance.now();
+            const fit = () => { const r = wrap.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), m = svg.getScreenCTM(); if (!m) return; cv.width = r.width * d; cv.height = r.height * d; M = [m.a * d, (m.e - r.left) * d, (m.f - r.top) * d]; };
+            fit(); const ro = new ResizeObserver(fit); ro.observe(wrap);
+            const loop = t => {
+                if (!cv.isConnected) { ro.disconnect(); return; }
+                const dt = Math.min(3, (t - last) / 16.67); last = t;
+                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); if (M) ctx.setTransform(M[0], 0, 0, M[0], M[1], M[2]);
+                ctx.strokeStyle = night ? 'rgba(170,190,230,.45)' : 'rgba(205,220,245,.6)'; ctx.lineWidth = 1.3; ctx.beginPath();
+                for (const d of drops) { d.y += d.v * dt; d.x -= d.v * 0.22 * dt;
+                    if (d.y >= d.gy) { if (d.x > 0 && d.x < W) { if (pond && ((d.x - pond.x) / pond.rx) ** 2 + ((d.gy - pond.y) / pond.ry) ** 2 < 1) rip.push({ x: d.x, y: d.gy, a: 0 }); else if (spl.length < 160) spl.push({ x: d.x, y: d.gy, a: 0 }); } Object.assign(d, nd(), { y: -20 }); }
+                    ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.l * 0.22, d.y - d.l); }
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(225,235,250,.8)'; ctx.strokeStyle = 'rgba(225,235,250,.55)'; ctx.lineWidth = 1;
+                spl = spl.filter(p => { p.a += dt; const k = p.a / 10; if (k > 1) return false; ctx.globalAlpha = 1 - k;
+                    for (const q of [-1, 1]) { ctx.beginPath(); ctx.arc(p.x + q * k * 7, p.y - Math.sin(k * Math.PI) * 7, 1.3, 0, 7); ctx.fill(); }
+                    ctx.beginPath(); ctx.ellipse(p.x, p.y, 1 + k * 6, 0.6 + k * 1.8, 0, 0, 7); ctx.stroke(); return true; });
+                ctx.strokeStyle = 'rgba(220,240,250,.75)'; rip = rip.filter(p => { p.a += dt; const k = p.a / 26; if (k > 1) return false; ctx.globalAlpha = (1 - k) * 0.8; ctx.beginPath(); ctx.ellipse(p.x, p.y, 2 + k * 16, 0.8 + k * 4, 0, 0, 7); ctx.stroke(); return true; });
+                ctx.globalAlpha = 1; _gfxRAF = requestAnimationFrame(loop);
+            };
+            _gfxRAF = requestAnimationFrame(loop);
+        }
+        // Ver el jardín con otro clima (solo para mirar: no riega ni cambia nada)
+        function openWxPicker() {
+            const cur = window._wxPrev, opts = [[null, '🛰️', 'Real'], [1, '☀️', 'Sol'], [3, '☁️', 'Nublado'], [45, '🌫️', 'Niebla'], [61, '🌧️', 'Lluvia'], [95, '⛈️', 'Tormenta'], [73, '❄️', 'Nieve']];
+            openGenericModal('🌦️ Clima del jardín', `<p style="margin:0 0 12px;color:var(--text-muted);font-size:.86rem">Elegí cómo ver el jardín. "Real" usa el clima de tu ciudad.</p>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${opts.map(([c, e, n]) => `<button class="wx-opt ${cur === c ? 'on' : ''}" onclick="setWxPrev(${c === null ? 'null' : c})"><span>${e}</span>${n}</button>`).join('')}</div>
+                <div class="hd-toggle" style="margin-top:14px"><span>✨ Efectos visuales <small style="color:var(--text-muted)">(lluvia, niebla, luces)</small></span><div class="switch-toggle ${gfxOn() ? 'active' : ''}" onclick="toggleGfx()"></div></div>`);
+        }
+        function setWxPrev(c) { window._wxPrev = c; closeGenericModal(); renderJardin(); }
+        function toggleGfx() { state.settings.gardenFx = !gfxOn(); saveData(); closeGenericModal(); renderJardin(); }
         function renderJardinIfOpen() {
             if (window._inHouse) return; // dentro de la casa no se redibuja sola (así no se cierra ni parpadea el panel)
             const t = document.getElementById('customSectionTitle');
