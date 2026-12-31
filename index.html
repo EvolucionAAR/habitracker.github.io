@@ -512,7 +512,9 @@
         .drag-handle:hover { background: var(--bg-surface-hover); opacity: 1; }
         @media (hover: none) { .drag-handle { opacity: .75; } }
         body:not(#_) .habit-row.tb-lift { background: var(--bg-surface) !important; } body:not(#_) .habit-row.tb-lift .sticky-col-left, body:not(#_) .habit-row.tb-lift .sticky-col-right { background: var(--bg-surface) !important; }
-        .habit-row.tb-lift { position: relative; z-index: 60; opacity: 1; box-shadow: 0 14px 34px rgba(0,0,0,.5) !important; outline: 2px solid var(--primary); transition: none !important; }
+        .tb-shift { transition: transform .18s ease !important; position: relative; }
+        .habit-row.tb-settle { transition: transform .19s ease, box-shadow .19s !important; }
+        .habit-row.tb-lift { position: relative; z-index: 60; opacity: 1; box-shadow: 0 14px 34px rgba(0,0,0,.5) !important; outline: 2px solid var(--primary); }
         body.tb-dragging, body.tb-dragging * { cursor: grabbing !important; user-select: none !important; }
         .tb-drop-before { box-shadow: inset 0 3px 0 var(--primary) !important; } .tb-drop-after { box-shadow: inset 0 -3px 0 var(--primary) !important; }
         .tb-drop-in { box-shadow: inset 0 0 0 2px var(--primary) !important; border-radius: 10px; }
@@ -3125,60 +3127,81 @@
         function handleDragEnd(e) { e.target.classList.remove('dragging'); document.querySelectorAll('.subcategory-row').forEach(el => el.classList.remove('drag-over')); }
         function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
         function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
-        function dropOnSubcat(e, catId, subName) { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); const h = state.habits.find(x => x.id == draggedHabitId); if(h) { const tCat = state.categories.find(c => c.id == catId); if(tCat && h.category.id != catId) h.category = tCat; h.subcategory = subName; saveData(); renderCalendar(); showToast('Hábito movido'); } }
+        function dropOnSubcat(e, catId, subName) { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); const h = state.habits.find(x => x.id == draggedHabitId); if(h) { const tCat = state.categories.find(c => c.id == catId); if(tCat && h.category.id != catId) h.category = tCat; h.subcategory = subName; saveData(); renderCalendar(); } }
         function dropOnHabit(e, targetId) { e.preventDefault(); const tH = state.habits.find(h=>h.id==targetId), dH = state.habits.find(h=>h.id==draggedHabitId); if(tH && dH && targetId!=draggedHabitId) { if(dH.category.id!=tH.category.id) dH.category=tH.category; dH.subcategory=tH.subcategory; saveData(); renderCalendar(); } }
 
 
-        // Arrastrar hábitos en la Tabla (mouse y dedo): tomás las rayitas ⋮⋮, lo movés y lo soltás donde quieras.
+        // Arrastrar hábitos en la Tabla (mouse y dedo): tomás las rayitas ⋮⋮ y lo movés.
+        // Los demás se corren suave para hacerle lugar; al soltar se acomoda deslizándose.
         // Si lo soltás en otra categoría o subcategoría, pasa a esa.
         var _tbDrag = null;
         function tbDragStart(e, id) {
             e.preventDefault(); e.stopPropagation();
             const row = e.target.closest('.habit-row'), box = document.getElementById('habitsContainer'); if (!row || !box) return;
-            const r = row.getBoundingClientRect();
-            _tbDrag = { id, row, box, y0: e.clientY, sy0: box.scrollTop, h: r.height, target: null, moved: false, pid: e.pointerId };
+            const items = [...row.parentNode.children].filter(x => x.classList.contains('habit-row') || x.classList.contains('subcategory-row') || x.classList.contains('category-group-header'));
+            const tops = items.map(x => x.offsetTop), i0 = items.indexOf(row);
+            const endTop = items.length ? tops[tops.length - 1] + items[items.length - 1].offsetHeight + 12 : 0;
+            const H = (i0 + 1 < items.length ? tops[i0 + 1] : endTop) - tops[i0];
+            _tbDrag = { id, row, box, items, tops, endTop, i0, H, y0: e.clientY, sy0: box.scrollTop, t: null, over: null, moved: false, dy: 0 };
             try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
             e.target.addEventListener('pointermove', tbDragMove); e.target.addEventListener('pointerup', tbDragEnd); e.target.addEventListener('pointercancel', tbDragEnd);
             if (typeof buzz === 'function') buzz(10);
         }
+        function tbTopAt(D, i) { return i < D.items.length ? D.tops[i] : D.endTop; }
         function tbDragMove(e) {
             const D = _tbDrag; if (!D) return;
-            const dy = e.clientY - D.y0 + (D.box.scrollTop - D.sy0);
+            const dy = e.clientY - D.y0 + (D.box.scrollTop - D.sy0); D.dy = dy;
             if (!D.moved && Math.abs(dy) < 4) return;
-            if (!D.moved) { D.moved = true; D.row.classList.add('tb-lift'); document.body.classList.add('tb-dragging'); }
-            D.row.style.transform = `translateY(${dy}px)`;
-            // Si llegás al borde, la lista se mueve sola
+            if (!D.moved) { D.moved = true; D.row.classList.add('tb-lift'); document.body.classList.add('tb-dragging'); D.items.forEach(x => { if (x !== D.row) x.classList.add('tb-shift'); }); }
+            D.row.style.transform = `translateY(${dy}px) scale(1.015)`;
             const br = D.box.getBoundingClientRect();
             if (e.clientY < br.top + 40) D.box.scrollTop -= 12; else if (e.clientY > br.bottom - 40) D.box.scrollTop += 12;
-            // Dónde caería
-            document.querySelectorAll('.tb-drop-before,.tb-drop-after,.tb-drop-in').forEach(x => x.classList.remove('tb-drop-before', 'tb-drop-after', 'tb-drop-in'));
-            D.target = null;
-            const els = [...D.box.querySelectorAll('.habit-row[data-hid], .subcategory-row[data-cat], .category-group-header[data-cat]')].filter(x => x !== D.row);
-            for (const el of els) { const q = el.getBoundingClientRect(); if (e.clientY >= q.top && e.clientY <= q.bottom) {
-                if (el.classList.contains('habit-row')) { const after = e.clientY > q.top + q.height / 2; el.classList.add(after ? 'tb-drop-after' : 'tb-drop-before'); D.target = { hid: el.dataset.hid, after }; }
-                else { el.classList.add('tb-drop-in'); D.target = { cat: el.dataset.cat, sub: el.dataset.sub }; }
-                break; } }
+            // Centro del hábito que llevás, en la posición original de la lista
+            const c = D.tops[D.i0] + D.H / 2 + dy;
+            D.over = null; D.items.forEach(x => x.classList.remove('tb-drop-in'));
+            // ¿Encima del título de una categoría/subcategoría vacía? Va adentro
+            for (let i = 0; i < D.items.length; i++) { const el = D.items[i]; if (el === D.row || el.classList.contains('habit-row')) continue;
+                const top = D.tops[i], h = el.offsetHeight; if (c >= top && c <= top + h && !(D.items[i + 1] && D.items[i + 1].classList.contains('habit-row'))) { D.over = el; el.classList.add('tb-drop-in'); } }
+            // Lugar entre hábitos: primer hábito (que no sea el tuyo) cuyo medio quede por debajo
+            let t = null;
+            if (!D.over) { for (let i = 0; i < D.items.length; i++) { const el = D.items[i]; if (el === D.row || !el.classList.contains('habit-row')) continue; if (c < D.tops[i] + el.offsetHeight / 2) { t = i; break; } }
+                if (t === null) { for (let i = D.items.length - 1; i >= 0; i--) if (D.items[i].classList.contains('habit-row') && D.items[i] !== D.row) { t = i + 1; break; } } }
+            D.t = t;
+            D.items.forEach((el, i) => { if (el === D.row) return; let s = 0;
+                if (t !== null) { if (t > D.i0 && i > D.i0 && i < t) s = -D.H; else if (t <= D.i0 && i >= t && i < D.i0) s = D.H; }
+                el.style.transform = s ? `translateY(${s}px)` : ''; });
         }
         function tbDragEnd(e) {
             const D = _tbDrag; _tbDrag = null; if (!D) return;
             e.target.removeEventListener('pointermove', tbDragMove); e.target.removeEventListener('pointerup', tbDragEnd); e.target.removeEventListener('pointercancel', tbDragEnd);
-            document.body.classList.remove('tb-dragging'); D.row.classList.remove('tb-lift'); D.row.style.transform = '';
-            document.querySelectorAll('.tb-drop-before,.tb-drop-after,.tb-drop-in').forEach(x => x.classList.remove('tb-drop-before', 'tb-drop-after', 'tb-drop-in'));
-            if (!D.moved || !D.target) return;
-            const list = state.habits, from = list.findIndex(h => h.id == D.id); if (from < 0) return;
-            const [dH] = list.splice(from, 1); let to;
-            if (D.target.hid != null) {
-                const tH = list.find(h => h.id == D.target.hid); if (!tH) { list.splice(from, 0, dH); return; }
-                dH.category = tH.category; dH.subcategory = tH.subcategory || '';
-                to = list.indexOf(tH) + (D.target.after ? 1 : 0);
-            } else {
-                const tCat = state.categories.find(c => c.id == D.target.cat); if (!tCat) { list.splice(from, 0, dH); return; }
-                dH.category = tCat; dH.subcategory = D.target.sub != null ? D.target.sub : '';
-                const firstIdx = list.findIndex(h => h.category && h.category.id == tCat.id && (h.subcategory || '') === dH.subcategory);
-                to = firstIdx < 0 ? list.length : firstIdx;
+            const finish = () => { document.body.classList.remove('tb-dragging'); D.items.forEach(x => { x.style.transform = ''; x.classList.remove('tb-shift', 'tb-drop-in', 'tb-lift', 'tb-settle'); }); };
+            if (!D.moved || (D.t === null && !D.over) || (D.t !== null && (D.t === D.i0 || D.t === D.i0 + 1) && !D.over)) {
+                D.row.classList.add('tb-settle'); D.row.style.transform = ''; D.items.forEach(x => { if (x !== D.row) x.style.transform = ''; });
+                setTimeout(finish, 200); return;
             }
-            list.splice(to, 0, dH);
-            saveData(); renderCalendar(); showToast('↕️ Hábito movido');
+            // Desliza el hábito hasta su lugar nuevo y recién ahí lo guarda
+            const finalTop = D.over ? D.tops[D.items.indexOf(D.over)] + D.over.offsetHeight + (D.items.indexOf(D.over) < D.i0 ? 0 : -D.H) : (D.t > D.i0 ? tbTopAt(D, D.t) - D.H : tbTopAt(D, D.t));
+            D.row.classList.add('tb-settle'); D.row.style.transform = `translateY(${finalTop - D.tops[D.i0]}px)`;
+            if (D.over) { const io = D.items.indexOf(D.over); D.items.forEach((el, i) => { if (el === D.row) return; const s = (io < D.i0 && i > io && i < D.i0) ? D.H : (io > D.i0 && i > D.i0 && i <= io) ? -D.H : 0; el.style.transform = s ? `translateY(${s}px)` : ''; }); }
+            setTimeout(() => {
+                const list = state.habits, from = list.findIndex(h => h.id == D.id); if (from < 0) { finish(); return; }
+                const [dH] = list.splice(from, 1); let to;
+                if (D.over) {
+                    const tCat = state.categories.find(c => c.id == D.over.dataset.cat); if (!tCat) { list.splice(from, 0, dH); finish(); return; }
+                    dH.category = tCat; dH.subcategory = D.over.dataset.sub != null ? D.over.dataset.sub : '';
+                    const fi = list.findIndex(h => h.category && h.category.id == tCat.id); to = fi < 0 ? list.length : fi;
+                } else {
+                    // Vecino de arriba (si hay) o de abajo, dentro de la lista visible
+                    let ref = null, after = false;
+                    for (let i = D.t - 1; i >= 0; i--) { const el = D.items[i]; if (el === D.row) continue; if (el.classList.contains('habit-row')) { ref = el; after = true; } break; }
+                    if (!ref) for (let i = D.t; i < D.items.length; i++) { const el = D.items[i]; if (el !== D.row && el.classList.contains('habit-row')) { ref = el; break; } }
+                    const tH = ref && list.find(h => h.id == ref.dataset.hid); if (!tH) { list.splice(from, 0, dH); finish(); return; }
+                    dH.category = tH.category; dH.subcategory = tH.subcategory || '';
+                    to = list.indexOf(tH) + (after ? 1 : 0);
+                }
+                list.splice(to, 0, dH);
+                finish(); saveData(); renderCalendar();
+            }, 190);
         }
         /* --- RENDER CALENDAR --- */
         function renderCalendar() {
@@ -4333,7 +4356,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31g';
+        var APP_VERSION = '2026-12-31h';
         (function () {
             let busy = false;
             const check = () => {
