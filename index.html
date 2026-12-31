@@ -12,6 +12,11 @@
     <style>
         /* --- TEMA CLARO (Default) --- */
         :root {
+            /* Escala de diseño (ver DESIGN.md) */
+            --fs-xs: 0.68rem; --fs-sm: 0.76rem; --fs-md: 0.86rem; --fs-lg: 1rem; --fs-xl: 1.25rem; --fs-num: 1.4rem;
+            --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-pill: 999px;
+            --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+            --chip-h: 22px;
             --bg-body: #f2f2f7;
             --bg-surface: #ffffff;
             --bg-surface-hover: #e5e5ea;
@@ -1384,6 +1389,25 @@
             .hub-icon { font-size: 0.8rem; }
             .hub-dot { width: 7px; height: 7px; }
             .hub-cat { font-size: 0.56rem; padding-left: 15px; }
+        }
+
+        /* ===== Pasada de diseño: misma escala en la pantalla principal (DESIGN.md) ===== */
+        .hc-today, .hc-badge { height: var(--chip-h); display: inline-flex; align-items: center; gap: 3px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; line-height: 1; }
+        .hc-badge b { font-size: var(--fs-md); margin-right: 1px; }
+        .hc-name { font-size: var(--fs-lg); }
+        .hc-prog span { font-size: var(--fs-xs); min-width: 58px; } .hc-prog b { font-size: var(--fs-sm); }
+        .hub-name { font-size: var(--fs-md); } .hub-icon { font-size: var(--fs-md); }
+        .hub-cat { font-size: var(--fs-xs); letter-spacing: .04em; }
+        @media (min-width: 900px) {
+            .hc-card { border-radius: var(--r-lg); }
+            .hc-name { font-size: 0.92rem; }
+            .hc-ico { width: 28px; height: 28px; border-radius: var(--r-sm); font-size: 0.95rem; }
+            .hc-today, .hc-badge { height: 20px; padding: 0 9px; font-size: var(--fs-xs); }
+            .hc-badge b { font-size: 0.86rem; }
+            .hc-prog span, .hc-prog b { font-size: var(--fs-xs); }
+            .hub-card { border-radius: var(--r-md); padding: 6px 10px; gap: 2px; }
+            .hub-name { font-size: 0.82rem; } .hub-icon { font-size: 0.82rem; }
+            .hub-cat { font-size: 0.62rem; }
         }
 
         /* Widgets: ✕ para quitar, arrastrar para ordenar, notas largas más anchas */
@@ -4164,7 +4188,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31a';
+        var APP_VERSION = '2026-12-31b';
         (function () {
             let busy = false;
             const check = () => {
