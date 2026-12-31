@@ -508,7 +508,14 @@
             width: 220px; flex-shrink: 0; padding-left: 8px; padding-right: 4px;
             display: flex; justify-content: space-between; align-items: center;
         }
-        .drag-handle { cursor: grab; margin-right: 6px; color: var(--text-muted); opacity: 0.3; font-size: 1.2em; display: flex; align-items: center; }
+        .drag-handle { cursor: grab; margin-right: 4px; color: var(--text-muted); opacity: 0.45; font-size: 1em; font-weight: 900; letter-spacing: -3px; display: flex; align-items: center; justify-content: center; width: 22px; height: 32px; border-radius: 8px; touch-action: none; flex-shrink: 0; }
+        .drag-handle:hover { background: var(--bg-surface-hover); opacity: 1; }
+        @media (hover: none) { .drag-handle { opacity: .75; } }
+        body:not(#_) .habit-row.tb-lift { background: var(--bg-surface) !important; } body:not(#_) .habit-row.tb-lift .sticky-col-left, body:not(#_) .habit-row.tb-lift .sticky-col-right { background: var(--bg-surface) !important; }
+        .habit-row.tb-lift { position: relative; z-index: 60; opacity: 1; box-shadow: 0 14px 34px rgba(0,0,0,.5) !important; outline: 2px solid var(--primary); transition: none !important; }
+        body.tb-dragging, body.tb-dragging * { cursor: grabbing !important; user-select: none !important; }
+        .tb-drop-before { box-shadow: inset 0 3px 0 var(--primary) !important; } .tb-drop-after { box-shadow: inset 0 -3px 0 var(--primary) !important; }
+        .tb-drop-in { box-shadow: inset 0 0 0 2px var(--primary) !important; border-radius: 10px; }
         .habit-row:hover .drag-handle { opacity: 1; }
         .streak-badge { display: flex; align-items: center; gap: 2px; font-size: 0.7rem; font-weight: bold; color: var(--text-muted); margin-left: auto; margin-right: 6px; }
         .streak-badge.active { color: #ff9500; } 
@@ -3121,6 +3128,58 @@
         function dropOnSubcat(e, catId, subName) { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); const h = state.habits.find(x => x.id == draggedHabitId); if(h) { const tCat = state.categories.find(c => c.id == catId); if(tCat && h.category.id != catId) h.category = tCat; h.subcategory = subName; saveData(); renderCalendar(); showToast('Hábito movido'); } }
         function dropOnHabit(e, targetId) { e.preventDefault(); const tH = state.habits.find(h=>h.id==targetId), dH = state.habits.find(h=>h.id==draggedHabitId); if(tH && dH && targetId!=draggedHabitId) { if(dH.category.id!=tH.category.id) dH.category=tH.category; dH.subcategory=tH.subcategory; saveData(); renderCalendar(); } }
 
+
+        // Arrastrar hábitos en la Tabla (mouse y dedo): tomás las rayitas ⋮⋮, lo movés y lo soltás donde quieras.
+        // Si lo soltás en otra categoría o subcategoría, pasa a esa.
+        var _tbDrag = null;
+        function tbDragStart(e, id) {
+            e.preventDefault(); e.stopPropagation();
+            const row = e.target.closest('.habit-row'), box = document.getElementById('habitsContainer'); if (!row || !box) return;
+            const r = row.getBoundingClientRect();
+            _tbDrag = { id, row, box, y0: e.clientY, sy0: box.scrollTop, h: r.height, target: null, moved: false, pid: e.pointerId };
+            try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+            e.target.addEventListener('pointermove', tbDragMove); e.target.addEventListener('pointerup', tbDragEnd); e.target.addEventListener('pointercancel', tbDragEnd);
+            if (typeof buzz === 'function') buzz(10);
+        }
+        function tbDragMove(e) {
+            const D = _tbDrag; if (!D) return;
+            const dy = e.clientY - D.y0 + (D.box.scrollTop - D.sy0);
+            if (!D.moved && Math.abs(dy) < 4) return;
+            if (!D.moved) { D.moved = true; D.row.classList.add('tb-lift'); document.body.classList.add('tb-dragging'); }
+            D.row.style.transform = `translateY(${dy}px)`;
+            // Si llegás al borde, la lista se mueve sola
+            const br = D.box.getBoundingClientRect();
+            if (e.clientY < br.top + 40) D.box.scrollTop -= 12; else if (e.clientY > br.bottom - 40) D.box.scrollTop += 12;
+            // Dónde caería
+            document.querySelectorAll('.tb-drop-before,.tb-drop-after,.tb-drop-in').forEach(x => x.classList.remove('tb-drop-before', 'tb-drop-after', 'tb-drop-in'));
+            D.target = null;
+            const els = [...D.box.querySelectorAll('.habit-row[data-hid], .subcategory-row[data-cat], .category-group-header[data-cat]')].filter(x => x !== D.row);
+            for (const el of els) { const q = el.getBoundingClientRect(); if (e.clientY >= q.top && e.clientY <= q.bottom) {
+                if (el.classList.contains('habit-row')) { const after = e.clientY > q.top + q.height / 2; el.classList.add(after ? 'tb-drop-after' : 'tb-drop-before'); D.target = { hid: el.dataset.hid, after }; }
+                else { el.classList.add('tb-drop-in'); D.target = { cat: el.dataset.cat, sub: el.dataset.sub }; }
+                break; } }
+        }
+        function tbDragEnd(e) {
+            const D = _tbDrag; _tbDrag = null; if (!D) return;
+            e.target.removeEventListener('pointermove', tbDragMove); e.target.removeEventListener('pointerup', tbDragEnd); e.target.removeEventListener('pointercancel', tbDragEnd);
+            document.body.classList.remove('tb-dragging'); D.row.classList.remove('tb-lift'); D.row.style.transform = '';
+            document.querySelectorAll('.tb-drop-before,.tb-drop-after,.tb-drop-in').forEach(x => x.classList.remove('tb-drop-before', 'tb-drop-after', 'tb-drop-in'));
+            if (!D.moved || !D.target) return;
+            const list = state.habits, from = list.findIndex(h => h.id == D.id); if (from < 0) return;
+            const [dH] = list.splice(from, 1); let to;
+            if (D.target.hid != null) {
+                const tH = list.find(h => h.id == D.target.hid); if (!tH) { list.splice(from, 0, dH); return; }
+                dH.category = tH.category; dH.subcategory = tH.subcategory || '';
+                to = list.indexOf(tH) + (D.target.after ? 1 : 0);
+            } else {
+                const tCat = state.categories.find(c => c.id == D.target.cat); if (!tCat) { list.splice(from, 0, dH); return; }
+                dH.category = tCat; dH.subcategory = D.target.sub != null ? D.target.sub : '';
+                const firstIdx = list.findIndex(h => h.category && h.category.id == tCat.id && (h.subcategory || '') === dH.subcategory);
+                to = firstIdx < 0 ? list.length : firstIdx;
+            }
+            list.splice(to, 0, dH);
+            saveData(); renderCalendar(); showToast('↕️ Hábito movido');
+        }
         /* --- RENDER CALENDAR --- */
         function renderCalendar() {
             const container = document.getElementById('habitsContainer');
@@ -3163,7 +3222,7 @@
                     dotColor = allDone ? 'var(--success)' : 'var(--danger)';
                 }
                 const isCollapsed = state.settings.collapsedCats[cat.id];
-                const catHead = document.createElement('div'); catHead.className = 'category-group-header';
+                const catHead = document.createElement('div'); catHead.className = 'category-group-header'; catHead.dataset.cat = cat.id;
                 let dotHTML = dotColor ? `<div class="cat-status-dot" style="background:${dotColor}; box-shadow:0 0 4px ${dotColor};"></div>` : '';
                 
                 catHead.innerHTML = `<div class="cat-header-sticky"><div class="cat-info" onclick="toggleCategory('${cat.id}')"><span style="color:${cat.color}; font-size:0.7rem;">${isCollapsed?'►':'▼'}</span><span>${cat.name}</span>${dotHTML}</div><button onclick="openCategoryMenu('${cat.id}')" class="menu-btn-shared">⋮</button></div><div class="cat-header-fill"></div>`;
@@ -3190,7 +3249,7 @@
                         const subKeyId = `${cat.id}_${subKey}`;
                         const isSubCollapsed = state.settings.collapsedSubCats[subKeyId];
                         const subArrow = isSubCollapsed ? '►' : '▼';
-                        const subRow = document.createElement('div'); subRow.className = 'subcategory-row';
+                        const subRow = document.createElement('div'); subRow.className = 'subcategory-row'; subRow.dataset.cat = cat.id; subRow.dataset.sub = subKey;
                         subRow.ondragover = (e) => allowDrop(e); subRow.ondragleave = (e) => handleDragLeave(e); subRow.ondrop = (e) => dropOnSubcat(e, cat.id, subKey);
                         
                         subRow.innerHTML = `<div class="subcat-label" style="border-left:4px solid ${cat.color};"><div class="subcat-click-area" onclick="toggleSubCat('${cat.id}', '${subKey}')"><span style="font-size:0.6rem;">${subArrow}</span><span>${subKey}</span>${subDotHTML}</div><button class="menu-btn-shared" onclick="openSubcatMenu('${cat.id}', '${subKey}')">⋮</button></div><div class="subcat-line"></div>`;
@@ -3200,11 +3259,11 @@
 
                     (grouped[subKey] || []).forEach(h => {
                         const row = document.createElement('div'); row.className = 'habit-row row-structure';
-                        row.draggable = true; row.ondragstart = (e) => handleDragStart(e, h.id); row.ondragend = (e) => handleDragEnd(e); row.ondragover = (e) => e.preventDefault(); row.ondrop = (e) => dropOnHabit(e, h.id);
+                        row.dataset.hid = h.id;
 
                         const streak = habitStreak(h), E = effHist(h), paused = habitIsPaused(h);
 
-                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle">::</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span>${paused ? '<span class="paused-badge" title="En pausa">⏸️</span>' : ''}</div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}${h.autoOn ? '<span class="auto-badge" title="Contador automático">🔁</span>' : ''}<button class="menu-btn-shared" title="Opciones" onclick="event.stopPropagation(); openHabitOptions(${h.id})">⋮</button></div><div class="days-container">`;
+                        let cells = `<div class="sticky-col-left habit-name-cell" onclick="openHabitOptions(${h.id})" onmousemove="moveTooltip(event)" onmouseenter="showTooltip(event, '${cleanText(h.description)}', 'Información')" onmouseleave="hideTooltip()"><div class="flex items-center gap-2 overflow-hidden" style="flex:1"><div class="drag-handle" title="Mantené apretado y arrastrá para cambiarlo de lugar" onpointerdown="tbDragStart(event, ${h.id})" onclick="event.stopPropagation()">⋮⋮</div><div style="width:8px; height:8px; border-radius:50%; background:${cat.color}"></div><span class="text-sm font-bold truncate">${h.name}</span>${paused ? '<span class="paused-badge" title="En pausa">⏸️</span>' : ''}</div>${(h.showStreak!==false && streak>0) ? `<div class="streak-badge active">🔥 ${streak}</div>` : ''}${h.autoOn ? '<span class="auto-badge" title="Contador automático">🔁</span>' : ''}<button class="menu-btn-shared" title="Opciones" onclick="event.stopPropagation(); openHabitOptions(${h.id})">⋮</button></div><div class="days-container">`;
 
                         let validDaysInMonth = 0;
                         let checks = 0;
@@ -4274,7 +4333,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31f';
+        var APP_VERSION = '2026-12-31g';
         (function () {
             let busy = false;
             const check = () => {
