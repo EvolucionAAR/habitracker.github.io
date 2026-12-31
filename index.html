@@ -703,6 +703,29 @@
 
         /* ===== TAMAÑOS Y VERSIÓN PC ===== */
         .app-year { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.22em; color: var(--text-main); }
+        /* Perfil con pestañas */
+        .pft-bar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; padding: 10px 12px; background: color-mix(in srgb, var(--bg-body) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); }
+        .pft-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-color); width: min(460px, 100%); }
+        .pft-tabs button { height: 36px; border-radius: 999px; font-weight: 800; font-size: var(--fs-md); color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px; transition: background .2s, color .2s; }
+        .pft-tabs button.on { background: var(--primary); color: var(--on-primary, #fff); }
+        /* Progreso del año */
+        .pr-wrap { max-width: 1120px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+        .pr-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-color); }
+        .pr-year { display: flex; align-items: center; gap: 8px; } .pr-year b { font-size: var(--fs-xl); min-width: 60px; text-align: center; } .pr-year button { width: 34px; height: 34px; border-radius: 50%; background: var(--bg-body); border: 1px solid var(--border-color); font-size: 1.3rem; color: var(--text-main); }
+        .pr-avg { display: flex; align-items: baseline; gap: 8px; min-width: 0; } .pr-avg b { font-size: var(--fs-num); font-weight: 900; color: var(--success); } .pr-avg small { font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
+        .pr-wr { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; } .pr-wr button { padding: 7px 12px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 800; font-size: var(--fs-sm); text-transform: capitalize; white-space: nowrap; } .pr-wr button:hover { border-color: var(--primary); }
+        .pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; align-items: start; }
+        .pr-card { padding: 12px 14px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-color); border-top: 3px solid var(--pc); display: flex; flex-direction: column; gap: 4px; }
+        .pr-ch { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .pr-ch i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); } .pr-ch b { flex: 1; font-size: var(--fs-lg); } .pr-ch span { font-weight: 900; font-size: var(--fs-md); color: var(--text-muted); }
+        .pr-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 30% 52px; align-items: center; gap: 8px; padding: 6px 6px; border-radius: 10px; text-align: left; color: var(--text-main); } .pr-row:hover { background: var(--bg-body); } .pr-row.arch { opacity: .55; }
+        .pr-ic { font-size: 1.1rem; text-align: center; overflow: hidden; } .pr-nm { font-weight: 700; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pr-nm small { font-size: var(--fs-xs); color: var(--text-muted); }
+        .pr-bar { display: block; height: 8px; border-radius: 999px; background: var(--bg-body); overflow: hidden; } .pr-bar i { display: block; height: 100%; border-radius: inherit; background: var(--pc, var(--primary)); }
+        .pr-row b { text-align: right; font-weight: 900; font-size: var(--fs-md); }
+        .pr-h { font-weight: 900; font-size: var(--fs-lg); margin-top: 4px; }
+        .pr-metas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 10px; }
+        .pr-meta { --pc: var(--primary); display: grid; grid-template-columns: minmax(0, 1fr) 30% 44px; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-color); cursor: pointer; } .pr-meta.done { --pc: var(--success); border-color: color-mix(in srgb, var(--success) 55%, var(--border-color)); }
+        .pr-meta div { display: flex; flex-direction: column; min-width: 0; } .pr-meta b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pr-meta small { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); } .pr-meta em { font-style: normal; font-weight: 900; text-align: right; }
+        @media (max-width: 700px) { .pr-top { grid-template-columns: auto 1fr; } .pr-wr { grid-column: 1 / -1; justify-content: flex-start; } .pr-row { grid-template-columns: 26px minmax(0, 1fr) 26% 48px; } }
         .pagos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; align-content: start; }
         /* Pagos: gastos fijos del mes */
         .pg-wrap { display: flex; flex-direction: column; height: 100%; color: var(--text-main); }
@@ -2112,6 +2135,14 @@
 
         /* Logros: tarjetas alineadas (botones siempre abajo) y metas distinguidas */
         .lg-card { height: 100%; }
+        /* Logros dentro del Perfil: más compacto y alineado */
+        #pfTabBody .lg-wrap { max-width: 1120px; padding: 16px; gap: 12px; }
+        #pfTabBody .lg-stats div { padding: 8px 10px; border-radius: var(--r-md); } #pfTabBody .lg-stats b { font-size: 1.3rem; } #pfTabBody .lg-stats span { font-size: var(--fs-xs); }
+        #pfTabBody .lg-grid { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px; }
+        #pfTabBody .lg-card { padding: 12px 12px 10px; gap: 2px; border-radius: var(--r-lg); }
+        #pfTabBody .lg-ico { font-size: 2rem; } #pfTabBody .lg-name { font-size: var(--fs-md); min-height: 2.4em; display: flex; align-items: center; justify-content: center; } #pfTabBody .lg-big { font-size: 1.5rem; }
+        #pfTabBody .lg-btns { margin-top: auto; padding-top: 6px; } #pfTabBody .lg-btns button { padding: 7px 6px; } #pfTabBody .lg-btns { flex-wrap: nowrap; } #pfTabBody .lg-btns button:first-child { flex: 1 1 auto !important; } #pfTabBody .lg-btns button[title] { flex: 0 0 38px !important; padding: 7px 0 !important; }
+        @media (min-width: 900px) { #pfTabBody .lg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         .lg-name { min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; align-content: center; display: flex; align-items: center; justify-content: center; }
         .lg-btns { margin-top: auto !important; padding-top: 6px; }
         .lg-btns { flex-wrap: wrap; }
@@ -4412,7 +4443,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31k';
+        var APP_VERSION = '2026-12-31m';
         (function () {
             let busy = false;
             const check = () => {
@@ -5470,7 +5501,7 @@
             makeShareImage({ big: fmtNum(it.done) + '/' + fmtNum(it.target), line: '¡Meta cumplida!', sub: it.name, icon: '🎯', color: '#ff9f0a', tag: '🎯 Mi meta ' + it.year });
         }
         function renderLogros() {
-            const container = document.getElementById('customSectionBody');
+            const container = pfBody();
             const all = logroItems();
             const years = [...new Set(all.map(a => a.year))].sort((a, b) => b - a);
             let yf = window._lgYear || 'all'; if (yf !== 'all' && !years.includes(yf)) yf = 'all';
@@ -7460,7 +7491,7 @@
                 h.autoOn = autoOn;
                 applyAutoDone();
                 saveData(); renderCalendar(); 
-                if(document.getElementById('customSectionTitle') && document.getElementById('customSectionTitle').innerText === 'PROGRESO ANUAL') {
+                if(window._pfTab === 'progreso' && document.getElementById('pfTabBody') && !document.getElementById('customSectionOverlay').classList.contains('hidden')) {
                     renderProgreso();
                 }
                 closeGenericModal(); showToast('Hábito actualizado'); 
@@ -7473,7 +7504,7 @@
                 h.archived = !h.archived;
                 saveData();
                 renderCalendar();
-                if(document.getElementById('customSectionTitle') && document.getElementById('customSectionTitle').innerText === 'PROGRESO ANUAL') {
+                if(window._pfTab === 'progreso' && document.getElementById('pfTabBody') && !document.getElementById('customSectionOverlay').classList.contains('hidden')) {
                     renderProgreso();
                 }
                 closeGenericModal();
@@ -7577,15 +7608,13 @@
                 pagosViewDate.setDate(1); 
                 renderPagos();
             } else if (type === 'progreso') {
-                title.innerText = 'Progreso Anual';
                 progresoViewYear = new Date().getFullYear();
-                renderProgreso();
+                openPfTab('progreso');
             } else if (type === 'apariencia') {
                 title.innerText = 'Apariencia';
                 renderApariencia();
             } else if (type === 'perfil') {
-                title.innerText = 'Perfil';
-                renderPerfil();
+                openPfTab('resumen');
             } else if (type === 'tienda') {
                 title.innerText = 'Tienda';
                 window._storeTab = window._storeTab || 'semillas';
@@ -7595,8 +7624,7 @@
                 window._pet = null; window._movingTree = null; // al entrar, la mascota sale a saludarte
                 renderJardin();
             } else if (type === 'logros') {
-                title.innerText = 'Logros';
-                renderLogros();
+                openPfTab('logros');
             }
         }
 
@@ -7826,121 +7854,51 @@
             return Number(((done / total) * 100).toFixed(2));
         }
 
+        // Perfil con pestañas: Resumen · Progreso · Logros (todo junto en un solo lugar)
+        function pfBody() { return document.getElementById('pfTabBody') || document.getElementById('customSectionBody'); }
+        function openPfTab(tab) {
+            window._section = 'perfil'; window._pfTab = tab;
+            document.getElementById('customSectionTitle') && (document.getElementById('customSectionTitle').innerText = 'Perfil');
+            const c = document.getElementById('customSectionBody'); if (!c) return;
+            const T = [['resumen', '👤', 'Resumen'], ['progreso', '📈', 'Progreso'], ['logros', '🏆', 'Logros']];
+            c.innerHTML = `<div class="pft-bar"><div class="pft-tabs">${T.map(([k, i, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="openPfTab('${k}')"><span>${i}</span>${n}</button>`).join('')}</div></div><div id="pfTabBody"></div>`;
+            c.scrollTop = 0;
+            if (tab === 'progreso') renderProgreso(); else if (tab === 'logros') renderLogros(); else renderPerfil();
+        }
         function renderProgreso() {
-            const container = document.getElementById('customSectionBody');
-            
-            let html = `
-                <div style="padding: 24px;">
-                    <div style="display: flex; justify-content: center; margin-bottom: 24px;">
-                        <div style="display: flex; gap: 12px; align-items: center; background: var(--bg-surface); padding: 8px 16px; border-radius: 99px; border: 0.5px solid var(--border-color); box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
-                            <button onclick="changeProgresoYear(-1)" style="color: var(--text-muted); padding: 4px; transition: color 0.2s;" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'">
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                            </button>
-                            <span style="font-size: 1.2rem; font-weight: 800; min-width: 80px; text-align: center; color: var(--text-main); letter-spacing: 0.05em;">${progresoViewYear}</span>
-                            <button onclick="changeProgresoYear(1)" style="color: var(--text-muted); padding: 4px; transition: color 0.2s;" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'">
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    ${(() => { const n = new Date(), mm = n.getMonth() ? n.getMonth() - 1 : 11, yy = n.getMonth() ? n.getFullYear() : n.getFullYear() - 1; return `<div class="wr-launch"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 Resumen de ${n.toLocaleDateString('es-ES', { month: 'long' })} (hasta hoy)</button><button onclick="openWrapped(${yy}, ${mm})">🎁 Resumen de ${new Date(yy, mm, 1).toLocaleDateString('es-ES', { month: 'long' })}</button><button onclick="openWrapped(${progresoViewYear}, null)">🎆 Resumen de ${progresoViewYear}${progresoViewYear === n.getFullYear() ? ' (hasta hoy)' : ''}</button></div>`; })()}
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="font-bold sec-h2" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mi Progreso</h2>
-                    </div>
-                    
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; padding-bottom: 40px;">
-            `;
-
+            const container = pfBody();
+            const Y = progresoViewYear, n = new Date();
+            const mm = n.getMonth() ? n.getMonth() - 1 : 11, yy = n.getMonth() ? n.getFullYear() : n.getFullYear() - 1;
+            const mes = d => d.toLocaleDateString('es-ES', { month: 'long' });
             const groups = {};
-            state.habits.forEach(h => {
-                const cid = h.category.id;
-                if(!groups[cid]) { groups[cid] = { category: h.category, habits: [] }; }
-                groups[cid].habits.push(h);
-            });
-
-            const groupKeys = Object.keys(groups);
-            if (groupKeys.length === 0) {
-                html += `
-                    <div style="grid-column: 1 / -1; text-align:center; padding:60px 20px;">
-                        <span style="font-size:3rem;">📈</span>
-                        <p class="text-muted mt-4 font-medium">No tienes hábitos registrados.<br>Crea uno para ver tu progreso anual.</p>
-                    </div>
-                `;
-            } else {
-                groupKeys.forEach(cid => {
-                    const g = groups[cid];
-                    html += `
-                        <div style="background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); position: relative; display: flex; flex-direction: column;">
-                            <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; color: ${g.category.color}; letter-spacing: -0.01em; text-transform: capitalize;">${g.category.name}</h3>
-                            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-                    `;
-                    
-                    g.habits.forEach(h => {
-                        const pct = getHabitProgress(h, progresoViewYear);
-                        const isArchived = h.archived === true;
-                        
-                        html += `
-                            <div onclick="openHabitOptions(${h.id})" 
-                                 onmousemove="moveTooltip(event)" 
-                                 onmouseenter="showTooltip(event, '${isArchived ? '(Archivado) ' : ''}${h.name.replace(/'/g, "\\'")}', 'Hábito')" 
-                                 onmouseleave="hideTooltip()"
-                                 style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 12px; border-radius: 18px; border: 2.5px solid ${g.category.color}; min-width: 110px; max-width: 130px; flex: 1; cursor: pointer; transition: transform 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: relative; gap: 6px; ${isArchived ? `opacity: 0.5; border-style: dashed; background: transparent;` : `background: var(--bg-surface);`}">
-                                
-                                <span style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); line-height: 1;">${pct}%</span>
-                                <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; letter-spacing: 0.05em; text-align: center;">${h.name}</span>
-                                
-                                ${isArchived ? `<div style="position: absolute; top: -8px; right: -8px; background: var(--bg-surface); border-radius: 50%; border: 1px solid var(--border-color); padding: 4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="3"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"></path></svg></div>` : ''}
-                            </div>
-                        `;
-                    });
-                    
-                    html += `
-                            </div>
-                        </div>
-                    `;
-                });
-            }
-
-            html += `</div>`;
-
-            // --- SECCIÓN DE METAS DENTRO DEL PROGRESO ---
-            const metasOfYear = state.metas.filter(m => m.year === progresoViewYear);
-            if (metasOfYear.length > 0) {
-                html += `
-                    <div class="flex justify-between items-center mb-6 mt-12">
-                        <h2 class="font-bold sec-h2" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mis Metas (${progresoViewYear})</h2>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; padding-bottom: 40px;">
-                `;
-
-                metasOfYear.forEach(meta => {
-                    const hasItems = meta.items && meta.items.length > 0;
-                    let target = hasItems ? meta.items.length : (meta.target || 1);
-                    let progress = hasItems ? meta.items.filter(i => i.done).length : (meta.progress || 0);
-                    let pct = target > 0 ? Number(((progress / target) * 100).toFixed(1)) : 0;
-                    let isDone = progress >= target && target > 0;
-
-                    html += `
-                        <div style="background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); display: flex; flex-direction: column; ${isDone ? 'border-color: var(--success);' : ''}">
-                            <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 12px; color: var(--text-main); letter-spacing: -0.01em;">${meta.name}</h3>
-                            
-                            <div style="display: flex; align-items: flex-end; gap: 12px; margin-bottom: 16px;">
-                                <span style="font-size: 2.5rem; font-weight: 800; color: ${isDone ? 'var(--success)' : 'var(--primary)'}; line-height: 1;">${pct}%</span>
-                                <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">(${progress} de ${target})</span>
-                            </div>
-
-                            <div style="width: 100%; height: 10px; background: var(--bg-body); border-radius: 99px; overflow: hidden;">
-                                <div style="height: 100%; width: ${pct}%; background: ${isDone ? 'var(--success)' : 'var(--primary)'}; transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);"></div>
-                            </div>
-                        </div>
-                    `;
-                });
-
-                html += `</div>`;
-            }
-
-            html += `</div>`;
-            container.innerHTML = html;
+            (state.habits || []).forEach(h => { const cid = (h.category && h.category.id) || 'x'; (groups[cid] = groups[cid] || { category: h.category || { name: 'Sin categoría', color: 'var(--primary)' }, habits: [] }).habits.push(h); });
+            let sum = 0, cnt = 0;
+            const cards = Object.values(groups).map(g => {
+                const rows = g.habits.map(h => ({ h, pct: +getHabitProgress(h, Y) || 0 })).sort((a, b) => b.pct - a.pct);
+                const avg = rows.length ? rows.reduce((t, r) => t + r.pct, 0) / rows.length : 0;
+                rows.forEach(r => { if (!r.h.archived) { sum += r.pct; cnt++; } });
+                return `<div class="pr-card" style="--pc:${g.category.color || 'var(--primary)'}">
+                    <div class="pr-ch"><i></i><b>${escapeHTML(g.category.name || '')}</b><span>${Math.round(avg)}%</span></div>
+                    ${rows.map(({ h, pct }) => `<button class="pr-row ${h.archived ? 'arch' : ''}" onclick="openHabitDetail(${h.id})" title="${escapeHTML(h.name)}">
+                        <span class="pr-ic">${escapeHTML(habitIcon(h))}</span><span class="pr-nm">${escapeHTML(habitLabel(h))}${h.archived ? ' <small>archivado</small>' : ''}</span>
+                        <span class="pr-bar"><i style="width:${Math.min(100, pct)}%"></i></span><b>${Math.round(pct * 10) / 10}%</b></button>`).join('')}
+                </div>`;
+            }).join('');
+            const metas = (state.metas || []).filter(m => m.year === Y).map(meta => {
+                const has = meta.items && meta.items.length, target = has ? meta.items.length : (meta.target || 1), prog = has ? meta.items.filter(i => i.done).length : (meta.progress || 0);
+                const pct = target > 0 ? Math.min(100, Math.round(prog / target * 100)) : 0, done = prog >= target && target > 0;
+                return `<div class="pr-meta ${done ? 'done' : ''}" onclick="openSection('metas')"><div><b>${escapeHTML(meta.name)}</b><small>${prog} de ${target}${done ? ' · ¡Cumplida!' : ''}</small></div><span class="pr-bar"><i style="width:${pct}%"></i></span><em>${pct}%</em></div>`;
+            }).join('');
+            const avg = cnt ? Math.round(sum / cnt) : 0;
+            container.innerHTML = `<div class="sec-wrap pr-wrap">
+                <div class="pr-top">
+                    <div class="pr-year"><button onclick="changeProgresoYear(-1)">‹</button><b>${Y}</b><button onclick="changeProgresoYear(1)">›</button></div>
+                    <div class="pr-avg"><b>${avg}%</b><small>constancia promedio ${Y}</small></div>
+                    <div class="pr-wr"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 ${mes(n)}</button><button onclick="openWrapped(${yy}, ${mm})">🎁 ${mes(new Date(yy, mm, 1))}</button><button onclick="openWrapped(${n.getFullYear()})">🎆 Año ${n.getFullYear()}</button></div>
+                </div>
+                ${cards ? `<div class="pr-grid">${cards}</div>` : `<div class="pg-empty"><span>📈</span><b>No tenés hábitos todavía</b><small>Creá uno para ver tu progreso del año.</small></div>`}
+                ${metas ? `<div class="pr-h">🎯 Metas ${Y}</div><div class="pr-metas">${metas}</div>` : ''}
+            </div>`;
         }
 
         // ==========================================
@@ -8614,7 +8572,7 @@
             return '';
         }
         function renderPerfil() {
-            const container = document.getElementById('customSectionBody'); if (!container) return;
+            const container = pfBody(); if (!container) return;
             const profile = state.settings.profile || { name: '', photoDataUrl: '', xp: 0, coins: 0 }, c = pfCfg();
             const { level, current, required } = getLevelInfo(profile.xp || 0), pct = Math.round((current / required) * 100);
             const displayName = profile.name || (currentUser && currentUser.displayName) || 'Usuario';
@@ -8635,7 +8593,7 @@
         // Se actualiza solo cuando cambian tus datos (por ejemplo, al marcar un hábito en otro dispositivo)
         function pfLiveRefresh() {
             const ov = document.getElementById('customSectionOverlay');
-            if (window._section !== 'perfil' || !ov || ov.classList.contains('hidden')) return;
+            if (window._section !== 'perfil' || (window._pfTab && window._pfTab !== 'resumen') || !ov || ov.classList.contains('hidden')) return;
             clearTimeout(window._pfT); window._pfT = setTimeout(() => { const y = document.getElementById('customSectionBody'); const st = y ? y.scrollTop : 0; renderPerfil(); if (y) y.scrollTop = st; }, 250);
         }
 
