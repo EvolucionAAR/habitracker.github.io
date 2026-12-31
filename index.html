@@ -1708,6 +1708,9 @@
         .pf-cal { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 4px; width: 100%; max-width: 400px; margin: 0 auto; } .pf-cal i, .pf-leg i { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--bg-body); border: 1px solid var(--border-color); }
         .pf-cal i.l1, .pf-leg i.l1 { background: color-mix(in srgb, var(--success) 30%, var(--bg-body)); } .pf-cal i.l2, .pf-leg i.l2 { background: color-mix(in srgb, var(--success) 55%, var(--bg-body)); } .pf-cal i.l3, .pf-leg i.l3 { background: color-mix(in srgb, var(--success) 78%, var(--bg-body)); } .pf-cal i.l4, .pf-leg i.l4 { background: var(--success); }
         .pf-cal i.lf { opacity: .3; } .pf-cal i.td { outline: 2px solid var(--primary); outline-offset: 1px; } .pf-leg { display: inline-flex; align-items: center; gap: 3px; } .pf-leg i { width: 10px; }
+        .pf-chuchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 4px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, var(--bg-body)); border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border-color)); color: var(--text-main); font-weight: 800; font-size: var(--fs-sm); } .pf-chuchip span { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; } .pf-chuchip svg { width: 26px; height: 26px; }
+        @media (min-width: 700px) { .pf-nums .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+        .pr-wrap .pf-card { border-radius: var(--r-lg); } .pr-wrap .pf-cal { max-width: 300px; gap: 3px; } .pf-chuchip span { font-size: 1rem; }
         .pf-hbtn { padding: 5px 12px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 800; font-size: var(--fs-xs); } .pf-hbtn:hover { border-color: var(--primary); }
         .pfe-flash { animation: pfeFlash 1.6s ease; border-radius: 12px; } @keyframes pfeFlash { 0%, 60% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
         .pf-chrow { display: flex; align-items: center; gap: 14px; flex: 1; } .pf-chinfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .pf-chinfo b { font-size: var(--fs-md); } .pf-chinfo small { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 700; }
@@ -4455,7 +4458,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31p';
+        var APP_VERSION = '2026-12-31r';
         (function () {
             let busy = false;
             const check = () => {
@@ -5534,6 +5537,7 @@
                 body = grp('🏆 Logros de hábitos', '#30d158', hab) + grp('🎯 Metas cumplidas', '#ff9f0a', met);
             }
             container.innerHTML = `<div class="lg-wrap">
+                ${document.getElementById('pfTabBody') && pfShown('ach') ? pfSection('ach').replace('🏆 Logros</span>', '🏅 Medallas de racha</span>') : ''}
                 <div class="lg-stats"><div><b>${list.filter(a => a.kind !== 'meta').length}</b><span>Hábitos</span></div><div><b>${list.filter(a => a.kind === 'logrado').length}</b><span>Logrados</span></div><div><b>${list.filter(a => a.kind === 'meta').length}</b><span>Metas cumplidas</span></div><div><b>${fmtNum(best)}</b><span>Mejor racha</span></div></div>
                 ${all.length ? `<div class="lg-bar">
                     <div class="lg-chips"><button class="${yf === 'all' ? 'on' : ''}" onclick="window._lgYear='all'; renderLogros()">General</button>${years.map(y => `<button class="${yf === y ? 'on' : ''}" onclick="window._lgYear=${y}; renderLogros()">${y}</button>`).join('')}</div>
@@ -7908,9 +7912,11 @@
                     <div class="pr-avg"><b>${avg}%</b><small>constancia promedio ${Y}</small></div>
                     <div class="pr-wr"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 ${mes(n)}</button><button onclick="openWrapped(${yy}, ${mm})">🎁 ${mes(new Date(yy, mm, 1))}</button><button onclick="openWrapped(${n.getFullYear()})">🎆 Año ${n.getFullYear()}</button></div>
                 </div>
-                ${cards ? `<div class="pr-grid">${cards}</div>` : `<div class="pg-empty"><span>📈</span><b>No tenés hábitos todavía</b><small>Creá uno para ver tu progreso del año.</small></div>`}
+                ${pfShown('cal') ? pfSection('cal') : ''}
+                ${cards ? `<div class="pr-h">📈 Hábitos por categoría</div><div class="pr-grid">${cards}</div>` : `<div class="pg-empty"><span>📈</span><b>No tenés hábitos todavía</b><small>Creá uno para ver tu progreso del año.</small></div>`}
                 <div class="pr-hrow"><div class="pr-h">🎯 Metas ${Y}</div><button class="pr-add" onclick="metasViewYear=${Y}; openNewMetaModal()">＋ Nueva meta</button><button class="pr-all" onclick="metasViewYear=${Y}; openSection('metas')">Ver y editar metas ›</button></div>
                 ${metas ? `<div class="pr-metas">${metas}</div>` : `<div class="pg-empty"><span>🎯</span><b>Sin metas en ${Y}</b><small>Tocá "＋ Nueva meta" para crear una (ej: ahorrar, comprar algo, leer 12 libros).</small></div>`}
+                ${pfShown('books') ? pfSection('books') : ''}
             </div>`;
         }
 
@@ -8539,6 +8545,7 @@
             const best = Math.max(0, ...(state.habits || []).map(h => habitBestStreak(h)));
             return [[7, '🥉', '7 días'], [14, '🥈', '14 días'], [30, '🥇', '30 días'], [100, '💎', '100 días'], [365, '👑', '1 año']].map(m => ({ ok: best >= m[0], ico: m[1], txt: m[2] }));
         }
+        function pfShown(k) { return !pfCfg().off.includes(k); }
         function pfSection(k) {
             const c = pfCfg(), t = localISO(new Date());
             if (k === 'streaks') {
@@ -8561,7 +8568,7 @@
                 const y = new Date().getFullYear(), Y = typeof yearWrapData === 'function' ? yearWrapData(y) : null;
                 const best = Math.max(0, ...(state.habits || []).filter(h => !h.archived).map(h => habitStreak(h)));
                 const items = [[Y ? Y.avg + '%' : '—', 'constancia ' + y], [Y ? fmtNum(Y.perfect) : '—', 'días perfectos'], ['🔥 ' + fmtNum(best), 'mejor racha actual'], [Y ? fmtNum(Y.done) : '—', 'veces cumplidos']];
-                return `<div class="pf-card pf-nums"><div class="pf-h"><span>📊 Números del año</span></div><div class="pf-stats">${items.map(i => `<div><b>${i[0]}</b><small>${i[1]}</small></div>`).join('')}</div></div>`;
+                return `<div class="pf-card pf-nums pf-wide"><div class="pf-h"><span>📊 Números del año</span></div><div class="pf-stats">${items.map(i => `<div><b>${i[0]}</b><small>${i[1]}</small></div>`).join('')}</div></div>`;
             }
             if (k === 'cal') {
                 const hs = (state.habits || []).filter(h => !h.archived), d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * 11);
@@ -8597,10 +8604,10 @@
                     <div class="pf-avw fr-${c.frame}"><div class="pf-av">${av}</div><button class="pf-cam" onclick="document.getElementById('photoInput').click()" title="Cambiar foto">📷</button><input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)"></div>
                     <div class="pf-who"><h2>${escapeHTML(displayName)}</h2>${c.motto ? `<p>“${escapeHTML(c.motto)}”</p>` : ''}
                         <div class="pf-lv"><span>Nivel <b>${level}</b></span><div class="pf-bar"><i style="width:${pct}%"></i></div><small>${fmtNum(current)}/${fmtNum(required)} XP</small></div>
-                        <div class="pf-chips"><span>🪙 ${fmtNum(profile.coins || 0)}</span><span>⚡ ${fmtNum(profile.xp || 0)} XP</span><span class="pf-live"><i></i>Hoy ${done}/${act.length}</span></div></div>
+                        <div class="pf-chips">${pfShown('chuli') ? (() => { const P = petState(); return `<button class="pf-chuchip" onclick="openJardinDefault()" title="Ir al jardín"><span>🐣</span>${escapeHTML(state.settings.petName || 'Chuli')} · Nv ${P.lvl}</button>`; })() : ''}<span>🪙 ${fmtNum(profile.coins || 0)}</span><span>⚡ ${fmtNum(profile.xp || 0)} XP</span><span class="pf-live"><i></i>Hoy ${done}/${act.length}</span></div></div>
                     <div class="pf-actions"><button onclick="openProfileEdit()">✏️ Personalizar</button><button onclick="shareProfile()">📸 Compartir perfil</button></div>
                 </div>
-                <div class="pf-grid">${c.order.filter(k => !c.off.includes(k)).map(pfSection).join('')}</div>
+                <div class="pf-grid">${c.order.filter(k => (k === 'streaks' || k === 'stats') && !c.off.includes(k)).map(pfSection).join('')}</div>
             </div>`;
         }
         // Se actualiza solo cuando cambian tus datos (por ejemplo, al marcar un hábito en otro dispositivo)
