@@ -1029,6 +1029,10 @@
         @keyframes fireflyGlow { 0% { opacity: .1; transform: translate(0,0); } 50% { opacity: 1; } 100% { opacity: .2; transform: translate(14px,-12px); } }
         .wx-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; font-size: .78rem; }
         .wx-opt span { font-size: 1.5rem; } .wx-opt.on { border-color: var(--primary, #1e88e5); background: color-mix(in srgb, var(--primary, #1e88e5) 18%, var(--bg-body)); }
+        .fb-sub { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 6px; }
+        .fb-seg3 { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; }
+        .fb-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .fb-themes button { padding: 8px 4px; border-radius: var(--r-md); background: var(--bg-body); border: 1.5px solid var(--border-color); font-size: var(--fs-sm); font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fb-themes button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, var(--bg-body)); }
+        .qc-snd .fb-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--r-md); background: var(--bg-body); border: 1px solid var(--border-color); font-size: var(--fs-sm); font-weight: 700; }
         .gfx-cv, .gfx-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
         .gfx-flash { background: #dfe8ff; opacity: 0; animation: gfxFlash 7s infinite; }
         @keyframes gfxFlash { 0%, 88% { opacity: 0; } 89% { opacity: .35; } 90% { opacity: .03; } 91.5% { opacity: .25; } 94%, 100% { opacity: 0; } }
@@ -3635,9 +3639,9 @@
             const h = state.habits.find(x => x.id === hdId); if (!h) return;
             const iso = localISO(new Date());
             if (!h.history) h.history = {};
-            if (h.history[iso] === target) delete h.history[iso]; // tocar de nuevo lo desmarca
+            if (h.history[iso] === target) { delete h.history[iso]; sfx('close', { emphasis: 'subtle' }); } // tocar de nuevo lo desmarca
             else {
-                h.history[iso] = target;
+                h.history[iso] = target; if (target === 'fail') sfx('error', { emphasis: 'subtle' }); else if (target === 'skip') sfx('select');
                 if (target === 'done') {
                     playSound(); celebrateIfComplete(h, iso);
                     if (!h.rewarded) h.rewarded = {};
@@ -4356,7 +4360,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31h';
+        var APP_VERSION = '2026-12-31i';
         (function () {
             let busy = false;
             const check = () => {
@@ -4763,6 +4767,7 @@
             } else {
                 const curr = h.history[iso]; const nextState = getNext(curr);
                 if(nextState) h.history[iso] = nextState; else delete h.history[iso];
+                if (nextState === 'fail') sfx('error', { emphasis: 'subtle' }); else if (nextState === 'skip') sfx('select'); else if (!nextState) sfx('close', { emphasis: 'subtle' });
                 if(nextState === 'done') {
                     playSound(); celebrateIfComplete(h, iso); if (iso === localISO(new Date())) { checkStreakMilestone(h); routineNext(h); visitCheckAfterMark(); }
                     // Premio una sola vez por hábito y día (antes se podía repetir tocando varias veces)
@@ -5495,18 +5500,38 @@
             const ok = act.filter(h => isQty(h) ? qtyGet(h, t) >= Math.max(1, +h.goal || 1) || (h.history || {})[t] === 'skip' : ['done', 'skip'].includes((h.history || {})[t]));
             return [ok.length, act.length];
         }
-        function playSound(kind) {
-            if (state.settings.sound === false) return;
-            try {
-                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-                const notes = kind === 'win' ? [523, 659, 784, 1047] : [880];
-                notes.forEach((f, i) => {
-                    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + i * 0.11;
-                    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (kind === 'win' ? 0.35 : 0.12));
-                    o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.4);
-                });
-            } catch (e) {}
+        // ======== Sonidos de la app con "ruido" (se crean en el momento, sin archivos de audio) ========
+        var RUIDO = null, _ruidoLoading = null, _sfxTap = null;
+        var SFX_VOL = { bajo: 0.35, medio: 0.65, alto: 1 };
+        function sfxOn() { return state.settings.sound !== false; }
+        function ruidoLoad() {
+            if (RUIDO) return Promise.resolve(RUIDO);
+            if (!_ruidoLoading) _ruidoLoading = import('https://cdn.jsdelivr.net/npm/@anaarsonist/ruido@0.2.8/+esm').then(m => { RUIDO = m; ruidoApply(); return m; }).catch(() => { _ruidoLoading = null; return null; });
+            return _ruidoLoading;
         }
+        function ruidoApply() {
+            if (!RUIDO) return;
+            try { RUIDO.setEnabled(sfxOn()); RUIDO.setVolume(SFX_VOL[state.settings.soundVol || 'medio'] || 0.65); if (state.settings.soundTheme && RUIDO.isTheme(state.settings.soundTheme)) RUIDO.setTheme(state.settings.soundTheme); } catch (e) {}
+        }
+        // cue: tap, select, toggle, open, close, success, warning, error, notify. El "tap" genérico cede si en el mismo toque suena otro.
+        function sfx(cue, opts) {
+            if (!sfxOn()) return;
+            if (cue === 'tap') { clearTimeout(_sfxTap); _sfxTap = setTimeout(() => sfx('_tap', opts), 0); return; }
+            if (cue !== '_tap') clearTimeout(_sfxTap);
+            const c = cue === '_tap' ? 'tap' : cue;
+            ruidoLoad().then(m => { if (m && sfxOn()) try { m.play(c, opts || {}); } catch (e) {} });
+        }
+        function playSound(kind) { sfx('success', { emphasis: kind === 'win' ? 'strong' : 'normal' }); }
+        // Un solo escuchador para toda la app: cada tipo de control tiene su sonido
+        document.addEventListener('click', e => {
+            if (!sfxOn() || !e.isTrusted) return;
+            const t = e.target;
+            if (t.closest('.cell-btn[data-h], .hub-card, .hd-today button, .hd-qtystate button')) return; // esos suenan según cómo quedó el día
+            if (t.closest('.switch-toggle')) return sfx('toggle');
+            if (t.closest('.hd-seg button, .store-tabs button, .qc-opt, .wx-opt, .hd-ntabs button, .cp-quick button, .hd-wdays button, .vest-tab, .zen-arrow')) return sfx('select');
+            if (t.closest('button, .hc-card, [onclick], a')) sfx('tap', { emphasis: 'subtle' });
+        }, true);
+        document.addEventListener('pointerdown', () => { if (sfxOn() && !RUIDO) ruidoLoad(); }, { once: true, capture: true });
         function buzz(ms) { if (state.settings.vibrate !== false && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
         function markFeedbackCheck() {
             const [n, tot] = todayDoneCount();
@@ -5523,12 +5548,19 @@
             triggerConfetti();
             clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600);
         }
-        function setFeedbackOpt(k, v) { state.settings[k] = v; saveData(); renderApariencia(); if (v && k === 'sound') playSound('tick'); if (v && k === 'vibrate') buzz(20); }
+        function setFeedbackOpt(k, v) { state.settings[k] = v; saveData(); ruidoApply(); if (document.getElementById('qcPanel')) renderQuickCustom(); else renderApariencia(); if (v && (k === 'sound' || k === 'soundVol' || k === 'soundTheme')) sfx('success'); if (v && k === 'vibrate') buzz(20); }
+        function soundOptsHTML() {
+            const v = state.settings.soundVol || 'medio', th = state.settings.soundTheme || '', themes = RUIDO ? (RUIDO.listThemes() || []) : [];
+            return `<div class="fb-row"><span>🔊 Sonidos de la app</span><div class="switch-toggle ${sfxOn() ? 'active' : ''}" onclick="setFeedbackOpt('sound', ${!sfxOn()})"></div></div>
+                ${sfxOn() ? `<div class="fb-sub">Volumen</div><div class="hd-seg hd-seg3 fb-seg3">${[['bajo', 'Bajo'], ['medio', 'Medio'], ['alto', 'Alto']].map(([k, n]) => `<button class="${v === k ? 'on' : ''}" onclick="setFeedbackOpt('soundVol','${k}')">${n}</button>`).join('')}</div>
+                ${themes.length > 1 ? `<div class="fb-sub">Estilo de sonido</div><div class="fb-themes">${themes.map(n => `<button class="${(th || themes[0]) === n ? 'on' : ''}" onclick="setFeedbackOpt('soundTheme','${String(n).replace(/'/g, '')}')">${escapeHTML(String(n).charAt(0).toUpperCase() + String(n).slice(1))}</button>`).join('')}</div>` : ''}` : ''}`;
+        }
         function feedbackSettingsHTML() {
+            if (sfxOn() && !RUIDO) ruidoLoad().then(() => { const c = document.querySelector('.fb-card'); if (c && RUIDO) renderApariencia(); });
             return `<div style="padding: 0 24px 40px; max-width: 760px; margin: 0 auto;"><div class="fb-card"><div class="fb-title">🔊 Sonido y vibración</div>
-                <div class="fb-row"><span>Sonidito al marcar un hábito</span><div class="switch-toggle ${state.settings.sound !== false ? 'active' : ''}" onclick="setFeedbackOpt('sound', ${state.settings.sound === false})"></div></div>
+                ${soundOptsHTML()}
                 <div class="fb-row"><span>Vibración (celular)</span><div class="switch-toggle ${state.settings.vibrate !== false ? 'active' : ''}" onclick="setFeedbackOpt('vibrate', ${state.settings.vibrate === false})"></div></div>
-                <p>Al completar todos los hábitos del día suena un festejo 🎉</p></div></div>`;
+                <p>Cada botón tiene su sonido: tocar, elegir, prender/apagar, abrir, cerrar, cumplir y fallar. Al completar todos los hábitos del día suena un festejo 🎉</p></div></div>`;
         }
 
         // ======== MASCOTA ========
@@ -5928,6 +5960,7 @@
                     ${cards ? `<div class="qc-sec"><b>Tarjetas</b><div class="qc-row">${skins('cards')}</div></div>` : `<div class="qc-sec"><b>Casillas de la tabla</b><div class="qc-row c4">${boxes.map(([id, n]) => `<button class="qc-opt ${(S.boxStyle || 'minimal') === id ? 'on' : ''}" onclick="qcSet('boxStyle','${id}')"><span>${n}</span></button>`).join('')}</div></div>`}
                     <div class="qc-sec"><b>Cartel LED</b><div class="qc-row">${skins('led')}</div></div>
                     <div class="qc-sec"><b>Tema</b><div class="qc-row c3">${themes.map(([id, n, c]) => `<button class="qc-opt ${(S.theme || 'ios-original') === id ? 'on' : ''}" onclick="qcSet('theme','${id}')"><span class="qc-dot" style="background:${c}"></span><span>${n}</span></button>`).join('')}</div></div>
+                    <div class="qc-sec qc-snd"><b>Sonidos</b>${soundOptsHTML()}</div>
                     <div class="qc-sec"><b>Color de acento</b><div class="qc-acc">${accents.map(c => `<button class="${S.accentColor === c ? 'on' : ''}" style="background:${c}" onclick="qcSet('accentColor','${c}')" aria-label="Color"></button>`).join('')}</div></div>
                 </div>
                 ${pv ? `<div class="qc-buy"><span>👀 Probando: ${escapeHTML(pv.name)}</span><button class="${coins >= pv.price ? '' : 'off'}" onclick="qcBuy()">🪙 ${pv.price} Comprar</button></div>` : ''}`;
@@ -6328,12 +6361,14 @@
             document.getElementById('gModalTitle').innerHTML=tHtml; 
             document.getElementById('gModalBody').innerHTML=c; 
             const el = document.getElementById('genericModal'); 
+            if (el.classList.contains('hidden')) sfx('open', { emphasis: 'subtle' });
             el.classList.remove('hidden'); 
             setTimeout(()=>el.classList.add('active'),10); 
         }
         
         function closeGenericModal() { 
             const el = document.getElementById('genericModal'); 
+            if (!el.classList.contains('hidden')) sfx('close', { emphasis: 'subtle' });
             el.classList.remove('active'); 
             setTimeout(() => { 
                 el.classList.add('hidden'); 
@@ -7315,7 +7350,7 @@
 
         function showConfirm(m, cb) { document.getElementById('confirmModal').querySelector('h3').innerText=m; confirmCallback=cb; const el=document.getElementById('confirmModal'); el.classList.remove('hidden'); setTimeout(()=>el.classList.add('active'),10); }
         function closeConfirm() { const el=document.getElementById('confirmModal'); el.classList.remove('active'); setTimeout(()=>el.classList.add('hidden'),200); confirmCallback=null; }
-        function showToast(m) { const t=document.createElement('div'); t.className='toast'; t.innerText=m; document.getElementById('toast-container').appendChild(t); setTimeout(()=>t.remove(),3000); }
+        function showToast(m) { sfx(/^(🪙 Te faltan|❌|⚠️)/.test(m) ? 'warning' : 'notify', { emphasis: 'subtle' }); const t=document.createElement('div'); t.className='toast'; t.innerText=m; document.getElementById('toast-container').appendChild(t); setTimeout(()=>t.remove(),3000); }
         function renderQuote() { renderWidgets(); }
         
         /* --- GESTIÓN HÁBITO --- */
@@ -7417,7 +7452,7 @@
         function downloadData() { const a=document.createElement('a'); a.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(state)); a.download="habit_tracker_backup.json"; a.click(); closeGenericModal(); }
         function uploadData(i) { const r=new FileReader(); r.onload=e=>{ try{ const imp=JSON.parse(e.target.result); localStorage.removeItem('intentionalReset_' + getStorageKey()); const m=mergeStates(state, Object.assign({}, Array.isArray(imp)?{habits:imp}:imp, {_ts:Date.now()})); normalizeState(m); saveData(); renderAll(); closeGenericModal(); showToast('✅ Datos importados'); }catch(x){showToast('Error archivo');}}; r.readAsText(i.files[0]); }
         var _audioCtx;
-        function playSound() { try { const c = _audioCtx || (_audioCtx = new (window.AudioContext||window.webkitAudioContext)()); if (c.state === 'suspended') c.resume(); const o=c.createOscillator();const g=c.createGain(); o.connect(g);g.connect(c.destination); o.frequency.value=800; g.gain.setValueAtTime(0.05,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.05); o.start();o.stop(c.currentTime+0.05); } catch(e){} }
+
         function triggerConfetti() { const c=document.getElementById('confettiCanvas'); const x=c.getContext('2d'); c.width=window.innerWidth; c.height=window.innerHeight; const p=[]; for(let i=0;i<50;i++) p.push({x:Math.random()*c.width, y:-20, vx:(Math.random()-0.5)*5, vy:Math.random()*5+3, c:'#34c759', l:100}); function a(){x.clearRect(0,0,c.width,c.height); let alive=false; p.forEach(e=>{if(e.l>0){alive=true;e.x+=e.vx;e.y+=e.vy;e.l--;x.fillStyle=e.c;x.fillRect(e.x,e.y,8,8);}}); if(alive) requestAnimationFrame(a); else x.clearRect(0,0,c.width,c.height);} a(); }
 
         /* --- NOTAS & TOOLTIP LOGIC --- */
