@@ -1708,6 +1708,14 @@
         .pf-cal { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 4px; width: 100%; max-width: 400px; margin: 0 auto; } .pf-cal i, .pf-leg i { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--bg-body); border: 1px solid var(--border-color); }
         .pf-cal i.l1, .pf-leg i.l1 { background: color-mix(in srgb, var(--success) 30%, var(--bg-body)); } .pf-cal i.l2, .pf-leg i.l2 { background: color-mix(in srgb, var(--success) 55%, var(--bg-body)); } .pf-cal i.l3, .pf-leg i.l3 { background: color-mix(in srgb, var(--success) 78%, var(--bg-body)); } .pf-cal i.l4, .pf-leg i.l4 { background: var(--success); }
         .pf-cal i.lf { opacity: .3; } .pf-cal i.td { outline: 2px solid var(--primary); outline-offset: 1px; } .pf-leg { display: inline-flex; align-items: center; gap: 3px; } .pf-leg i { width: 10px; }
+        .pf-dash { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; } @media (min-width: 900px) { .pf-dash { grid-template-columns: 1.15fr 1fr 1fr; } .pf-dash .pf-nums { grid-column: auto; } .pf-dash .pf-nums .pf-stats { grid-template-columns: 1fr 1fr !important; } }
+        .pf-dash > .pf-card { min-height: 0; } .pf-dash .pf-stats div { padding: 10px 12px; } .pf-dash .pf-chuli .pf-chrow { flex: 1; }
+        .pf-trow { display: flex; align-items: center; gap: 14px; flex: 1; } .pf-ring { width: 96px; height: 96px; flex-shrink: 0; transform: rotate(-90deg); } .pf-ring circle { fill: none; stroke-width: 9; } .pf-ring .bg { stroke: var(--bg-body); } .pf-ring .fg { stroke: var(--success); stroke-linecap: round; transition: stroke-dashoffset .6s; }
+        .pf-ring text { transform: rotate(90deg); transform-origin: 42px 42px; text-anchor: middle; fill: var(--text-main); font-weight: 900; font-size: 17px; } .pf-ring text.sm { font-size: 11px; fill: var(--text-muted); }
+        .pf-tinfo { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; } .pf-tinfo b { font-size: var(--fs-md); } .pf-tinfo b.ok { color: var(--success); } .pf-tinfo small { color: var(--text-muted); font-weight: 600; font-size: var(--fs-xs); }
+        .pf-pend { display: flex; flex-wrap: wrap; gap: 4px; } .pf-pend span { padding: 3px 9px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+        .pf-go { align-self: flex-start; padding: 7px 14px; border-radius: 999px; background: var(--success); color: #062b12; font-weight: 900; font-size: var(--fs-sm); margin-top: 2px; }
+        #pfTabBody .lg-stats { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px; } #pfTabBody .lg-stats div { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 4px; border-radius: var(--r-md); } #pfTabBody .lg-stats b { font-size: 1.1rem; } #pfTabBody .lg-stats span { font-size: .6rem; text-align: center; line-height: 1.2; }
         .pf-chuchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 4px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, var(--bg-body)); border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border-color)); color: var(--text-main); font-weight: 800; font-size: var(--fs-sm); } .pf-chuchip span { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; } .pf-chuchip svg { width: 26px; height: 26px; }
         @media (min-width: 700px) { .pf-nums .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
         .pr-wrap .pf-card { border-radius: var(--r-lg); } .pr-wrap .pf-cal { max-width: 300px; gap: 3px; } .pf-chuchip span { font-size: 1rem; }
@@ -4458,7 +4466,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31r';
+        var APP_VERSION = '2026-12-31t';
         (function () {
             let busy = false;
             const check = () => {
@@ -8545,6 +8553,16 @@
             const best = Math.max(0, ...(state.habits || []).map(h => habitBestStreak(h)));
             return [[7, '🥉', '7 días'], [14, '🥈', '14 días'], [30, '🥇', '30 días'], [100, '💎', '100 días'], [365, '👑', '1 año']].map(m => ({ ok: best >= m[0], ico: m[1], txt: m[2] }));
         }
+        // Tarjeta "Hoy": anillo con lo cumplido y lo que falta marcar
+        function pfTodayCard(act, t) {
+            const isDone = h => (h.history || {})[t] === 'done' || (h.history || {})[t] === 'skip' || (isQty(h) && qtyGet(h, t) >= Math.max(1, +h.goal || 1));
+            const done = act.filter(isDone).length, tot = act.length, pct = tot ? done / tot : 0, R = 34, C = 2 * Math.PI * R;
+            const pend = act.filter(h => !isDone(h));
+            return `<div class="pf-card pf-today"><div class="pf-h"><span>☀️ Hoy</span><small>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}</small></div>
+                <div class="pf-trow"><svg class="pf-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" class="bg"/><circle cx="42" cy="42" r="${R}" class="fg" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - pct)}"/><text x="42" y="40">${done}/${tot}</text><text x="42" y="56" class="sm">${Math.round(pct * 100)}%</text></svg>
+                <div class="pf-tinfo">${pend.length ? `<b>Te falta${pend.length > 1 ? 'n' : ''} ${pend.length}</b><div class="pf-pend">${pend.slice(0, 4).map(h => `<span>${escapeHTML(habitIcon(h))} ${escapeHTML(habitLabel(h))}</span>`).join('')}${pend.length > 4 ? `<span>+${pend.length - 4}</span>` : ''}</div>` : `<b class="ok">¡Día completo! 🎉</b><small>Cumpliste todos tus hábitos de hoy.</small>`}
+                <button class="pf-go" onclick="closeSection()">✓ Ir a marcar</button></div></div></div>`;
+        }
         function pfShown(k) { return !pfCfg().off.includes(k); }
         function pfSection(k) {
             const c = pfCfg(), t = localISO(new Date());
@@ -8604,10 +8622,11 @@
                     <div class="pf-avw fr-${c.frame}"><div class="pf-av">${av}</div><button class="pf-cam" onclick="document.getElementById('photoInput').click()" title="Cambiar foto">📷</button><input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)"></div>
                     <div class="pf-who"><h2>${escapeHTML(displayName)}</h2>${c.motto ? `<p>“${escapeHTML(c.motto)}”</p>` : ''}
                         <div class="pf-lv"><span>Nivel <b>${level}</b></span><div class="pf-bar"><i style="width:${pct}%"></i></div><small>${fmtNum(current)}/${fmtNum(required)} XP</small></div>
-                        <div class="pf-chips">${pfShown('chuli') ? (() => { const P = petState(); return `<button class="pf-chuchip" onclick="openJardinDefault()" title="Ir al jardín"><span>🐣</span>${escapeHTML(state.settings.petName || 'Chuli')} · Nv ${P.lvl}</button>`; })() : ''}<span>🪙 ${fmtNum(profile.coins || 0)}</span><span>⚡ ${fmtNum(profile.xp || 0)} XP</span><span class="pf-live"><i></i>Hoy ${done}/${act.length}</span></div></div>
+                        <div class="pf-chips"><span>🪙 ${fmtNum(profile.coins || 0)}</span><span>⚡ ${fmtNum(profile.xp || 0)} XP</span></div></div>
                     <div class="pf-actions"><button onclick="openProfileEdit()">✏️ Personalizar</button><button onclick="shareProfile()">📸 Compartir perfil</button></div>
                 </div>
-                <div class="pf-grid">${c.order.filter(k => (k === 'streaks' || k === 'stats') && !c.off.includes(k)).map(pfSection).join('')}</div>
+                <div class="pf-dash">${pfTodayCard(act, t)}${pfShown('stats') ? pfSection('stats') : ''}${pfShown('chuli') ? pfSection('chuli') : ''}</div>
+                ${pfShown('streaks') ? `<div class="pf-grid">${pfSection('streaks')}</div>` : ''}
             </div>`;
         }
         // Se actualiza solo cuando cambian tus datos (por ejemplo, al marcar un hábito en otro dispositivo)
