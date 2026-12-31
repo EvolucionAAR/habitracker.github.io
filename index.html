@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Habit Tracker v3.0</title>
+    <title>Habit Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cg fill='%23fff'%3E%3Crect x='11' y='13' width='10' height='10' rx='3' opacity='.45'/%3E%3Crect x='27' y='13' width='10' height='10' rx='3'/%3E%3Crect x='43' y='13' width='10' height='10' rx='3'/%3E%3Crect x='11' y='27' width='10' height='10' rx='3'/%3E%3Crect x='27' y='27' width='10' height='10' rx='3'/%3E%3Crect x='43' y='27' width='10' height='10' rx='3' opacity='.45'/%3E%3Crect x='11' y='41' width='10' height='10' rx='3'/%3E%3Crect x='27' y='41' width='10' height='10' rx='3' opacity='.45'/%3E%3C/g%3E%3Cpath d='M41 46l4 4 9-10' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cg fill='%23fff'%3E%3Crect x='11' y='13' width='10' height='10' rx='3' opacity='.45'/%3E%3Crect x='27' y='13' width='10' height='10' rx='3'/%3E%3Crect x='43' y='13' width='10' height='10' rx='3'/%3E%3Crect x='11' y='27' width='10' height='10' rx='3'/%3E%3Crect x='27' y='27' width='10' height='10' rx='3'/%3E%3Crect x='43' y='27' width='10' height='10' rx='3' opacity='.45'/%3E%3Crect x='11' y='41' width='10' height='10' rx='3'/%3E%3Crect x='27' y='41' width='10' height='10' rx='3' opacity='.45'/%3E%3C/g%3E%3Cpath d='M41 46l4 4 9-10' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#120d24">
     
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -671,7 +674,15 @@
         .mnu-chev { color: var(--text-muted); font-size: 1.3rem; font-weight: 400; transition: transform .2s; }
         .mnu-sub { background: var(--bg-body); }
         .mnu-subrow { min-height: 42px; padding-left: 51px; font-size: 0.88rem; font-weight: 500; }
-        .mnu-bubbles { display: flex; justify-content: space-between; padding: 6px 2px 14px; }
+.mnu-bubbles { display: flex; justify-content: space-between; padding: 6px 2px 14px; }
+        /* Menú ordenado: accesos grandes arriba, herramientas y ajustes con título */
+        .mnu-label { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin: 2px 4px 6px; }
+        .mnu-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+        .mnu-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 16px; background: color-mix(in srgb, var(--tc) 10%, var(--bg-surface)); border: 1px solid color-mix(in srgb, var(--tc) 28%, var(--border-color)); color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; transition: transform .15s, background .15s; }
+        .mnu-tile:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--tc) 18%, var(--bg-surface)); } .mnu-tile:active { transform: scale(.96); }
+        .mnu-tile i { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--tc) 22%, transparent); }
+        .mnu-tile svg { width: 21px; height: 21px; fill: none; stroke: var(--tc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        @media (min-width: 900px) and (max-height: 760px) { .mnu-tile { padding: 9px 4px 8px; } .mnu-tile i { width: 32px; height: 32px; } .mnu-bubbles { padding-top: 8px !important; padding-bottom: 6px; } .mnu-bubble-c { width: 40px !important; height: 40px !important; } }
         .mnu-bubble { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; width: 20%; }
         .mnu-bubble span { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); }
         .mnu-bubble-c { width: 46px; height: 46px; border-radius: 50%; background: var(--bg-surface); border: 1.5px solid color-mix(in srgb, var(--primary) 55%, var(--border-color)); display: flex; align-items: center; justify-content: center; transition: transform .15s; overflow: hidden; }
@@ -1625,8 +1636,8 @@
         .pf-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .pf-h span { font-weight: 900; font-size: 0.95rem; } .pf-h small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
         .pf-empty { font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 10px; }
         .pf-streaks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
-        .pf-st { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--bg-body); border: 1px solid var(--border-color); } .pf-st.ok { border-color: color-mix(in srgb, var(--success) 60%, transparent); }
-        .pf-sti { font-size: 1.5rem; text-align: center; } .pf-stt { min-width: 0; } .pf-stt b { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pf-stt small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; } .pf-st.ok .pf-stt small { color: var(--success); }
+        .pf-st { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--bg-body); border: 1px solid var(--border-color); } .pf-st.ok { border-color: color-mix(in srgb, var(--success) 60%, transparent); }
+        .pf-sti { font-size: 1.5rem; text-align: center; overflow: hidden; white-space: nowrap; } .pf-stt { min-width: 0; } .pf-stt b { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pf-stt small { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; } .pf-st.ok .pf-stt small { color: var(--success); }
         .pf-stn { display: flex; align-items: center; gap: 2px; font-size: 1rem; opacity: .45; } .pf-stn b { font-size: 1.3rem; font-weight: 900; } .pf-stn.on { opacity: 1; color: #f59e0b; } .pf-stn.on { animation: pfFlame 2.2s ease-in-out infinite; } @keyframes pfFlame { 50% { transform: scale(1.06); } }
         .pf-medals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .pf-medal { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; background: var(--bg-body); opacity: .5; } .pf-medal.ok { opacity: 1; background: color-mix(in srgb, #f59e0b 14%, var(--bg-body)); }
         .pf-medal i { font-style: normal; font-size: 1.5rem; } .pf-medal small { font-size: 0.66rem; font-weight: 800; color: var(--text-muted); }
@@ -1636,6 +1647,9 @@
         .pf-cal { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 4px; width: 100%; max-width: 400px; margin: 0 auto; } .pf-cal i, .pf-leg i { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--bg-body); border: 1px solid var(--border-color); }
         .pf-cal i.l1, .pf-leg i.l1 { background: color-mix(in srgb, var(--success) 30%, var(--bg-body)); } .pf-cal i.l2, .pf-leg i.l2 { background: color-mix(in srgb, var(--success) 55%, var(--bg-body)); } .pf-cal i.l3, .pf-leg i.l3 { background: color-mix(in srgb, var(--success) 78%, var(--bg-body)); } .pf-cal i.l4, .pf-leg i.l4 { background: var(--success); }
         .pf-cal i.lf { opacity: .3; } .pf-cal i.td { outline: 2px solid var(--primary); outline-offset: 1px; } .pf-leg { display: inline-flex; align-items: center; gap: 3px; } .pf-leg i { width: 10px; }
+        .pf-chrow { display: flex; align-items: center; gap: 14px; flex: 1; } .pf-chinfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .pf-chinfo b { font-size: var(--fs-md); } .pf-chinfo small { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 700; }
+        .pf-chbtns { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; } .pf-chbtns button { padding: 7px 12px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-size: var(--fs-sm); font-weight: 700; } .pf-chbtns button:hover { border-color: var(--primary); }
+        @media (min-width: 900px) { .pf-wrap { max-width: 1120px !important; } .pf-stats b { font-size: 1.25rem; } .pf-card { padding: 14px 16px; } .pf-medals { flex: 1; align-content: center; } .pf-medal i { font-size: 1.8rem; } }
         .pf-chuli { align-items: stretch; } .pf-pet { display: flex; justify-content: center; cursor: pointer; } .pf-pet.jump { animation: pfJump .6s ease; } @keyframes pfJump { 40% { transform: translateY(-18px); } }
         .pfe { display: flex; flex-direction: column; gap: 10px; } .pfe-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } @media (max-width: 600px) { .pfe-two { grid-template-columns: 1fr; } }
         .pfe-f { display: flex; flex-direction: column; gap: 4px; } .pfe-f span, .pfe-l { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); } .pfe-l small { text-transform: none; font-weight: 600; }
@@ -2277,18 +2291,22 @@
         </div>
         <div class="menu-scroll-area">
 
-            <div class="mnu-group">
-                <div class="mnu-row" onclick="openSection('perfil')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Perfil</span></div>
-                <div class="mnu-row" onclick="openSection('metas')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Metas</span></div>
-                <div class="mnu-row" onclick="openSection('progreso')"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>Progreso</span></div>
-                <div class="mnu-row" onclick="toggleMenu && toggleMenu(false); openWeeklySummary()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 14h2M8 17h6"/></svg><span>Resumen semanal</span></div>
-                <div class="mnu-row" onclick="toggleMenu && toggleMenu(false); openProgressShare('month')"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Compartir mi progreso</span></div>
-                <div class="mnu-row" onclick="openSection('logros')"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Logros</span></div>
-                <div class="mnu-row" onclick="openSection('pagos')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Pagos</span></div>
-                <div class="mnu-row" onclick="openSection('tienda')"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Tienda</span></div>
-                <div class="mnu-row" onclick="openJardinDefault()"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7z"/><path d="M12 14c0-4 3-6 7-6 0 3-2 6-7 6z"/></svg><span>Jardín</span></div>
+            <div class="mnu-label">Tu progreso</div>
+            <div class="mnu-tiles">
+                <button class="mnu-tile" style="--tc:#5ac8fa" onclick="openSection('perfil')"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></i><span>Perfil</span></button>
+                <button class="mnu-tile" style="--tc:#32d74b" onclick="openSection('progreso')"><i><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></i><span>Progreso</span></button>
+                <button class="mnu-tile" style="--tc:#ffcc33" onclick="openSection('logros')"><i><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></i><span>Logros</span></button>
+                <button class="mnu-tile" style="--tc:#ff6b6b" onclick="openSection('metas')"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></i><span>Metas</span></button>
+                <button class="mnu-tile" style="--tc:#7ee0a1" onclick="openJardinDefault()"><i><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7z"/><path d="M12 14c0-4 3-6 7-6 0 3-2 6-7 6z"/></svg></i><span>Jardín</span></button>
+                <button class="mnu-tile" style="--tc:#bf8bff" onclick="openSection('tienda')"><i><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i><span>Tienda</span></button>
             </div>
-
+            <div class="mnu-label">Herramientas</div>
+            <div class="mnu-group">
+                <div class="mnu-row" onclick="toggleMenu && toggleMenu(false); openWeeklySummary()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 14h2M8 17h6"/></svg><span>Resumen semanal</span><b class="mnu-chev">›</b></div>
+                <div class="mnu-row" onclick="toggleMenu && toggleMenu(false); openProgressShare('month')"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Compartir mi progreso</span><b class="mnu-chev">›</b></div>
+                <div class="mnu-row" onclick="openSection('pagos')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Pagos</span><b class="mnu-chev">›</b></div>
+            </div>
+            <div class="mnu-label">Ajustes</div>
             <div class="mnu-group">
                 <div class="mnu-row" onclick="openSection('apariencia')"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-.9-.7-1.3-.7-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4.9-4-8.8-9-8.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Apariencia</span></div>
                 <div class="mnu-row" onclick="openCategoryManager()"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg><span>Categorías</span></div>
@@ -4360,7 +4378,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31i';
+        var APP_VERSION = '2026-12-31j';
         (function () {
             let busy = false;
             const check = () => {
@@ -8649,7 +8667,7 @@
                 const y = new Date().getFullYear(), Y = typeof yearWrapData === 'function' ? yearWrapData(y) : null;
                 const best = Math.max(0, ...(state.habits || []).filter(h => !h.archived).map(h => habitStreak(h)));
                 const items = [[Y ? Y.avg + '%' : '—', 'constancia ' + y], [Y ? fmtNum(Y.perfect) : '—', 'días perfectos'], ['🔥 ' + fmtNum(best), 'mejor racha actual'], [Y ? fmtNum(Y.done) : '—', 'veces cumplidos']];
-                return `<div class="pf-card"><div class="pf-h"><span>📊 Números del año</span></div><div class="pf-stats">${items.map(i => `<div><b>${i[0]}</b><small>${i[1]}</small></div>`).join('')}</div></div>`;
+                return `<div class="pf-card pf-nums"><div class="pf-h"><span>📊 Números del año</span></div><div class="pf-stats">${items.map(i => `<div><b>${i[0]}</b><small>${i[1]}</small></div>`).join('')}</div></div>`;
             }
             if (k === 'cal') {
                 const hs = (state.habits || []).filter(h => !h.archived), d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * 11);
@@ -8667,7 +8685,8 @@
             }
             if (k === 'chuli') {
                 const P = petState();
-                return `<div class="pf-card pf-chuli"><div class="pf-h"><span>🐣 ${escapeHTML(state.settings.petName || 'Chuli')}</span><small>Nivel ${P.lvl}</small></div><div class="pf-pet" onclick="this.classList.remove('jump'); void this.offsetWidth; this.classList.add('jump')">${petSVG(P, 120, 'happy')}</div></div>`;
+                const mood = { feliz: '¡Está feliz!', contento: 'Está contento', tranqui: 'Está tranqui', preocupado: 'Está preocupado', triste: 'Está triste' }[P.mood] || '';
+                return `<div class="pf-card pf-chuli"><div class="pf-h"><span>🐣 ${escapeHTML(state.settings.petName || 'Chuli')}</span><small>Nivel ${P.lvl}</small></div><div class="pf-chrow"><div class="pf-pet" onclick="this.classList.remove('jump'); void this.offsetWidth; this.classList.add('jump')">${petSVG(P, 96, 'happy')}</div><div class="pf-chinfo"><b>${mood}</b><small>Lo cuidás cumpliendo tus hábitos</small><div class="pf-chbtns"><button onclick="openVestidor('color')">🪞 Vestidor</button><button onclick="openJardinDefault()">🌳 Jardín</button></div></div></div></div>`;
             }
             return '';
         }
