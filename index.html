@@ -721,7 +721,11 @@
         .pr-ic { font-size: 1.1rem; text-align: center; overflow: hidden; } .pr-nm { font-weight: 700; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pr-nm small { font-size: var(--fs-xs); color: var(--text-muted); }
         .pr-bar { display: block; height: 8px; border-radius: 999px; background: var(--bg-body); overflow: hidden; } .pr-bar i { display: block; height: 100%; border-radius: inherit; background: var(--pc, var(--primary)); }
         .pr-row b { text-align: right; font-weight: 900; font-size: var(--fs-md); }
-        .pr-h { font-weight: 900; font-size: var(--fs-lg); margin-top: 4px; }
+        .pr-h { font-weight: 900; font-size: var(--fs-lg); }
+        .pr-hrow { display: flex; align-items: center; gap: 8px; margin-top: 4px; } .pr-hrow .pr-h { flex: 1; }
+        .pr-add, .pr-all { height: 34px; padding: 0 14px; border-radius: 999px; font-weight: 800; font-size: var(--fs-sm); white-space: nowrap; }
+        .pr-add { background: var(--primary); color: var(--on-primary, #fff); } .pr-all { background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); }
+        @media (max-width: 520px) { .pr-hrow { flex-wrap: wrap; } .pr-hrow .pr-h { flex: 1 1 100%; } .pr-add, .pr-all { flex: 1; } }
         .pr-metas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 10px; }
         .pr-meta { --pc: var(--primary); display: grid; grid-template-columns: minmax(0, 1fr) 30% 44px; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-color); cursor: pointer; } .pr-meta.done { --pc: var(--success); border-color: color-mix(in srgb, var(--success) 55%, var(--border-color)); }
         .pr-meta div { display: flex; flex-direction: column; min-width: 0; } .pr-meta b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pr-meta small { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); } .pr-meta em { font-style: normal; font-weight: 900; text-align: right; }
@@ -2148,8 +2152,14 @@
         .lg-btns { flex-wrap: wrap; }
         .lg-btns button { flex: 1 1 0 !important; min-width: 0; padding: 7px 4px !important; }
         .lg-btns button:first-child { flex: 1 1 100% !important; }
-        .lg-card.is-meta { border-style: dashed; border-width: 1.5px; background: linear-gradient(170deg, color-mix(in srgb, #ff9f0a 16%, var(--bg-surface)), var(--bg-surface) 70%); }
-        .lg-card.is-meta .lg-badge { background: #ff9f0a; color: #1a1205; }
+        /* Meta cumplida: verde y dorado de "ganado", con check y brillo */
+        .lg-card.is-meta { border: 1.5px solid color-mix(in srgb, #30d158 70%, transparent); background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, #30d158 30%, var(--bg-surface)), var(--bg-surface) 75%); box-shadow: 0 0 0 1px color-mix(in srgb, #30d158 20%, transparent), 0 6px 22px color-mix(in srgb, #30d158 18%, transparent); overflow: hidden; }
+        .lg-card.is-meta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.08) 50%, transparent 65%); background-size: 250% 100%; animation: lgShine 4s ease-in-out infinite; pointer-events: none; }
+        @keyframes lgShine { 0%, 60% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+        .lg-card.is-meta .lg-badge { background: #30d158; color: #06240f; }
+        .lg-card.is-meta .lg-big { color: #30d158; } .lg-card.is-meta .lg-big small { color: #ffd60a; font-size: .8rem; }
+        .lg-card.is-meta .lg-ico { position: relative; } .lg-card.is-meta .lg-ico::after { content: '✓'; position: absolute; right: -8px; bottom: 0; width: 20px; height: 20px; border-radius: 50%; background: #30d158; color: #fff; font-size: .75rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-surface); }
+        .lg-card.is-meta .lg-btns { position: relative; z-index: 1; }
         .lg-card:not(.is-meta) .lg-badge { background: color-mix(in srgb, #30d158 22%, transparent); }
         .lg-meta { min-height: 2.9em; }
 
@@ -4443,7 +4453,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31m';
+        var APP_VERSION = '2026-12-31o';
         (function () {
             let busy = false;
             const check = () => {
@@ -5447,10 +5457,10 @@
         function logroCardHTML(a) {
             if (a.kind === 'meta') return `
                 <div class="lg-card is-meta" style="--ac:${a.color}">
-                    <div class="lg-badge">🎯 Meta ${a.year}</div>
+                    <div class="lg-badge">✓ Meta ${a.year} cumplida</div>
                     <div class="lg-ico">🎯</div>
                     <div class="lg-name">${escapeHTML(a.name)}</div>
-                    <div class="lg-big">${fmtNum(a.done)}/${fmtNum(a.target)}<small>¡Cumplida!</small></div>
+                    <div class="lg-big">${fmtNum(a.done)}/${fmtNum(a.target)}<small>🏆 ¡Lo lograste!</small></div>
                     <div class="lg-btns"><button onclick="shareMeta('${a.id}')">📸 Compartir</button><button onclick="logroEdit('${a.id}')" title="Cambiar el nombre">✏️</button><button onclick="logroDelete('${a.id}')" title="Borrar la meta">🗑️</button></div>
                 </div>`;
             const hl = achHeadline(a);
@@ -7897,7 +7907,8 @@
                     <div class="pr-wr"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 ${mes(n)}</button><button onclick="openWrapped(${yy}, ${mm})">🎁 ${mes(new Date(yy, mm, 1))}</button><button onclick="openWrapped(${n.getFullYear()})">🎆 Año ${n.getFullYear()}</button></div>
                 </div>
                 ${cards ? `<div class="pr-grid">${cards}</div>` : `<div class="pg-empty"><span>📈</span><b>No tenés hábitos todavía</b><small>Creá uno para ver tu progreso del año.</small></div>`}
-                ${metas ? `<div class="pr-h">🎯 Metas ${Y}</div><div class="pr-metas">${metas}</div>` : ''}
+                <div class="pr-hrow"><div class="pr-h">🎯 Metas ${Y}</div><button class="pr-add" onclick="metasViewYear=${Y}; openNewMetaModal()">＋ Nueva meta</button><button class="pr-all" onclick="metasViewYear=${Y}; openSection('metas')">Ver y editar metas ›</button></div>
+                ${metas ? `<div class="pr-metas">${metas}</div>` : `<div class="pg-empty"><span>🎯</span><b>Sin metas en ${Y}</b><small>Tocá "＋ Nueva meta" para crear una (ej: ahorrar, comprar algo, leer 12 libros).</small></div>`}
             </div>`;
         }
 
@@ -8170,7 +8181,7 @@
             
             saveData();
             closeGenericModal();
-            renderMetas();
+            if (window._pfTab === 'progreso' && document.getElementById('pfTabBody')) renderProgreso(); else renderMetas();
             showToast('Meta creada en ' + metasViewYear);
         }
 
