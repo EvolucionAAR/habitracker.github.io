@@ -1410,6 +1410,26 @@
             .hub-cat { font-size: 0.62rem; }
         }
 
+        /* ===== Pasada de diseño 2: secciones (DESIGN.md) ===== */
+        .sec-h2 { font-size: 1.6rem !important; }
+        .sec-apar h3 { font-size: var(--fs-xl) !important; margin-bottom: 12px !important; }
+        /* Tienda: pestañas parejas (sin una sola suelta en la última fila) */
+        .store-tabs { display: grid !important; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+        .store-tabs button { grid-column: span 3; font-size: var(--fs-xs) !important; padding: 8px 2px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .store-tabs button:nth-child(n+5):nth-last-child(-n+3) { grid-column: span 4; }
+        @media (min-width: 900px) {
+            .store-tabs { display: flex !important; flex-wrap: nowrap !important; }
+            .store-tabs button { flex: 1 1 0 !important; font-size: var(--fs-sm) !important; }
+            /* Perfil: sin huecos entre tarjetas */
+            .pf-grid { grid-auto-flow: row dense; }
+            /* Apariencia: en dos columnas para que entre sin bajar tanto */
+            .sec-apar { max-width: 1100px !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 22px 28px !important; padding: 18px 24px 30px !important; align-items: start; }
+            .sec-apar > :nth-child(1), .sec-apar > :nth-child(2) { grid-column: 1 / -1; }
+            .sec-apar .theme-grid { grid-template-columns: repeat(5, 1fr) !important; gap: 12px !important; }
+            .sec-apar .theme-grid > div { padding: 12px 8px !important; }
+            .sec-apar div[style*="minmax(120px, 1fr)"] { grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; }
+        }
+
         /* Widgets: ✕ para quitar, arrastrar para ordenar, notas largas más anchas */
         .w-x { position: absolute; top: 7px; right: 7px; z-index: 6; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: rgba(0,0,0,.45); color: #fff; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s, background .15s; border: 0.5px solid rgba(255,255,255,.25); }
         .ios-widget-card:hover .w-x, .w-x.confirm { opacity: 1; }
@@ -1796,8 +1816,7 @@
         @keyframes ledScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
         /* Tienda: tabs en dos filas */
-        .store-tabs { flex-wrap: wrap; }
-        .store-tabs button { flex: 1 1 30%; }
+
         .sk-ico { background: var(--bg-body) !important; align-items: center !important; padding: 0 !important; border: 0.5px solid var(--border-color); }
         .sk-led { width: 54px; height: 28px; border-radius: 6px; justify-content: center; border: none; }
         .sk-led .led-track span { font-size: 12px; letter-spacing: .1em; }
@@ -4188,7 +4207,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31b';
+        var APP_VERSION = '2026-12-31c';
         (function () {
             let busy = false;
             const check = () => {
@@ -7400,7 +7419,7 @@
             const colors = ['#0a84ff', '#32d74b', '#ff9f0a', '#bf5af2', '#ff375f', '#ff453a'];
 
             let html = `
-                <div style="padding: 24px; max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; padding-bottom: 60px;">
+                <div class="sec-apar" style="padding: 24px; max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; padding-bottom: 60px;">
                     
                     <div style="background: var(--bg-surface); border: 0.5px solid var(--border-color); border-radius: 20px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
                         <div style="padding: 12px 16px; border-bottom: 0.5px solid var(--border-color); background: var(--bg-body); font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Previsualización del Calendario</div>
@@ -7544,7 +7563,7 @@
 
                     ${(() => { const n = new Date(), mm = n.getMonth() ? n.getMonth() - 1 : 11, yy = n.getMonth() ? n.getFullYear() : n.getFullYear() - 1; return `<div class="wr-launch"><button onclick="openWrapped(${n.getFullYear()}, ${n.getMonth()})">📊 Resumen de ${n.toLocaleDateString('es-ES', { month: 'long' })} (hasta hoy)</button><button onclick="openWrapped(${yy}, ${mm})">🎁 Resumen de ${new Date(yy, mm, 1).toLocaleDateString('es-ES', { month: 'long' })}</button><button onclick="openWrapped(${progresoViewYear}, null)">🎆 Resumen de ${progresoViewYear}${progresoViewYear === n.getFullYear() ? ' (hasta hoy)' : ''}</button></div>`; })()}
                     <div class="flex justify-between items-center mb-6">
-                        <h2 class="font-bold" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mi Progreso</h2>
+                        <h2 class="font-bold sec-h2" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mi Progreso</h2>
                     </div>
                     
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; padding-bottom: 40px;">
@@ -7607,7 +7626,7 @@
             if (metasOfYear.length > 0) {
                 html += `
                     <div class="flex justify-between items-center mb-6 mt-12">
-                        <h2 class="font-bold" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mis Metas (${progresoViewYear})</h2>
+                        <h2 class="font-bold sec-h2" style="font-size: 2.2rem; letter-spacing: -0.02em;">Mis Metas (${progresoViewYear})</h2>
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; padding-bottom: 40px;">
                 `;
@@ -7688,7 +7707,7 @@
                     </div>
 
                     <div class="flex justify-between items-center mb-6">
-                        <h2 class="font-bold" style="font-size: 2.2rem; letter-spacing: -0.02em;">Metas del ${metasViewYear}</h2>
+                        <h2 class="font-bold sec-h2" style="font-size: 2.2rem; letter-spacing: -0.02em;">Metas del ${metasViewYear}</h2>
                         <button onclick="openNewMetaModal()" class="primary-btn" style="width:auto; padding:8px 16px; border-radius: 99px; box-shadow:none;">+ Nueva Meta</button>
                     </div>
             `;
