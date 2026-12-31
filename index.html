@@ -1430,6 +1430,29 @@
             .sec-apar div[style*="minmax(120px, 1fr)"] { grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; }
         }
 
+
+        /* Panel de estilo en vivo: no tapa la pantalla, así ves cada cambio al instante */
+        .qc-btn { right: 96px !important; } @media (max-width: 520px) { .qc-btn { right: 52px !important; } .qc-btn span { display: none; } }
+        #qcPanel { position: fixed; z-index: 900; right: 12px; top: 118px; bottom: 12px; width: 340px; background: color-mix(in srgb, var(--bg-surface) 94%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--border-color); border-radius: var(--r-xl); box-shadow: 0 20px 50px rgba(0,0,0,.45); display: flex; flex-direction: column; overflow: hidden; animation: qcIn .22s ease; }
+        @keyframes qcIn { from { transform: translateX(30px); opacity: 0; } }
+        @media (max-width: 600px) { #qcPanel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; height: 52vh; animation-name: qcUp; } @keyframes qcUp { from { transform: translateY(40px); opacity: 0; } } }
+        .qc-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; font-weight: 800; font-size: var(--fs-lg); }
+        .qc-top button { width: 30px; height: 30px; border-radius: 99px; background: var(--bg-surface-hover); font-size: .9rem; }
+        .qc-body { flex: 1; overflow-y: auto; padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+        .qc-sec > b { display: block; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin-bottom: 6px; }
+        .qc-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .qc-row.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qc-row.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .qc-opt { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: var(--r-md); background: var(--bg-body); border: 1.5px solid var(--border-color); font-size: var(--fs-sm); font-weight: 700; color: var(--text-main); text-align: left; min-width: 0; }
+        .qc-opt .qc-dot { flex: 0 0 16px; width: 16px; height: 16px; } .qc-opt span:not(.qc-dot) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .qc-opt small { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+        .qc-opt.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, var(--bg-body)); }
+        .qc-opt.prev { border-color: #ffb020; border-style: dashed; }
+        .qc-opt .sk-card { width: 26px; height: 22px; flex-shrink: 0; overflow: hidden; border-radius: 6px; } .qc-opt .sk-card .hc-card { padding: 3px !important; min-height: 0; border-radius: 6px !important; } .qc-opt .sk-card .hc-mg { --c: 3px !important; --g: 1px !important; grid-template-rows: repeat(3, 3px) !important; }
+        .qc-dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,.25); }
+        .qc-acc { display: flex; gap: 8px; } .qc-acc button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; } .qc-acc button.on { border-color: var(--text-main); }
+        .qc-buy { margin: 0 14px 12px; padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, #ffb020 16%, var(--bg-body)); border: 1px solid #ffb020; display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 700; }
+        .qc-buy span { flex: 1; } .qc-buy button { padding: 7px 12px; border-radius: 99px; background: #ffb020; color: #2a1a00; font-weight: 800; }
+        .qc-buy button.off { background: var(--bg-surface-hover); color: var(--text-muted); }
         /* Widgets: ✕ para quitar, arrastrar para ordenar, notas largas más anchas */
         .w-x { position: absolute; top: 7px; right: 7px; z-index: 6; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: rgba(0,0,0,.45); color: #fff; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s, background .15s; border: 0.5px solid rgba(255,255,255,.25); }
         .ios-widget-card:hover .w-x, .w-x.confirm { opacity: 1; }
@@ -2164,6 +2187,7 @@
         <button onclick="changeMonth(1)">&gt;</button>
         <span id="cardsTitle" class="text-sm font-bold uppercase tracking-widest">Mis hábitos</span>
         <button id="viewToggleBtn" class="view-toggle" onclick="toggleViewMode()"></button>
+        <button id="qcBtn" class="view-toggle qc-btn" onclick="toggleQuickCustom()" title="Cambiar el estilo y verlo en vivo">🎨 <span>Estilo</span></button>
     </div>
 
     <div id="ledTicker" class="led" title="Tu resumen del día"><div class="led-track"></div></div>
@@ -4229,7 +4253,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31d';
+        var APP_VERSION = '2026-12-31e';
         (function () {
             let busy = false;
             const check = () => {
@@ -5758,6 +5782,52 @@
             const led = document.getElementById('ledTicker');
             if (led) { led.className = 'led ls-' + k.led; }
             document.body.className = document.body.className.replace(/\bcs-\w+/g, '').trim() + ' cs-' + k.cards;
+        }
+
+        // ======== Panel de estilo en vivo (🎨): cada toque se ve al instante en la pantalla de atrás ========
+        var _qcPrev = null; // { kind, id } de algo que todavía no compraste y estás probando
+        function toggleQuickCustom() { if (document.getElementById('qcPanel')) closeQuickCustom(); else { renderQuickCustom(); } }
+        function closeQuickCustom() { const p = document.getElementById('qcPanel'); if (p) p.remove(); _qcPrev = null; applySkins(); }
+        function qcApplyPreview() {
+            applySkins();
+            if (!_qcPrev) return;
+            if (_qcPrev.kind === 'cards') document.body.className = document.body.className.replace(/\bcs-\w+/g, '').trim() + ' cs-' + _qcPrev.id;
+            else { const led = document.getElementById('ledTicker'); if (led) led.className = 'led ls-' + _qcPrev.id; }
+        }
+        function qcSkin(kind, id) {
+            const k = skinData();
+            if (skinOwned(kind, id)) { if (kind === 'led') k.led = id; else k.cards = id; _qcPrev = null; saveData(); }
+            else _qcPrev = { kind, id };
+            qcApplyPreview(); renderQuickCustom();
+        }
+        function qcBuy() {
+            if (!_qcPrev) return; const it = SKINS[_qcPrev.kind].find(x => x.id === _qcPrev.id), p = state.settings.profile || (state.settings.profile = {});
+            if ((p.coins || 0) < it.price) { showToast('🪙 Te faltan ' + (it.price - (p.coins || 0)) + ' monedas'); return; }
+            buySkin(_qcPrev.kind, _qcPrev.id); _qcPrev = null; qcApplyPreview(); renderQuickCustom();
+        }
+        function qcSet(key, val) {
+            state.settings[key] = val; if (key === 'theme' || key === 'accentColor') applyTheme(); saveData();
+            if (key === 'view') { localStorage.setItem('htViewMode', val); applyViewMode(); }
+            renderCalendar(); qcApplyPreview(); renderQuickCustom();
+        }
+        function renderQuickCustom() {
+            let p = document.getElementById('qcPanel'); if (!p) { p = document.createElement('div'); p.id = 'qcPanel'; document.body.appendChild(p); }
+            const k = skinData(), S = state.settings, coins = (S.profile && S.profile.coins) || 0;
+            const skins = kind => SKINS[kind].map(it => { const own = skinOwned(kind, it.id), cur = (kind === 'led' ? k.led : k.cards) === it.id, pv = _qcPrev && _qcPrev.kind === kind && _qcPrev.id === it.id;
+                return `<button class="qc-opt ${cur ? 'on' : ''} ${pv ? 'prev' : ''}" onclick="qcSkin('${kind}','${it.id}')">${kind === 'cards' ? skinPreview('cards', it.id) : `<span class="qc-dot" style="background:${{ clasico: '#ff9f1c', rojo: '#ff3b30', verde: '#34ff6a', azul: '#3aa0ff', retro: '#39ff14', aeropuerto: '#e9edf2', synthwave: '#ff4fd8', arcoiris: 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' }[it.id] || '#ffb020'}"></span>`}<span>${escapeHTML(it.name)}</span>${own ? (cur ? '<small>✓</small>' : '') : `<small>🪙${it.price}</small>`}</button>`; }).join('');
+            const themes = [['ios-original', 'iOS', '#0a84ff'], ['metallic-hub', 'Metalizado', '#00f3ff'], ['dark', 'Oscuro', '#2c2c2e'], ['light', 'Claro', '#ffffff'], ['synthwave', 'Synthwave', '#ff0099']];
+            const accents = ['#0a84ff', '#32d74b', '#ff9f0a', '#bf5af2', '#ff375f', '#ff453a'];
+            const boxes = [['minimal', 'Mínima'], ['solid', 'Sólida'], ['rounded', 'Suave'], ['circle', 'Circular']];
+            const cards = isCardsView(), pv = _qcPrev && SKINS[_qcPrev.kind].find(x => x.id === _qcPrev.id);
+            p.innerHTML = `<div class="qc-top"><span>🎨 Estilo en vivo</span><button onclick="closeQuickCustom()" aria-label="Cerrar">✕</button></div>
+                <div class="qc-body">
+                    <div class="qc-sec"><b>Vista</b><div class="qc-row"><button class="qc-opt ${cards ? 'on' : ''}" onclick="qcSet('view','cards')"><span>▦ Tarjetas</span></button><button class="qc-opt ${!cards ? 'on' : ''}" onclick="qcSet('view','table')"><span>☰ Tabla</span></button></div></div>
+                    ${cards ? `<div class="qc-sec"><b>Tarjetas</b><div class="qc-row">${skins('cards')}</div></div>` : `<div class="qc-sec"><b>Casillas de la tabla</b><div class="qc-row c4">${boxes.map(([id, n]) => `<button class="qc-opt ${(S.boxStyle || 'minimal') === id ? 'on' : ''}" onclick="qcSet('boxStyle','${id}')"><span>${n}</span></button>`).join('')}</div></div>`}
+                    <div class="qc-sec"><b>Cartel LED</b><div class="qc-row">${skins('led')}</div></div>
+                    <div class="qc-sec"><b>Tema</b><div class="qc-row c3">${themes.map(([id, n, c]) => `<button class="qc-opt ${(S.theme || 'ios-original') === id ? 'on' : ''}" onclick="qcSet('theme','${id}')"><span class="qc-dot" style="background:${c}"></span><span>${n}</span></button>`).join('')}</div></div>
+                    <div class="qc-sec"><b>Color de acento</b><div class="qc-acc">${accents.map(c => `<button class="${S.accentColor === c ? 'on' : ''}" style="background:${c}" onclick="qcSet('accentColor','${c}')" aria-label="Color"></button>`).join('')}</div></div>
+                </div>
+                ${pv ? `<div class="qc-buy"><span>👀 Probando: ${escapeHTML(pv.name)}</span><button class="${coins >= pv.price ? '' : 'off'}" onclick="qcBuy()">🪙 ${pv.price} Comprar</button></div>` : ''}`;
         }
         function buySkin(kind, id) {
             const it = SKINS[kind].find(x => x.id === id); if (!it) return;
