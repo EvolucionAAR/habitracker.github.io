@@ -1846,6 +1846,26 @@
         .cs-pixel .hc-card { border-radius: 4px !important; border-width: 2px !important; }
         .cs-pixel .hc-mg i { border-radius: 0 !important; }
         .cs-pixel .hc-name { font-family: 'Courier New', ui-monospace, monospace; font-weight: 800; }
+        /* Vidrio: los días cumplidos brillan y la barra del mes tiene un reflejo que la recorre */
+        .cs-vidrio .hc-mg i.hc-d { box-shadow: 0 0 5px var(--hc); }
+        .cs-vidrio .hc-progbar div { background: linear-gradient(90deg, var(--hc), color-mix(in srgb, var(--hc) 35%, #fff), var(--hc)); background-size: 200% 100%; animation: csShine 2.8s linear infinite; box-shadow: 0 0 8px var(--hc); }
+        @keyframes csShine { to { background-position: -200% 0; } }
+        .cs-vidrio .hc-badge b { text-shadow: 0 0 8px var(--hc); }
+        /* Banners de colores: franja del color del hábito, icono grande y racha con llama */
+        .cs-banner .hc-card { padding: 0 0 12px !important; overflow: clip; border: 2px solid color-mix(in srgb, var(--hc) 30%, var(--border-color)) !important; border-bottom-width: 4px !important; border-radius: 18px !important; }
+        .cs-banner .hc-head { position: relative; margin: 0 0 16px !important; padding: 8px 12px 8px 64px; min-height: 46px; background: linear-gradient(135deg, var(--hc), color-mix(in srgb, var(--hc) 45%, var(--bg-surface))); }
+        .cs-banner .hc-ico { position: absolute; left: 10px; top: 10px; width: 46px !important; height: 46px !important; border-radius: 14px !important; background: var(--bg-surface); border: 3px solid var(--hc); font-size: 1.4rem !important; box-shadow: 0 3px 0 rgba(0,0,0,.35); z-index: 1; }
+        .cs-banner .hc-name { color: #fff !important; text-shadow: 0 2px 0 rgba(0,0,0,.35); font-weight: 800; }
+        .cs-banner .hc-lt .hc-name { color: #1a1a1a !important; text-shadow: none; }
+        .cs-banner .hc-badge { background: rgba(0,0,0,.3) !important; color: #fff !important; border: 0; }
+        .cs-banner .hc-badge b { color: #fff !important; filter: none; }
+        .cs-banner .hc-badge::before { content: '🔥'; margin-right: 2px; }
+        .cs-banner .hc-today.ok { background: #22c55e !important; color: #062a14 !important; }
+        .cs-banner .hc-year, .cs-banner .hc-prog { padding: 0 12px; }
+        .cs-banner .hc-progbar { height: 10px !important; border: 2px solid color-mix(in srgb, var(--hc) 20%, var(--border-color)); }
+        .cs-banner .hc-progbar div { background: repeating-linear-gradient(45deg, var(--hc) 0 8px, color-mix(in srgb, var(--hc) 72%, #fff) 8px 16px); }
+        .cs-banner .sk-card .hc-card { padding: 8px !important; border-top: 10px solid #30d158 !important; }
+        @media (min-width: 900px) { .cs-banner .hc-head { min-height: 38px; padding: 6px 10px 6px 56px; margin-bottom: 12px !important; } .cs-banner .hc-ico { width: 38px !important; height: 38px !important; top: 8px; font-size: 1.15rem !important; } }
         .cs-vidrio .hc-card { background: linear-gradient(140deg, color-mix(in srgb, var(--text-main) 9%, transparent), color-mix(in srgb, var(--text-main) 2%, transparent)) !important; border: 1px solid color-mix(in srgb, var(--text-main) 18%, transparent) !important; box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent) !important; }
         .cs-neon .hc-card { border: 1.5px solid var(--hc) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--hc) 40%, transparent), inset 0 0 14px color-mix(in srgb, var(--hc) 10%, transparent) !important; }
         .cs-neon .hc-mg i.hc-d { box-shadow: 0 0 4px var(--hc); }
@@ -2384,7 +2404,8 @@
                 { id: 'minimal', name: 'Minimal', desc: 'Sin bordes, limpia y simple', price: 80 },
                 { id: 'puntos', name: 'Puntos', desc: 'Los días como circulitos', price: 100 },
                 { id: 'pixel', name: 'Pixel', desc: 'Cuadraditos rectos, estilo videojuego', price: 120 },
-                { id: 'vidrio', name: 'Vidrio', desc: 'Transparente con borde de luz', price: 150 },
+                { id: 'vidrio', name: 'Vidrio', desc: 'Transparente con borde de luz y días que brillan', price: 150 },
+                { id: 'banner', name: 'Banners de colores', desc: 'Franja del color del hábito, icono grande y racha con llama', price: 180 },
                 { id: 'neon', name: 'Neón', desc: 'Borde brillante del color de cada hábito', price: 200 },
                 { id: 'oro', name: 'Oro', desc: 'Dorada, para los que no fallan', price: 300 }
             ]
@@ -3353,7 +3374,8 @@
                     months += `<div class="hc-m ${isCurY && m === today.getMonth() ? 'cur' : ''}"><div class="hc-mg">${cells}</div><span>${MES[m]}</span></div>`;
                 }
                 const todaySt = h.history ? h.history[todayISO] : null;
-                return `<div class="hc-card" style="--hc:${col}" onclick="openHabitDetail(${h.id})">
+                const lt = /^#[0-9a-f]{6}$/i.test(col) && (() => { const n = parseInt(col.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255 > .62; })();
+                return `<div class="hc-card${lt ? ' hc-lt' : ''}" style="--hc:${col}" onclick="openHabitDetail(${h.id})">
                     <div class="hc-head">
                         <div class="hc-ico">${escapeHTML(habitIcon(h))}</div>
                         <div class="hc-name">${escapeHTML(habitLabel(h))}${h.autoOn ? ' <span class="auto-badge">🔁</span>' : ''}</div>
@@ -4207,7 +4229,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31c';
+        var APP_VERSION = '2026-12-31d';
         (function () {
             let busy = false;
             const check = () => {
