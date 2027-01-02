@@ -1719,6 +1719,7 @@
         .pf-chuchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 4px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, var(--bg-body)); border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border-color)); color: var(--text-main); font-weight: 800; font-size: var(--fs-sm); } .pf-chuchip span { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; } .pf-chuchip svg { width: 26px; height: 26px; }
         @media (min-width: 700px) { .pf-nums .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
         .pr-wrap .pf-card { border-radius: var(--r-lg); } .pr-wrap .pf-cal { max-width: 300px; gap: 3px; } .pf-chuchip span { font-size: 1rem; }
+        .hd-bsd { display: block; font-size: .62rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; white-space: nowrap; }
         .pf-hbtn { padding: 5px 12px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 800; font-size: var(--fs-xs); } .pf-hbtn:hover { border-color: var(--primary); }
         .pfe-flash { animation: pfeFlash 1.6s ease; border-radius: 12px; } @keyframes pfeFlash { 0%, 60% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
         .pf-chrow { display: flex; align-items: center; gap: 14px; flex: 1; } .pf-chinfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .pf-chinfo b { font-size: var(--fs-md); } .pf-chinfo small { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 700; }
@@ -3559,17 +3560,31 @@
             }
             return first;
         }
-        function habitBestStreak(h) {
+        // Mejor racha con sus fechas (incluye hoy y nunca es menor que la racha actual)
+        function habitBestStreakInfo(h) {
             const E = effHist(h), keys = Object.keys(E).filter(k => E[k]).sort();
-            if (!keys.length) return 0;
-            let best = 0, cur = 0;
-            const d = new Date(keys[0] + 'T12:00:00'), end = new Date();
-            while (d <= end) {
-                const st = E[localISO(d)];
-                if (st === 'done') { cur++; best = Math.max(best, cur); } else if (st !== 'skip') cur = 0;
-                d.setDate(d.getDate() + 1);
+            let best = 0, cur = 0, st0 = null, from = null, to = null;
+            if (keys.length) {
+                const d = new Date(keys[0] + 'T12:00:00'), end = new Date(); end.setHours(23, 59, 59, 999);
+                while (d <= end) {
+                    const k = localISO(d), st = E[k];
+                    if (st === 'done') { if (!cur) st0 = k; cur++; if (cur > best) { best = cur; from = st0; to = k; } }
+                    else if (st !== 'skip') cur = 0;
+                    d.setDate(d.getDate() + 1);
+                }
             }
-            return best;
+            const now = habitStreak(h);
+            if (now > best) { best = now; from = streakStartISO(h); to = localISO(new Date()); }
+            const last = localISO(new Date(Date.now() - 864e5));
+            return { n: best, from, to, isCurrent: best > 0 && best === now && (to === localISO(new Date()) || to === last) };
+        }
+        function habitBestStreak(h) { return habitBestStreakInfo(h).n; }
+        function bestStreakDates(i) {
+            if (!i.n || !i.from) return '';
+            if (i.isCurrent) return '¡Es la actual! 🔥';
+            const f = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '') ; };
+            const y1 = i.from.slice(0, 4), y2 = i.to.slice(0, 4);
+            return `${f(i.from)}${y1 !== y2 ? ' ' + y1 : ''} – ${f(i.to)} ${y2}`;
         }
 
         function renderCards() {
@@ -3696,7 +3711,7 @@
 `; })() : `
                 <div class="hd-stats">
                     <div><b>${habitStreak(h)}</b><span>Racha actual</span></div>
-                    <div><b>${habitBestStreak(h)}</b><span>Mejor racha</span></div>
+                    ${(() => { const bi = habitBestStreakInfo(h), bd = bestStreakDates(bi); return `<div><b>${bi.n}</b><span>Mejor racha</span>${bd ? `<small class="hd-bsd">${bd}</small>` : ''}</div>`; })()}
                     <div><b>${total}</b><span>Días cumplidos</span></div>
                 </div>`}
                 ${isReading(h) ? readCardHTML(h) : ''}
@@ -4466,7 +4481,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2026-12-31t';
+        var APP_VERSION = '2027-01-02a';
         (function () {
             let busy = false;
             const check = () => {
