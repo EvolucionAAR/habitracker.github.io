@@ -1719,7 +1719,7 @@
         .pf-chuchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 4px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, var(--bg-body)); border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border-color)); color: var(--text-main); font-weight: 800; font-size: var(--fs-sm); } .pf-chuchip span { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; } .pf-chuchip svg { width: 26px; height: 26px; }
         @media (min-width: 700px) { .pf-nums .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
         .pr-wrap .pf-card { border-radius: var(--r-lg); } .pr-wrap .pf-cal { max-width: 300px; gap: 3px; } .pf-chuchip span { font-size: 1rem; }
-        .hd-bsd { display: block; font-size: .62rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; white-space: nowrap; }
+        .hd-bsd { display: block; font-size: .6rem; font-weight: 700; color: var(--text-muted); margin-top: 3px; line-height: 1.25; white-space: normal; text-align: center; overflow-wrap: anywhere; }
         .pf-hbtn { padding: 5px 12px; border-radius: 999px; background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 800; font-size: var(--fs-xs); } .pf-hbtn:hover { border-color: var(--primary); }
         .pfe-flash { animation: pfeFlash 1.6s ease; border-radius: 12px; } @keyframes pfeFlash { 0%, 60% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
         .pf-chrow { display: flex; align-items: center; gap: 14px; flex: 1; } .pf-chinfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .pf-chinfo b { font-size: var(--fs-md); } .pf-chinfo small { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 700; }
@@ -3584,7 +3584,7 @@
             if (i.isCurrent) return '¡Es la actual! 🔥';
             const f = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '') ; };
             const y1 = i.from.slice(0, 4), y2 = i.to.slice(0, 4);
-            return `${f(i.from)}${y1 !== y2 ? ' ' + y1 : ''} – ${f(i.to)} ${y2}`;
+            return `${f(i.from)}${y1 !== y2 ? ' ' + y1 : ''} – ${f(i.to)}<br>${y2}`;
         }
 
         function renderCards() {
@@ -4481,7 +4481,7 @@
             if (t && t.blur) t.blur();
         });
         // Actualización automática: si se publicó una versión nueva, la app se recarga sola (así ningún dispositivo queda con una versión vieja)
-        var APP_VERSION = '2027-01-02a';
+        var APP_VERSION = '2027-01-02b';
         (function () {
             let busy = false;
             const check = () => {
